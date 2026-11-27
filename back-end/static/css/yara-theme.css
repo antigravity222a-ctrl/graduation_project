@@ -1,0 +1,738 @@
+/* ==========================================================================
+   YARA Senior — Brand Theme & Luxury Identity System
+   Coordinated with YARA Logo & Brand Graduation Identity
+   ========================================================================== */
+
+:root {
+  /* Brand Primary & Secondary Palette */
+  --paper: #faf8fd;              /* Ultra-clean soft ivory with subtle lilac glow */
+  --blush: #f4ecfa;              /* Soft lavender blush for cards & backgrounds */
+  --petal: #dfcbf2;              /* Delicate lilac petal accent */
+  --plum: #1c0d29;               /* Deep midnight amethyst for crisp readable text & headers */
+  --taupe: #5f4e70;              /* Muted violet-gray for descriptions & secondary copy */
+  --line: #dfd0ee;               /* Elegant subtle lavender borders */
+  --rose-deep: #772f9c;          /* Vibrant purple for hover states & highlights */
+  --wine: #4d1d72;               /* Signature YARA Royal Amethyst Purple */
+  --wine-ink: #330f50;           /* Deep velvet purple for button active/hover */
+  --cream: #f6effc;              /* Soft lavender-cream tint */
+
+  /* Gold Accents (from YARA sparkle stars & illustration ribbon/curves) */
+  --gold: #d99b26;               /* Warm starlight gold */
+  --gold-hover: #b8801b;         /* Deep amber gold */
+  --gold-light: #fef8ee;         /* Ultra soft gold tint */
+  --gold-border: #e8b753;        /* Fine gold border */
+  --gold-glow: 0 0 15px rgba(217, 155, 38, 0.35);
+
+  /* Component Tokens */
+  --sf-btn-bg: #4d1d72;          /* Signature YARA Royal Purple button */
+  --sf-btn-hover: #360f54;       /* Deep velvet purple hover */
+  --sf-btn-fg: #ffffff;          /* Crisp white button text */
+  --sf-btn-line: #4d1d72;        /* Button border */
+  --sf-btn-radius: 0.75rem;
+  --sf-btn-sm-radius: 0.5rem;
+  --sf-card-radius: 0.85rem;
+  --sf-circle-radius: 50%;
+  --sf-hero-bg: linear-gradient(135deg, #f9f5fd 0%, #eee1f8 45%, #f6effb 100%);
+  --sf-banner-bg: linear-gradient(135deg, #f5ecfb 0%, #ecdcf7 50%, #fcf6fe 100%);
+  --sf-banner-border: #dfcbf2;
+  --sf-services-bg: rgba(244, 236, 250, 0.85);
+  --sf-services-border: #dfcbf2;
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html, body {
+  background-color: var(--paper);
+  color: var(--plum);
+  font-family: "Tajawal", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-brand {
+  font-family: "Playfair Display", Times, serif;
+}
+
+.font-headline {
+  font-family: "Tajawal", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+/* YARA Brand Utilities */
+.text-brand-purple { color: var(--wine); }
+.bg-brand-purple { background-color: var(--wine); }
+.border-brand-purple { border-color: var(--wine); }
+
+.text-brand-gold { color: var(--gold); }
+.bg-brand-gold { background-color: var(--gold); }
+.border-brand-gold { border-color: var(--gold-border); }
+
+/* Luxury Arch Frame (Matching the Logo Artwork) */
+.yara-arch-card {
+  border-radius: 2rem 2rem var(--sf-card-radius) var(--sf-card-radius);
+  border: 1.5px solid var(--gold-border);
+  box-shadow: 0 12px 36px -15px rgba(77, 29, 114, 0.25);
+}
+
+/* Sparkle Star Badge */
+.yara-star-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: linear-gradient(135deg, #ffffff 0%, var(--gold-light) 100%);
+  border: 1px solid var(--gold-border);
+  color: var(--wine);
+  box-shadow: 0 2px 10px rgba(217, 155, 38, 0.15);
+}
+
+/* Animations */
+@keyframes maison-marquee {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(50%, 0); }
+}
+
+.marquee-track {
+  animation: 45s linear infinite maison-marquee;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes yara-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.yara-float {
+  animation: yara-float 4s ease-in-out infinite;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--paper);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--rose-deep);
+}
+
+/* ==========================================================================
+   YARA Hero Showcase & Luxury Carousel
+   ========================================================================== */
+.yara-hero-wrapper {
+  background: radial-gradient(circle at 85% 15%, rgba(217, 155, 38, 0.12) 0%, transparent 45%),
+              radial-gradient(circle at 15% 75%, rgba(119, 47, 156, 0.1) 0%, transparent 50%),
+              linear-gradient(135deg, #fdfaff 0%, #f7effd 40%, #f4e8fa 75%, #faf3fe 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.yara-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 1.1rem;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(232, 183, 83, 0.55);
+  border-radius: 9999px;
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: var(--wine);
+  box-shadow: 0 4px 16px -4px rgba(217, 155, 38, 0.2);
+  transition: all 0.3s ease;
+}
+
+.yara-hero-badge:hover {
+  border-color: var(--gold);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px -4px rgba(217, 155, 38, 0.35);
+}
+
+/* Card Showcase Carousel */
+.yara-carousel-frame {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  height: clamp(420px, 48vw, 530px);
+  border-radius: 2.25rem;
+  border: 2px solid rgba(232, 183, 83, 0.45);
+  box-shadow: 0 25px 60px -15px rgba(77, 29, 114, 0.22),
+              0 0 30px rgba(217, 155, 38, 0.12);
+  overflow: hidden;
+  background: linear-gradient(180deg, #ffffff 0%, #f7effd 100%);
+  user-select: none;
+}
+
+.yara-carousel-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(1.04);
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+              visibility 0.65s;
+  pointer-events: none;
+}
+
+.yara-carousel-slide.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1);
+  pointer-events: auto;
+  z-index: 10;
+}
+
+.yara-carousel-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+
+.yara-carousel-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(28, 13, 41, 0.05) 0%, rgba(28, 13, 41, 0.1) 40%, rgba(28, 13, 41, 0.78) 100%);
+  pointer-events: none;
+}
+
+/* Floating Glassmorphic Chip */
+.yara-carousel-chip {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 1.25rem;
+  right: 1.25rem;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.15rem;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(232, 183, 83, 0.55);
+  border-radius: 1.25rem;
+  box-shadow: 0 12px 30px -8px rgba(28, 13, 41, 0.3);
+}
+
+/* Nav Arrows */
+.yara-carousel-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(232, 183, 83, 0.4);
+  color: var(--wine);
+  box-shadow: 0 8px 24px -6px rgba(77, 29, 114, 0.35);
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.yara-carousel-nav-btn:hover {
+  background: var(--wine);
+  color: #ffffff;
+  border-color: var(--wine);
+  transform: translateY(-50%) scale(1.08);
+  box-shadow: 0 10px 28px -4px rgba(77, 29, 114, 0.5);
+}
+
+.yara-carousel-nav-btn:active {
+  transform: translateY(-50%) scale(0.96);
+}
+
+/* In RTL: right is prev, left is next */
+.yara-carousel-nav-prev {
+  right: 0.75rem;
+}
+
+.yara-carousel-nav-next {
+  left: 0.75rem;
+}
+
+/* Dots track */
+.yara-carousel-dots {
+  position: absolute;
+  bottom: 0.45rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  z-index: 25;
+}
+
+.yara-carousel-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(232, 183, 83, 0.6);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 0;
+}
+
+.yara-carousel-dot.is-active {
+  width: 1.75rem;
+  background: linear-gradient(90deg, #d99b26, #4d1d72);
+  border-color: #f5c252;
+  box-shadow: 0 0 10px rgba(217, 155, 38, 0.6);
+}
+
+/* Feature Pillar Card */
+.yara-pillar-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(223, 203, 242, 0.5);
+  border-radius: 0.95rem;
+  transition: all 0.25s ease;
+}
+
+.yara-pillar-item:hover {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(217, 155, 38, 0.45);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -8px rgba(77, 29, 114, 0.15);
+}
+
+/* ==========================================================================
+   YARA Luxury Product Card Enhancements
+   ========================================================================== */
+.yara-card-luxury {
+  background: #ffffff;
+  border: 1px solid rgba(223, 208, 238, 0.75);
+  box-shadow: 0 4px 20px -8px rgba(77, 29, 114, 0.07);
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.yara-card-luxury:hover {
+  transform: translateY(-6px);
+  border-color: rgba(217, 155, 38, 0.55);
+  box-shadow: 0 20px 42px -14px rgba(77, 29, 114, 0.18), 0 0 0 1px rgba(217, 155, 38, 0.22);
+}
+
+.yara-card-img-wrapper {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #faf5fe 0%, #f3e9fa 100%);
+}
+
+.yara-card-badge-custom {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(232, 183, 83, 0.65);
+  color: var(--wine);
+  box-shadow: 0 2px 10px rgba(217, 155, 38, 0.2);
+}
+
+.yara-care-section {
+  margin-top: 5rem !important;
+  margin-bottom: 4rem !important;
+  background: var(--blush);
+  border-radius: 1.5rem;
+  padding: 2.5rem 2rem;
+}
+
+/* ==========================================================================
+   Care Cards Grid — 5-Column Layout
+   ========================================================================== */
+.care-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .care-cards-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .care-cards-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+.care-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+  padding: 1.4rem 1rem;
+  background: rgba(255,255,255,0.65);
+  border-radius: 1rem;
+  border: 1px solid var(--petal);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.care-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(77,29,114,0.1);
+}
+
+.care-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--blush);
+  border-radius: 50%;
+  color: var(--wine);
+  flex-shrink: 0;
+}
+
+.care-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.care-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--plum);
+  line-height: 1.4;
+  margin: 0;
+}
+
+.care-desc {
+  font-size: 0.74rem;
+  color: var(--taupe);
+  line-height: 1.65;
+  margin: 0;
+}
+
+/* ==========================================================================
+   Interactive Size Guide & Diagram Highlighting
+   ========================================================================== */
+
+/* تفعيل العمود في الجدول عند الـ hover */
+.meas-cell-active {
+  background-color: rgba(77,29,114,0.1) !important;
+  color: var(--wine) !important;
+  font-weight: 700 !important;
+}
+
+/* صف التعريف النشط */
+.meas-info-row.is-active {
+  background-color: var(--blush) !important;
+  border-color: var(--petal) !important;
+}
+
+.meas-info-row.is-active .meas-info-title {
+  color: var(--wine) !important;
+  font-weight: 800 !important;
+}
+
+/* أسهم SVG */
+.meas-group {
+  cursor: pointer;
+  transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.meas-group .meas-arrow-line {
+  stroke: #3f3f46;
+  stroke-width: 1.6;
+  fill: none;
+  transition: stroke 0.25s ease, stroke-width 0.25s ease;
+}
+
+.meas-group .arrow-marker {
+  fill: #3f3f46;
+  transition: fill 0.25s ease;
+}
+
+.meas-group .meas-svg-label {
+  fill: #27272a;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-anchor: middle;
+  transition: fill 0.25s ease, font-size 0.25s ease;
+}
+
+/* السهم النشط */
+.meas-group.is-active .meas-arrow-line {
+  stroke: #b83260 !important;
+  stroke-width: 2.6 !important;
+}
+
+.meas-group.is-active .arrow-marker {
+  fill: #b83260 !important;
+}
+
+.meas-group.is-active .meas-svg-label {
+  fill: #b83260 !important;
+  font-weight: 800 !important;
+}
+
+/* تخفيت الأسهم الأخرى */
+.meas-group.is-dimmed {
+  opacity: 0.15 !important;
+}
+
+/* ==========================================================================
+   Size Guide Section — Brand-Matched Layout
+   ========================================================================== */
+
+/* Grid الأعلى: رسم + جدول */
+.size-guide-top-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: start;
+  margin-bottom: 2.5rem;
+}
+
+@media (min-width: 1024px) {
+  .size-guide-top-grid {
+    grid-template-columns: 320px 1fr;
+    gap: 2rem;
+    align-items: center;
+  }
+}
+
+/* بطاقة الرسم التوضيحي */
+.size-guide-diagram-wrap {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  padding: 1.25rem 1rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 2px 14px rgba(77,29,114,0.07);
+}
+
+.size-guide-hint {
+  font-size: 0.72rem;
+  color: var(--taupe);
+  text-align: center;
+  margin: 0.6rem 0 0 0;
+  padding: 0;
+  font-style: italic;
+}
+
+/* بطاقة الجدول */
+.size-guide-table-wrap {
+  overflow-x: auto;
+  border-radius: 1.25rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: 0 2px 14px rgba(77,29,114,0.07);
+}
+
+.size-guide-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* رأس الجدول — بنفسجي فاتح */
+.size-guide-table thead tr {
+  background: var(--blush);
+  border-bottom: 2px solid var(--petal);
+}
+
+.size-guide-table thead th {
+  padding: 0.9rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--wine);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.size-guide-table thead th.meas-col-trigger {
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.size-guide-table thead th.meas-col-trigger:hover {
+  background: var(--petal);
+  color: var(--wine-ink);
+}
+
+/* صفوف الجدول */
+.size-guide-table tbody tr {
+  border-bottom: 1px solid var(--line);
+  transition: background 0.15s ease;
+}
+
+.size-guide-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.size-guide-table tbody tr.alt-row {
+  background: rgba(244,236,250,0.5);
+}
+
+.size-guide-table tbody tr:hover {
+  background: rgba(77,29,114,0.05) !important;
+}
+
+.size-guide-table td {
+  padding: 0.8rem 0.75rem;
+  color: var(--taupe);
+  font-weight: 500;
+  transition: background 0.2s ease, color 0.2s ease, font-weight 0.2s ease;
+}
+
+.size-guide-table td.size-label {
+  font-weight: 800;
+  color: var(--plum);
+  letter-spacing: 0.03em;
+}
+
+.size-guide-table td.meas-cell {
+  transition: background 0.2s ease, color 0.2s ease, font-weight 0.2s ease;
+}
+
+/* Grid الأسفل: تعليمات + تنبيه */
+.size-guide-bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: start;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+@media (min-width: 1024px) {
+  .size-guide-bottom-grid {
+    grid-template-columns: 1fr 360px;
+    gap: 2.5rem;
+  }
+}
+
+/* قسم التعليمات */
+.size-guide-instructions {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.size-guide-tips {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.size-guide-tips li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: 0.8rem;
+  color: var(--taupe);
+  line-height: 1.65;
+}
+
+/* نقطة الـ bullet بلون بنفسجي الموقع */
+.size-guide-tips li::before {
+  content: '';
+  flex-shrink: 0;
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wine);
+  margin-top: 0.42rem;
+}
+
+/* صفوف تعريف القياسات */
+.size-guide-defs {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.meas-info-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.6rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.meas-info-row:hover {
+  background: var(--blush);
+  border-color: var(--petal);
+}
+
+.meas-info-row.is-active {
+  background-color: var(--blush) !important;
+  border-color: var(--petal) !important;
+}
+
+.meas-info-title {
+  font-weight: 700;
+  color: var(--wine);
+  font-size: 0.83rem;
+  min-width: 3.5rem;
+  flex-shrink: 0;
+  transition: color 0.2s ease;
+}
+
+.meas-info-row.is-active .meas-info-title {
+  color: var(--wine-ink) !important;
+  font-weight: 800 !important;
+}
+
+.meas-info-desc {
+  font-size: 0.78rem;
+  color: var(--taupe);
+  line-height: 1.6;
+  text-align: start;
+}
+
+/* بطاقة التنبيه — بنفسجي خفيف متناسق */
+.size-guide-notice {
+  background: var(--blush);
+  border: 1.5px solid var(--petal);
+  border-radius: 1.1rem;
+  padding: 1.25rem 1.4rem;
+  box-shadow: 0 2px 14px rgba(77,29,114,0.08);
+  align-self: start;
+}
+
+
+

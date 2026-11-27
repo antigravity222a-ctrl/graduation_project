@@ -1,0 +1,756 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} — YARA{% endblock %}
+
+{% block content %}
+<div class="mx-auto w-full max-w-[1440px] px-5 lg:px-[clamp(1.5rem,5vw,4.5rem)] pb-16 pt-8 lg:pb-24 lg:pt-14 font-maison text-plum">
+
+  <!-- Breadcrumbs -->
+  <nav class="mb-6 text-xs text-taupe">
+    <a href="{% url 'store:index' %}" class="hover:text-wine transition">الرئيسية</a>
+    <span class="mx-1.5 opacity-50">/</span>
+    <a href="{% url 'store:shop' %}" class="hover:text-wine transition">جميع المنتجات</a>
+    <span class="mx-1.5 opacity-50">/</span>
+    <span class="text-wine font-semibold">{{ product.name }}</span>
+  </nav>
+
+  <!-- Product Main Grid Layout -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+
+    <!-- Gallery Column -->
+    <div class="lg:col-span-5 space-y-4 w-full max-w-md mx-auto lg:mx-0">
+      <div class="relative aspect-[4/5] w-full max-h-[520px] overflow-hidden rounded-2xl sm:rounded-3xl bg-blush shadow-[0_10px_30px_-15px_rgba(77,29,114,0.18)]">
+        {% if product.images.exists %}
+          <img id="main-product-img" src="{{ product.images.first.image.url }}" alt="{{ product.name }}"
+            class="h-full w-full object-cover transition duration-500 ease-[var(--ease-out)]">
+        {% elif product.main_image %}
+          <img id="main-product-img" src="{{ product.main_image.url }}" alt="{{ product.name }}"
+            class="h-full w-full object-cover transition duration-500 ease-[var(--ease-out)]">
+        {% else %}
+          <img id="main-product-img" src="{% static 'assets/senior-jacket-black-hero.png' %}" alt="{{ product.name }}"
+            class="h-full w-full object-cover transition duration-500 ease-[var(--ease-out)]">
+        {% endif %}
+      </div>
+
+      <!-- Thumbnail Strip -->
+      {% if product.images.count > 1 %}
+        <div class="flex gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none]">
+          {% for img in product.images.all %}
+            <button type="button" onclick="setMainImage('{{ img.image.url }}')"
+              class="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-line/80 bg-blush transition hover:border-wine focus:ring-2 focus:ring-wine">
+              <img src="{{ img.image.url }}" alt="{{ product.name }}" class="h-full w-full object-cover">
+            </button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Product Details & Actions Column (Dedicated to Senior Jacket) -->
+    <div class="lg:col-span-7 space-y-6 text-plum font-maison">
+      
+      <!-- Category Badge & Main Title -->
+      <div>
+        <div class="mb-3 inline-flex items-center gap-2 rounded-full border border-gold-border/60 bg-white/95 backdrop-blur-sm px-3.5 py-1 text-xs font-bold text-wine shadow-sm">
+          <svg class="h-3.5 w-3.5 text-[#d99b26]" viewBox="0 0 24 24" fill="currentColor">
+            <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+          </svg>
+          <span>تشكيلة تخرج 2026 الحصرية</span>
+        </div>
+        
+        <h1 class="font-headline text-3xl sm:text-4xl lg:text-[2.85rem] font-black text-plum leading-tight tracking-tight">
+          جاكيت السينيور
+        </h1>
+
+        <!-- Price Row -->
+        <div class="mt-3 flex items-baseline gap-2.5">
+          <span class="text-sm font-semibold text-taupe">يبدأ من</span>
+          <span class="font-headline text-3xl sm:text-4xl font-black text-wine tracking-tight">
+            {{ product.base_price|floatformat:0 }}
+          </span>
+          <span class="text-lg font-bold text-wine">ر.س</span>
+        </div>
+
+        <!-- Price Note -->
+        <p class="mt-1.5 text-xs text-taupe leading-relaxed">
+          السعر الأساسي للجاكيت الواحد، والإضافات تُحسب أثناء التصميم. ويتم احتساب سعر خاص للطلبات الجماعية.
+        </p>
+      </div>
+
+      <!-- Description & Feature Points Card -->
+      <div class="rounded-2xl border border-line/70 bg-gradient-to-br from-white via-[#faf5fe] to-white p-5 shadow-sm space-y-4">
+        <!-- Main Description Paragraph -->
+        <p class="text-sm leading-relaxed text-taupe">
+          جاكيت السينيور بتصميمكِ: تختارين الألوان والخامة، وتضيفين اسمكِ وتطريز الظهر والأكمام والصدر، وتشاهدين الجاكيت قبل إرسال الطلب. متاح للطلب الفردي ولطلب الدفعة كاملة برمز دعوة واحد.
+        </p>
+
+        <!-- Bullet Points with Brand Purple Check Badges -->
+        <div class="pt-3 border-t border-line/50 space-y-2.5">
+          <div class="flex items-center gap-2.5 text-xs sm:text-sm font-bold text-plum">
+            <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blush text-wine">
+              <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+              </svg>
+            </span>
+            <span>تطريز على الظهر والأكمام والصدر</span>
+          </div>
+
+          <div class="flex items-center gap-2.5 text-xs sm:text-sm font-bold text-plum">
+            <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blush text-wine">
+              <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+              </svg>
+            </span>
+            <span>طلب فردي أو طلب جماعي للدفعة</span>
+          </div>
+
+          <div class="flex items-center gap-2.5 text-xs sm:text-sm font-bold text-plum">
+            <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blush text-wine">
+              <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+              </svg>
+            </span>
+            <span>معاينة التصميم قبل الطلب</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons Row -->
+      <div class="pt-2 flex flex-wrap items-center gap-4">
+        <a href="{% url 'customizer:jacket_customizer' %}"
+          class="inline-flex items-center justify-center gap-2.5 rounded-full bg-wine hover:bg-wine-ink text-paper px-8 py-3.5 text-sm font-bold shadow-[0_10px_25px_-8px_rgba(77,29,114,0.35)] transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5 active:scale-95">
+          <span>خصّصي الآن</span>
+          <svg class="h-4 w-4 text-[#e8b753] animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m15 15 6 6m-5-8.5 2-2a2.121 2.121 0 0 0-3-3l-2 2m3 3-8.5 8.5a2.121 2.121 0 0 1-3-3L13 9.5m3 3-3-3M4 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2Z"/>
+          </svg>
+        </a>
+
+        <a href="#size-guide-section"
+          onclick="event.preventDefault(); document.getElementById('size-guide-section').scrollIntoView({behavior: 'smooth'});"
+          class="inline-flex items-center gap-2 rounded-full border border-line bg-white hover:bg-blush px-5 py-3 text-xs sm:text-sm font-bold text-plum hover:text-wine transition shadow-sm cursor-pointer">
+          <svg class="h-4 w-4 text-wine" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+          </svg>
+          <span>جدول المقاسات</span>
+        </a>
+      </div>
+
+      <!-- Bottom Guarantees / Features Strip -->
+      <div class="rounded-2xl border border-line/60 bg-white p-4 space-y-3 shadow-sm">
+        <!-- Row 1: Shipping -->
+        <div class="flex items-center gap-2.5 text-xs sm:text-sm font-bold text-plum">
+          <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-blush text-wine shrink-0">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/>
+            </svg>
+          </span>
+          <span>شحن إلى جميع مناطق المملكة والخليج</span>
+        </div>
+
+        <div class="border-t border-line/40"></div>
+
+        <!-- Row 2: Safe Payment -->
+        <div class="flex items-center justify-between text-xs sm:text-sm">
+          <div class="flex items-center gap-2.5 font-bold text-plum">
+            <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-blush text-wine shrink-0">
+              <svg class="h-4 w-4 text-wine" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+              </svg>
+            </span>
+            <span>دفع آمن</span>
+          </div>
+          <span class="text-xs text-taupe font-medium">طرق دفع موثوقة ومحمية</span>
+        </div>
+
+        <div class="border-t border-line/40"></div>
+
+        <!-- Row 3: Support -->
+        <div class="flex items-center justify-between text-xs sm:text-sm">
+          <div class="flex items-center gap-2.5 font-bold text-plum">
+            <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-blush text-wine shrink-0">
+              <svg class="h-4 w-4 text-wine" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+              </svg>
+            </span>
+            <span>دعم متواصل</span>
+          </div>
+          <span class="text-xs text-taupe font-medium">نرد على جميع استفساراتكِ</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- دليل مقاسات جاكيت التخرج التفاعلي -->
+  <!-- ============================================================ -->
+  <section id="size-guide-section" class="scroll-mt-24 font-maison text-plum" style="margin-top: 4rem; padding-top: 3rem; border-top: 1px solid rgba(167,139,186,0.25);">
+
+    <!-- عنوان القسم -->
+    <div style="margin-bottom: 2rem;">
+      <span aria-hidden="true" style="display:block; height:3px; width:3rem; border-radius:9999px; background:var(--wine); margin-bottom:0.5rem;"></span>
+      <h2 class="font-headline" style="font-size:1.6rem; font-weight:700; color:var(--plum); margin:0 0 0.35rem 0;">جدول المقاسات ودليل القياس</h2>
+      <p style="font-size:0.82rem; color:var(--taupe); margin:0;">المقاسات الموضحة أدناه بوحدة الإنش (Inch) لمساعدتكِ في اختيار المقاس المثالي.</p>
+    </div>
+
+    <!-- الصف الأول: الرسم التوضيحي + الجدول -->
+    <div class="size-guide-top-grid">
+
+      <!-- رسم الجاكيت الفيكتور التفاعلي -->
+      <div class="size-guide-diagram-wrap">
+        <svg id="jacket-measurements-svg" viewBox="0 0 380 430" xmlns="http://www.w3.org/2000/svg"
+             style="width:100%; max-width:300px; height:auto; display:block; margin:0 auto;">
+          <defs>
+            <marker id="meas-arrow-start" markerWidth="6" markerHeight="6" refX="1.5" refY="3" orient="auto">
+              <polygon points="6 0, 0 3, 6 6" class="arrow-marker" />
+            </marker>
+            <marker id="meas-arrow-end" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto">
+              <polygon points="0 0, 6 3, 0 6" class="arrow-marker" />
+            </marker>
+          </defs>
+
+          <!-- رسم الجاكيت (أبيض + خطوط سوداء) -->
+          <g id="jacket-base-art">
+            <path fill="#ffffff" d="M 140 68 L 190 85 L 240 68 L 250 165 L 250 325 L 130 325 L 130 165 Z" />
+
+            <!-- كم أيسر -->
+            <path fill="#ffffff" stroke="#1a1a1a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"
+                  d="M 140 68 L 84 98 L 46 295 L 78 302 L 130 165 Z" />
+            <path fill="#f4f4f5" stroke="#1a1a1a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"
+                  d="M 46 295 L 40 322 L 72 329 L 78 302 Z" />
+            <line stroke="#1a1a1a" stroke-width="1.2" stroke-dasharray="3 3" x1="43" y1="309" x2="75" y2="316" />
+
+            <!-- كم أيمن -->
+            <path fill="#ffffff" stroke="#1a1a1a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"
+                  d="M 240 68 L 296 98 L 334 295 L 302 302 L 250 165 Z" />
+            <path fill="#f4f4f5" stroke="#1a1a1a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"
+                  d="M 334 295 L 340 322 L 308 329 L 302 302 Z" />
+            <line stroke="#1a1a1a" stroke-width="1.2" stroke-dasharray="3 3" x1="337" y1="309" x2="305" y2="316" />
+
+            <!-- جسم الجاكيت -->
+            <path fill="#ffffff" stroke="#1a1a1a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+                  d="M 140 68 L 190 85 L 240 68 L 250 165 L 250 325 L 130 325 L 130 165 Z" />
+
+            <!-- الياقة المضلعة -->
+            <path fill="#ffffff" stroke="#1a1a1a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"
+                  d="M 140 68 C 160 98, 220 98, 240 68 C 228 54, 152 54, 140 68 Z" />
+            <path fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-linecap="round"
+                  d="M 148 68 C 165 90, 215 90, 232 68" />
+
+            <!-- خط الأزرار الأوسط -->
+            <line stroke="#1a1a1a" stroke-width="1.6" x1="190" y1="85" x2="190" y2="325" />
+
+            <!-- أزرار كبس دائرية -->
+            <circle cx="190" cy="118" r="2.8" fill="#1a1a1a" />
+            <circle cx="190" cy="158" r="2.8" fill="#1a1a1a" />
+            <circle cx="190" cy="198" r="2.8" fill="#1a1a1a" />
+            <circle cx="190" cy="238" r="2.8" fill="#1a1a1a" />
+            <circle cx="190" cy="278" r="2.8" fill="#1a1a1a" />
+
+            <!-- جيوب شق مائلة -->
+            <line stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round" x1="154" y1="240" x2="148" y2="280" />
+            <line stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round" x1="226" y1="240" x2="232" y2="280" />
+
+            <!-- الكمر السفلي المضلع -->
+            <rect x="130" y="325" width="120" height="24" rx="2" fill="#f4f4f5" stroke="#1a1a1a" stroke-width="1.9" />
+            <line stroke="#1a1a1a" stroke-width="1.1" stroke-dasharray="3 3" x1="130" y1="337" x2="250" y2="337" />
+          </g>
+
+          <!-- خطوط القياس التفاعلية -->
+          <!-- 1. الأكتاف -->
+          <g id="svg-meas-shoulders" class="meas-group" data-dim="shoulders">
+            <line class="meas-arrow-line" x1="140" y1="52" x2="240" y2="52"
+                  marker-start="url(#meas-arrow-start)" marker-end="url(#meas-arrow-end)" />
+            <line class="meas-guide-dash" x1="140" y1="52" x2="140" y2="68" />
+            <line class="meas-guide-dash" x1="240" y1="52" x2="240" y2="68" />
+            <text class="meas-svg-label" x="190" y="42">الأكتاف</text>
+          </g>
+
+          <!-- 2. العرض (عرض الصدر) -->
+          <g id="svg-meas-width" class="meas-group" data-dim="width">
+            <line class="meas-arrow-line" x1="130" y1="190" x2="250" y2="190"
+                  marker-start="url(#meas-arrow-start)" marker-end="url(#meas-arrow-end)" />
+            <rect x="164" y="200" width="52" height="22" rx="5" fill="#ffffff" fill-opacity="0.95" />
+            <text class="meas-svg-label" x="190" y="216">العرض</text>
+          </g>
+
+          <!-- 3. الطول -->
+          <g id="svg-meas-length" class="meas-group" data-dim="length">
+            <line class="meas-arrow-line" x1="222" y1="65" x2="222" y2="352"
+                  marker-start="url(#meas-arrow-start)" marker-end="url(#meas-arrow-end)" />
+            <text class="meas-svg-label" x="222" y="385">الطول</text>
+          </g>
+
+          <!-- 4. الأكمام -->
+          <g id="svg-meas-sleeves" class="meas-group" data-dim="sleeves">
+            <line class="meas-arrow-line" x1="76" y1="92" x2="38" y2="295"
+                  marker-start="url(#meas-arrow-start)" marker-end="url(#meas-arrow-end)" />
+            <text class="meas-svg-label" x="20" y="194">الأكمام</text>
+          </g>
+        </svg>
+        <p class="size-guide-hint">مرّري على أي قياس في الجدول لتحديده على الرسم</p>
+      </div>
+
+      <!-- جدول المقاسات -->
+      <div class="size-guide-table-wrap">
+        <table class="size-guide-table">
+          <thead>
+            <tr>
+              <th>المقاس</th>
+              <th class="meas-col-trigger" data-dim="length">الطول</th>
+              <th class="meas-col-trigger" data-dim="width">العرض</th>
+              <th class="meas-col-trigger" data-dim="shoulders">الأكتاف</th>
+              <th class="meas-col-trigger" data-dim="sleeves">الأكمام</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="size-label">XS</td>
+              <td class="meas-cell" data-dim="length">24"</td>
+              <td class="meas-cell" data-dim="width">20.5"</td>
+              <td class="meas-cell" data-dim="shoulders">16.5"</td>
+              <td class="meas-cell" data-dim="sleeves">22.4"</td>
+            </tr>
+            <tr class="alt-row">
+              <td class="size-label">S</td>
+              <td class="meas-cell" data-dim="length">24.4"</td>
+              <td class="meas-cell" data-dim="width">21.5"</td>
+              <td class="meas-cell" data-dim="shoulders">17.1"</td>
+              <td class="meas-cell" data-dim="sleeves">22.8"</td>
+            </tr>
+            <tr>
+              <td class="size-label">M</td>
+              <td class="meas-cell" data-dim="length">24.8"</td>
+              <td class="meas-cell" data-dim="width">22.5"</td>
+              <td class="meas-cell" data-dim="shoulders">17.7"</td>
+              <td class="meas-cell" data-dim="sleeves">23.2"</td>
+            </tr>
+            <tr class="alt-row">
+              <td class="size-label">L</td>
+              <td class="meas-cell" data-dim="length">25.6"</td>
+              <td class="meas-cell" data-dim="width">23.4"</td>
+              <td class="meas-cell" data-dim="shoulders">18.3"</td>
+              <td class="meas-cell" data-dim="sleeves">23.6"</td>
+            </tr>
+            <tr>
+              <td class="size-label">XL</td>
+              <td class="meas-cell" data-dim="length">26.4"</td>
+              <td class="meas-cell" data-dim="width">24.4"</td>
+              <td class="meas-cell" data-dim="shoulders">18.9"</td>
+              <td class="meas-cell" data-dim="sleeves">24"</td>
+            </tr>
+            <tr class="alt-row">
+              <td class="size-label">2XL</td>
+              <td class="meas-cell" data-dim="length">27.2"</td>
+              <td class="meas-cell" data-dim="width">25.4"</td>
+              <td class="meas-cell" data-dim="shoulders">19.5"</td>
+              <td class="meas-cell" data-dim="sleeves">24.4"</td>
+            </tr>
+            <tr>
+              <td class="size-label">3XL</td>
+              <td class="meas-cell" data-dim="length">28"</td>
+              <td class="meas-cell" data-dim="width">26.4"</td>
+              <td class="meas-cell" data-dim="shoulders">20"</td>
+              <td class="meas-cell" data-dim="sleeves">24.8"</td>
+            </tr>
+            <tr class="alt-row">
+              <td class="size-label">4XL</td>
+              <td class="meas-cell" data-dim="length">28.7"</td>
+              <td class="meas-cell" data-dim="width">27.4"</td>
+              <td class="meas-cell" data-dim="shoulders">20.7"</td>
+              <td class="meas-cell" data-dim="sleeves">25.2"</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div><!-- /size-guide-top-grid -->
+
+    <!-- الصف الثاني: بطاقة الإرشادات + التنبيه -->
+    <div class="size-guide-bottom-grid">
+
+      <!-- بطاقة شرح أخذ المقاسات -->
+      <div class="size-guide-instructions">
+        <h4 class="instructions-header">طريقة قياس الجاكيت بشكل صحيح</h4>
+        <ul class="instructions-list">
+          <li>القياس يكون على جاكيت فعلي مناسب لكِ، وليس على الجسم مباشرة.</li>
+          <li>افردي الجاكيت على سطح مستوٍ أثناء القياس.</li>
+          <li>كل المقاسات في الجدول بوحدة الإنش (Inch) وليست بالسنتيمتر.</li>
+        </ul>
+
+        <!-- تفصيل أبعاد القياس -->
+        <div class="meas-info-breakdown">
+          <div class="meas-info-row" data-dim="length">
+            <span class="meas-info-title">الطول</span>
+            <span class="meas-info-desc">من أعلى الكتف بجانب الياقة حتى أسفل الجاكيت.</span>
+          </div>
+          <div class="meas-info-row" data-dim="width">
+            <span class="meas-info-title">العرض</span>
+            <span class="meas-info-desc">عرض الجاكيت من تحت الإبط إلى الجهة المقابلة بشكل مستقيم.</span>
+          </div>
+          <div class="meas-info-row" data-dim="shoulders">
+            <span class="meas-info-title">الأكتاف</span>
+            <span class="meas-info-desc">المسافة من نهاية الكتف الأيمن إلى نهاية الكتف الأيسر.</span>
+          </div>
+          <div class="meas-info-row" data-dim="sleeves">
+            <span class="meas-info-title">الأكمام</span>
+            <span class="meas-info-desc">طول الكم من بداية الكتف حتى نهاية الكم.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- بطاقة التنبيه المهم -->
+      <div class="size-guide-notice">
+        <h4 class="font-headline" style="font-size:0.95rem; font-weight:700; color:var(--wine); margin:0 0 0.6rem 0; display:flex; align-items:center; gap:0.5rem;">
+          <span style="color:var(--gold);">⚠</span> تنبيه مهم
+        </h4>
+        <p style="font-size:0.8rem; color:var(--taupe); line-height:1.75; margin:0;">
+          المقاسات في الجدول <strong style="color:var(--plum);">Standard</strong> وليست أوفر سايز. إن أردتِ مظهراً أوفر سايز أو أوسع، اطلبي مقاساً أكبر من مقاسكِ المعتاد.
+        </p>
+      </div>
+
+    </div><!-- /size-guide-bottom-grid -->
+
+  </section>
+
+  <!-- Washing and Care Section — 5 Card Layout -->
+  <section class="yara-care-section">
+    <div style="text-align:right; margin-bottom:2rem;">
+      <h2 class="font-headline" style="font-size:2rem; font-weight:700; color:var(--plum); margin:0 0 0.4rem 0;">الغسيل والعناية</h2>
+      <p style="font-size:0.82rem; color:var(--taupe); margin:0;">خطوات بسيطة تحافظ على القطعة بحالتها الأصلية لفترة أطول.</p>
+    </div>
+
+    <!-- 5 Care Cards -->
+    <div class="care-cards-grid">
+      <!-- 1 -->
+      <div class="care-card">
+        <div class="care-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+        </div>
+        <h4 class="care-title">اقلبيها قبل الغسيل</h4>
+        <p class="care-desc">اقلبي القطعة على وجهها الداخلي قبل الغسيل للمحافظة على جودة القماش وثبات الألوان.</p>
+      </div>
+
+      <!-- 2 -->
+      <div class="care-card">
+        <div class="care-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          </svg>
+        </div>
+        <h4 class="care-title">بالماء فقط</h4>
+        <p class="care-desc">اغسليها بالماء فقط، وتجنّبي أي مواد قوية قد تؤثر على الخامة.</p>
+      </div>
+
+      <!-- 3 -->
+      <div class="care-card">
+        <div class="care-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+          </svg>
+        </div>
+        <h4 class="care-title">لا مبيض ولا غسيل جاف</h4>
+        <p class="care-desc">يُمنع استخدام المبيض أو الغسيل الجاف نهائياً حتى لا تتلف القطعة أو يتغير لونها.</p>
+      </div>
+
+      <!-- 4 -->
+      <div class="care-card">
+        <div class="care-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </div>
+        <h4 class="care-title">جفّفيها بالشمس</h4>
+        <p class="care-desc">جفّفيها تحت أشعة الشمس بشكل طبيعي، بعيداً عن أي مصدر حرارة عالية.</p>
+      </div>
+
+      <!-- 5 -->
+      <div class="care-card">
+        <div class="care-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.57a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.57a2 2 0 0 0-1.34-2.23z"/>
+          </svg>
+        </div>
+        <h4 class="care-title">بلطف واهتمام</h4>
+        <p class="care-desc">التعامل مع القطعة بلطف يحافظ عليها بحالتها الأصلية لفترة أطول.</p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Reviews Section — Professional Design -->
+  <section class="reviews-section">
+    <!-- Header Row: Title + Summary -->
+    <div class="reviews-header">
+      <div>
+        <span aria-hidden="true" class="reviews-accent-bar"></span>
+        <h3 class="font-headline reviews-title">آراء وتجارب الخريجات</h3>
+        <p class="reviews-subtitle">{{ reviews.count }} تقييم — شاركي تجربتكِ وساعدي زميلاتكِ في الاختيار</p>
+      </div>
+
+      {% if reviews.count > 0 %}
+      <!-- Rating Summary Box -->
+      <div class="reviews-summary-box">
+        <div class="reviews-big-score">
+          {% with total=reviews.count %}
+          {% with avg=reviews_avg|default:"5.0" %}
+          <span class="reviews-big-num">{{ avg }}</span>
+          <span class="reviews-big-denom">/5</span>
+          {% endwith %}
+          {% endwith %}
+        </div>
+        <div class="reviews-stars-row">
+          <span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span>
+        </div>
+        <p class="reviews-summary-label">{{ reviews.count }} تقييم موثّق</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Two-column layout: Existing Reviews + Form -->
+    <div class="reviews-layout">
+      <!-- Left: Existing Reviews List -->
+      <div class="reviews-list">
+        {% for rev in reviews %}
+          <article class="review-card">
+            <div class="review-card-top">
+              <div class="review-avatar">{{ rev.author_name|slice:":1" }}</div>
+              <div class="review-meta">
+                <span class="review-author">{{ rev.author_name }}</span>
+                <span class="review-date">{{ rev.created_at|date:"j F Y" }}</span>
+              </div>
+              <div class="review-stars">
+                {% for i in "12345"|make_list %}
+                  <span class="{% if forloop.counter <= rev.rating %}star-filled{% else %}star-empty{% endif %}">★</span>
+                {% endfor %}
+              </div>
+            </div>
+            <p class="review-comment">"{{ rev.comment }}"</p>
+            <div class="review-verified">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" width="13" height="13">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+              </svg>
+              <span>مشتري موثّق</span>
+            </div>
+          </article>
+        {% empty %}
+          <!-- Empty State -->
+          <div class="reviews-empty">
+            <div class="reviews-empty-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" width="36" height="36">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+            </div>
+            <p class="reviews-empty-title">لا توجد تقييمات بعد</p>
+            <p class="reviews-empty-sub">كوني أول من يشارك تجربتها مع هذا الجاكيت!</p>
+          </div>
+        {% endfor %}
+      </div>
+
+      <!-- Right: Write a Review Form -->
+      <div class="review-form-wrap">
+        <div class="review-form-header">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="18" height="18">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          </svg>
+          <span>اكتبي تقييمكِ</span>
+        </div>
+
+        <form action="{% url 'store:submit_review' product.slug %}" method="POST" class="review-form">
+          {% csrf_token %}
+
+          <!-- Star Rating Interactive -->
+          <div class="form-field">
+            <label class="form-label">تقييمكِ للمنتج</label>
+            <div class="star-picker" id="star-picker">
+              {% for val in "54321"|make_list %}
+              <input type="radio" name="rating" id="star{{ val }}" value="{{ val }}" {% if val == "5" %}checked{% endif %} class="sr-only">
+              <label for="star{{ val }}" class="star-pick-btn" data-val="{{ val }}">★</label>
+              {% endfor %}
+            </div>
+            <span class="star-picker-label" id="star-label">ممتاز جداً</span>
+          </div>
+
+          <!-- Name -->
+          <div class="form-field">
+            <label class="form-label" for="rev-name">اسمكِ أو لقبكِ</label>
+            <input type="text" id="rev-name" name="author_name" required
+              placeholder="مثال: سارة — دفعة 2026"
+              class="form-input">
+          </div>
+
+          <!-- Comment -->
+          <div class="form-field">
+            <label class="form-label" for="rev-comment">تجربتكِ مع المنتج</label>
+            <textarea id="rev-comment" name="comment" rows="4" required
+              placeholder="شاركينا رأيكِ في الخامة، الجودة، التطريز..."
+              class="form-input form-textarea"></textarea>
+          </div>
+
+          <button type="submit" class="review-submit-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
+              <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+            إرسال التقييم
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Other Products Section (Placed under Reviews) -->
+  {% include 'includes/_other_products.html' %}
+
+</div>
+
+<!-- Size Chart Modal -->
+<div id="size-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-plum/70 p-4 backdrop-blur-sm" onclick="this.classList.add('hidden')">
+  <div class="relative max-w-lg w-full rounded-2xl bg-paper p-6 shadow-2xl border border-line" onclick="event.stopPropagation()">
+    <div class="flex items-center justify-between pb-3 border-b border-line mb-4">
+      <h3 class="font-bold text-lg text-plum">دليل مقاسات الجاكيت (سم)</h3>
+      <button type="button" onclick="document.getElementById('size-modal').classList.add('hidden')" class="text-taupe hover:text-plum text-2xl font-bold">&times;</button>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-center text-xs">
+        <thead class="bg-blush text-wine font-bold">
+          <tr><th class="p-2">المقاس</th><th class="p-2">الصدر</th><th class="p-2">الطول</th><th class="p-2">الكم</th></tr>
+        </thead>
+        <tbody class="divide-y divide-line/60 text-taupe">
+          <tr><td class="p-2 font-bold text-plum">XS</td><td class="p-2">102</td><td class="p-2">63</td><td class="p-2">58</td></tr>
+          <tr><td class="p-2 font-bold text-plum">S</td><td class="p-2">106</td><td class="p-2">65</td><td class="p-2">60</td></tr>
+          <tr><td class="p-2 font-bold text-plum">M</td><td class="p-2">112</td><td class="p-2">67</td><td class="p-2">62</td></tr>
+          <tr><td class="p-2 font-bold text-plum">L</td><td class="p-2">118</td><td class="p-2">69</td><td class="p-2">64</td></tr>
+          <tr><td class="p-2 font-bold text-plum">XL</td><td class="p-2">124</td><td class="p-2">71</td><td class="p-2">66</td></tr>
+          <tr><td class="p-2 font-bold text-plum">2XL</td><td class="p-2">130</td><td class="p-2">73</td><td class="p-2">68</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function setMainImage(url) {
+    const mainImg = document.getElementById('main-product-img');
+    if (mainImg) {
+      mainImg.style.opacity = '0';
+      setTimeout(() => {
+        mainImg.src = url;
+        mainImg.style.opacity = '1';
+      }, 150);
+    }
+  }
+
+  // Interactive Size Guide Highlight (SVG Diagram <-> Table Columns <-> Info Breakdown)
+  (function initInteractiveSizeGuide() {
+    const measGroups = document.querySelectorAll('.meas-group');
+    const triggers = document.querySelectorAll('[data-dim]');
+    
+    if (!measGroups.length || !triggers.length) return;
+
+    function highlightDimension(dim) {
+      if (!dim) return;
+
+      // 1. Highlight Diagram SVG groups
+      measGroups.forEach(group => {
+        if (group.dataset.dim === dim) {
+          group.classList.add('is-active');
+          group.classList.remove('is-dimmed');
+        } else {
+          group.classList.remove('is-active');
+          group.classList.add('is-dimmed');
+        }
+      });
+
+      // 2. Highlight Table cells & column headers
+      document.querySelectorAll('.meas-cell, .meas-col-trigger').forEach(cell => {
+        if (cell.dataset.dim === dim) {
+          cell.classList.add('meas-cell-active');
+        } else {
+          cell.classList.remove('meas-cell-active');
+        }
+      });
+
+      // 3. Highlight Guidance definition rows
+      document.querySelectorAll('.meas-info-row').forEach(row => {
+        if (row.dataset.dim === dim) {
+          row.classList.add('is-active');
+        } else {
+          row.classList.remove('is-active');
+        }
+      });
+    }
+
+    function resetHighlight() {
+      measGroups.forEach(group => {
+        group.classList.remove('is-active', 'is-dimmed');
+      });
+      document.querySelectorAll('.meas-cell, .meas-col-trigger').forEach(cell => {
+        cell.classList.remove('meas-cell-active');
+      });
+      document.querySelectorAll('.meas-info-row').forEach(row => {
+        row.classList.remove('is-active');
+      });
+    }
+
+    triggers.forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        const dim = el.dataset.dim;
+        highlightDimension(dim);
+      });
+      el.addEventListener('mouseleave', () => {
+        resetHighlight();
+      });
+      el.addEventListener('focus', () => {
+        highlightDimension(el.dataset.dim);
+      });
+      el.addEventListener('blur', () => {
+        resetHighlight();
+      });
+    });
+  })();
+
+  // Interactive Star Picker for Review Form
+  (function initStarPicker() {
+    const picker = document.getElementById('star-picker');
+    const label  = document.getElementById('star-label');
+    if (!picker || !label) return;
+
+    const labels = {
+      '5': 'ممتاز جداً ✨',
+      '4': 'جيد جداً 👍',
+      '3': 'جيد 🙂',
+      '2': 'مقبول 😐',
+      '1': 'ضعيف 😕'
+    };
+
+    function paintStars(val) {
+      picker.querySelectorAll('.star-pick-btn').forEach(btn => {
+        btn.style.color = parseInt(btn.dataset.val) <= parseInt(val) ? '#f59e0b' : '#d1d5db';
+      });
+      label.textContent = labels[val] || '';
+    }
+
+    paintStars('5');
+
+    picker.querySelectorAll('input[type="radio"]').forEach(input => {
+      input.addEventListener('change', () => paintStars(input.value));
+    });
+
+    picker.querySelectorAll('.star-pick-btn').forEach(btn => {
+      btn.addEventListener('mouseenter', () => {
+        picker.querySelectorAll('.star-pick-btn').forEach(b => {
+          b.style.color = parseInt(b.dataset.val) <= parseInt(btn.dataset.val) ? '#f59e0b' : '#d1d5db';
+        });
+      });
+      btn.addEventListener('mouseleave', () => {
+        const checked = picker.querySelector('input:checked');
+        if (checked) paintStars(checked.value);
+      });
+    });
+  })();
+</script>
+{% endblock %}

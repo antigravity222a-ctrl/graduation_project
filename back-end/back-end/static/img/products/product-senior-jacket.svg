@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGradJacket" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8F3FA"/>
+      <stop offset="100%" stop-color="#EDE0F4"/>
+    </linearGradient>
+    <linearGradient id="jacketWool" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5E2B7F"/>
+      <stop offset="100%" stop-color="#3B1654"/>
+    </linearGradient>
+    <linearGradient id="goldGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F3D98A"/>
+      <stop offset="50%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#B8861B"/>
+    </linearGradient>
+    <filter id="glowJacket" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#5E2B7F" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect width="400" height="400" rx="24" fill="url(#bgGradJacket)"/>
+  <circle cx="200" cy="200" r="140" fill="#FFFFFF" opacity="0.6"/>
+  <g filter="url(#glowJacket)">
+    <path d="M140 130 L70 230 C65 238 85 252 95 245 L150 170 Z" fill="#FFFFFF" stroke="#DDBFE8" stroke-width="1.5"/>
+    <path d="M70 230 L85 247 L95 240 L80 223 Z" fill="url(#goldGrad2)"/>
+    
+    <path d="M260 130 L330 230 C335 238 315 252 305 245 L250 170 Z" fill="#FFFFFF" stroke="#DDBFE8" stroke-width="1.5"/>
+    <path d="M330 230 L315 247 L305 240 L320 223 Z" fill="url(#goldGrad2)"/>
+
+    <path d="M140 125 L125 300 C125 310 275 310 275 300 L260 125 Q200 145 140 125 Z" fill="url(#jacketWool)"/>
+    <path d="M155 122 Q200 150 245 122 Q200 105 155 122 Z" fill="url(#goldGrad2)"/>
+    <path d="M165 122 Q200 145 235 122" stroke="#3B1654" stroke-width="2.5" fill="none"/>
+    
+    <rect x="125" y="295" width="150" height="20" rx="6" fill="url(#goldGrad2)"/>
+    <line x1="125" y1="305" x2="275" y2="305" stroke="#3B1654" stroke-width="2.5"/>
+    
+    <line x1="200" y1="140" x2="200" y2="295" stroke="#3B1654" stroke-width="3"/>
+    <circle cx="200" cy="165" r="4.5" fill="url(#goldGrad2)"/>
+    <circle cx="200" cy="195" r="4.5" fill="url(#goldGrad2)"/>
+    <circle cx="200" cy="225" r="4.5" fill="url(#goldGrad2)"/>
+    <circle cx="200" cy="255" r="4.5" fill="url(#goldGrad2)"/>
+    <circle cx="200" cy="280" r="4.5" fill="url(#goldGrad2)"/>
+
+    <path d="M155 175 L165 195 L165 215 L175 215 L175 195 L185 175 L173 175 L170 188 L167 175 Z" fill="url(#goldGrad2)" stroke="#FFFFFF" stroke-width="1.5"/>
+
+    <rect x="220" y="180" width="32" height="22" rx="4" fill="#FFFFFF" stroke="url(#goldGrad2)" stroke-width="1.5"/>
+    <text x="236" y="196" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#5E2B7F" text-anchor="middle">26</text>
+  </g>
+  <path d="M330 95 L332 102 L339 104 L332 106 L330 113 L328 106 L321 104 L328 102 Z" fill="url(#goldGrad2)"/>
+</svg>

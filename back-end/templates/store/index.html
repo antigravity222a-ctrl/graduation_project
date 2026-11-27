@@ -1,0 +1,802 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}متجر يارا | YARA Senior — تشكيلة منتجات التخرج{% endblock %}
+
+{% block content %}
+<div
+  style="--wine:#4d1d72;--wine-ink:#330f50;--sf-btn-bg:#4d1d72;--sf-btn-hover:#330f50;--sf-btn-fg:var(--paper);--sf-btn-line:#4d1d72;--sf-btn-radius:0.75rem;--sf-btn-sm-radius:0.5rem;--sf-card-radius:0.85rem;--sf-circle-radius:50%;--sf-hero-bg:linear-gradient(135deg, #fbf7fe 0%, #eee1f8 45%, #f6effb 100%);--sf-banner-bg:linear-gradient(135deg, #f5ecfb 0%, #ecdcf7 50%, #fcf6fe 100%);--sf-banner-border:#dfcbf2;--sf-services-bg:rgba(244, 236, 250, 0.85);--sf-services-border:#dfcbf2">
+
+  <!-- ==========================================
+       HERO CAROUSEL SECTION
+       ========================================== -->
+  <section aria-roledescription="carousel" aria-label="إطلالات التخرج"
+    class="yara-hero-wrapper relative isolate overflow-hidden">
+
+    <!-- Ambient Glow Orbs -->
+    <div class="pointer-events-none absolute -top-24 right-1/4 h-96 w-96 rounded-full bg-gradient-to-br from-[#d99b26]/15 to-transparent blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-20 left-10 h-80 w-80 rounded-full bg-gradient-to-tr from-[#772f9c]/15 to-transparent blur-3xl"></div>
+
+    <div class="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-[clamp(1.5rem,5vw,4.5rem)] relative py-10 lg:py-16">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+        
+        <!-- ===== COL 1: TEXT & CTAs (Right Side in RTL - 7 Cols) ===== -->
+        <div class="lg:col-span-7 flex flex-col items-start text-start z-10">
+          
+          <!-- Badge -->
+          <div class="yara-hero-badge mb-4">
+            <span class="text-[#d99b26] animate-pulse text-base">✦</span>
+            <span>تشكيلات تخرج يارا الحصرية 2026</span>
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#d99b26]"></span>
+            <span class="text-xs font-bold text-wine/80">إصدار ملكي</span>
+          </div>
+
+          <!-- Main Heading -->
+          <h1 class="text-[2.35rem] sm:text-[3.2rem] lg:text-[3.85rem] font-black leading-[1.25] text-plum tracking-tight font-headline">
+            تألقي في يوم تخرجكِ
+            <span class="block mt-1 sm:mt-2 text-transparent bg-clip-text bg-gradient-to-l from-[#d99b26] via-[#772f9c] to-[#4d1d72]">
+              بإطلالة ملكية تليق بإنجازكِ
+            </span>
+          </h1>
+
+          <!-- Subtitle -->
+          <p class="mt-4 text-base sm:text-lg lg:text-[1.25rem] text-[#4a3959] leading-relaxed max-w-2xl font-medium">
+            أرواب تخرج فاخرة، جاكيتات وهوديات سينيور مصممة خصيصاً باسمكِ وتطريزكِ، وإكسسوارات تخلّد أجمل ذكرياتكِ الجامعية بأعلى معايير الفخامة.
+          </p>
+
+          <!-- Action Buttons -->
+          <div class="mt-7 sm:mt-8 flex flex-wrap gap-3.5 sm:gap-4 w-full sm:w-auto">
+            <!-- Primary CTA: Shop Now -->
+            <a href="{% url 'store:shop' %}"
+              class="inline-flex min-h-[3.25rem] w-full sm:w-auto items-center justify-between sm:justify-center gap-3.5 rounded-xl bg-wine px-7 py-3 font-bold text-white shadow-[0_12px_28px_-10px_rgba(77,29,114,0.75)] hover:bg-wine-ink hover:shadow-[0_16px_32px_-8px_rgba(77,29,114,0.85)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all duration-200">
+              <span class="text-[15px] sm:text-base">تسوّقي التشكيلة الآن</span>
+              <span class="grid h-7 w-7 place-items-center rounded-full bg-white/15 text-[#f5c252]">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
+                  <path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>
+                </svg>
+              </span>
+            </a>
+
+            <!-- Secondary CTA: Customizer -->
+            <a href="{% url 'customizer:jacket_customizer' %}"
+              class="inline-flex min-h-[3.25rem] w-full sm:w-auto items-center justify-between sm:justify-center gap-3 rounded-xl border border-[#dfcbf2] bg-white/85 backdrop-blur-md px-6 py-3 font-bold text-wine shadow-sm hover:bg-white hover:border-[#d99b26] hover:shadow-[0_10px_25px_-10px_rgba(217,155,38,0.35)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all duration-200">
+              <span class="text-[15px] sm:text-base">خصّصي جاكيتكِ بنفسكِ</span>
+              <span class="grid h-7 w-7 place-items-center rounded-full bg-wine/10 text-[#d99b26]">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-3.5 w-3.5">
+                  <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6z"/>
+                </svg>
+              </span>
+            </a>
+          </div>
+
+          <!-- Group Order Banner Pill -->
+          <div class="mt-4 sm:mt-5">
+            <a href="{% url 'group_orders:join' %}"
+              class="inline-flex items-center gap-2 rounded-lg bg-[#fef8ee] border border-[#e8b753]/50 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-[#8a5b08] hover:bg-[#fdf3df] hover:border-[#d99b26] transition-colors">
+              <span class="text-[#d99b26]">✦</span>
+              <span>طلب جماعي لدفعة التخرج؟ استمتعوا بخصومات المجموعات الحصرية</span>
+              <span class="underline font-bold text-wine">انضمام الآن &larr;</span>
+            </a>
+          </div>
+
+          <!-- 3 Feature Pillars -->
+          <div class="mt-8 pt-6 border-t border-wine/10 grid grid-cols-1 sm:grid-cols-3 gap-3 w-full">
+            <div class="yara-pillar-item">
+              <div class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-wine/10 text-wine">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
+                  <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>
+                </svg>
+              </div>
+              <div>
+                <p class="text-xs sm:text-[13px] font-bold text-plum leading-tight">خامات وتطريز ملكي</p>
+                <p class="text-[11px] text-taupe leading-snug mt-0.5">أقمشة فاخرة تدوم طويلاً</p>
+              </div>
+            </div>
+
+            <div class="yara-pillar-item">
+              <div class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-wine/10 text-wine">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
+                  <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/>
+                  <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>
+                  <circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>
+                </svg>
+              </div>
+              <div>
+                <p class="text-xs sm:text-[13px] font-bold text-plum leading-tight">شحن سريع وموثوق</p>
+                <p class="text-[11px] text-taupe leading-snug mt-0.5">لكل مناطق المملكة والخليج</p>
+              </div>
+            </div>
+
+            <div class="yara-pillar-item">
+              <div class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-wine/10 text-wine">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
+                  <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+                  <path d="m9 12 2 2 4-4"/>
+                </svg>
+              </div>
+              <div>
+                <p class="text-xs sm:text-[13px] font-bold text-plum leading-tight">دفع آمن 100%</p>
+                <p class="text-[11px] text-taupe leading-snug mt-0.5">مدى، فيزا، وتقسيط ميسر</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ===== COL 2: INTERACTIVE SHOWCASE CAROUSEL (Left Side in RTL - 5 Cols) ===== -->
+        <div class="lg:col-span-5 flex justify-center items-center relative z-10">
+          
+          <!-- Outer Carousel Container -->
+          <div class="relative w-full max-w-[440px] flex flex-col items-center" id="yara-hero-carousel-root">
+            
+            <!-- Luxury Arch Frame -->
+            <div class="yara-carousel-frame" id="yara-carousel-viewport">
+              
+              <!-- Slide 0: هوية يارا الرسمية -->
+              <div class="yara-carousel-slide is-active" data-index="0">
+                <img src="{% static 'images/brand/yara-hero-art.webp' %}"
+                  alt="هوية يارا الرسمية 2026" fetchpriority="high" />
+                <div class="yara-carousel-overlay"></div>
+                
+                <!-- Slide Top Badge -->
+                <div class="absolute top-4 right-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur-md px-3 py-1 border border-[#e8b753]/60 shadow-md">
+                  <span class="text-[#d99b26] text-xs">✦</span>
+                  <span class="text-xs font-bold text-wine">هوية يارا 2026</span>
+                </div>
+
+                <!-- Slide Bottom Chip -->
+                <div class="yara-carousel-chip">
+                  <div>
+                    <h3 class="text-sm sm:text-base font-black text-wine">هوية يارا الرسمية</h3>
+                    <p class="text-xs text-taupe mt-0.5">الإطلالة الملكية الأولى لخريجاتنا</p>
+                  </div>
+                  <a href="{% url 'store:shop' %}"
+                    class="rounded-xl bg-wine px-3.5 py-1.5 text-xs font-bold text-white hover:bg-wine-ink transition-colors shadow-sm">
+                    استكشفي
+                  </a>
+                </div>
+              </div>
+
+              <!-- Slide 1: طقم التخرج الملكي -->
+              <div class="yara-carousel-slide" data-index="1">
+                <img src="{% static 'images/brand/slide-graduation-set.jpg' %}"
+                  alt="طقم التخرج الملكي" loading="lazy" />
+                <div class="yara-carousel-overlay"></div>
+
+                <!-- Slide Top Badge -->
+                <div class="absolute top-4 right-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur-md px-3 py-1 border border-[#e8b753]/60 shadow-md">
+                  <span class="text-[#d99b26] text-xs">✦</span>
+                  <span class="text-xs font-bold text-wine">الأكثر طلباً</span>
+                </div>
+
+                <!-- Slide Bottom Chip -->
+                <div class="yara-carousel-chip">
+                  <div>
+                    <h3 class="text-sm sm:text-base font-black text-wine">طقم التخرج الملكي</h3>
+                    <p class="text-xs text-taupe mt-0.5">روب، وشاح مطرز، وقبعة تخرج</p>
+                  </div>
+                  <a href="{% url 'store:shop' %}?category=graduation-set"
+                    class="rounded-xl bg-wine px-3.5 py-1.5 text-xs font-bold text-white hover:bg-wine-ink transition-colors shadow-sm">
+                    تسوّقي الآن
+                  </a>
+                </div>
+              </div>
+
+              <!-- Slide 2: جاكيت السينيور التفاعلي -->
+              <div class="yara-carousel-slide" data-index="2">
+                <img src="{% static 'images/brand/slide-senior-jacket.jpg' %}"
+                  alt="جاكيت السينيور التفاعلي" loading="lazy" />
+                <div class="yara-carousel-overlay"></div>
+
+                <!-- Slide Top Badge -->
+                <div class="absolute top-4 right-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur-md px-3 py-1 border border-[#e8b753]/60 shadow-md">
+                  <span class="text-[#d99b26] text-xs">✦</span>
+                  <span class="text-xs font-bold text-wine">تخصيص تفاعلي</span>
+                </div>
+
+                <!-- Slide Bottom Chip -->
+                <div class="yara-carousel-chip">
+                  <div>
+                    <h3 class="text-sm sm:text-base font-black text-wine">جاكيت السينيور</h3>
+                    <p class="text-xs text-taupe mt-0.5">خصّصي الاسم، الرقعات، وسنة التخرج</p>
+                  </div>
+                  <a href="{% url 'customizer:jacket_customizer' %}"
+                    class="rounded-xl bg-gradient-to-r from-wine to-[#772f9c] px-3.5 py-1.5 text-xs font-bold text-white hover:brightness-110 transition shadow-sm">
+                    صمّمي الآن
+                  </a>
+                </div>
+              </div>
+
+              <!-- Slide 3: هودي السينيور الفاخر -->
+              <div class="yara-carousel-slide" data-index="3">
+                <img src="{% static 'images/brand/slide-senior-hoodie.jpg' %}"
+                  alt="هودي السينيور الأنيق" loading="lazy" />
+                <div class="yara-carousel-overlay"></div>
+
+                <!-- Slide Top Badge -->
+                <div class="absolute top-4 right-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur-md px-3 py-1 border border-[#e8b753]/60 shadow-md">
+                  <span class="text-[#d99b26] text-xs">✦</span>
+                  <span class="text-xs font-bold text-wine">قطن 100% فاخر</span>
+                </div>
+
+                <!-- Slide Bottom Chip -->
+                <div class="yara-carousel-chip">
+                  <div>
+                    <h3 class="text-sm sm:text-base font-black text-wine">هودي السينيور 2026</h3>
+                    <p class="text-xs text-taupe mt-0.5">تطريز مخصص وراحة تدوم طويلاً</p>
+                  </div>
+                  <a href="{% url 'store:shop' %}?category=hoodie"
+                    class="rounded-xl bg-wine px-3.5 py-1.5 text-xs font-bold text-white hover:bg-wine-ink transition-colors shadow-sm">
+                    تسوّقي الآن
+                  </a>
+                </div>
+              </div>
+
+              <!-- Prev Button (Right side in RTL) -->
+              <button type="button" id="yara-carousel-prev" aria-label="الصورة السابقة"
+                class="yara-carousel-nav-btn yara-carousel-nav-prev">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
+                  <path d="m9 18 6-6-6-6"/>
+                </svg>
+              </button>
+
+              <!-- Next Button (Left side in RTL) -->
+              <button type="button" id="yara-carousel-next" aria-label="الصورة التالية"
+                class="yara-carousel-nav-btn yara-carousel-nav-next">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
+                  <path d="m15 18-6-6 6-6"/>
+                </svg>
+              </button>
+
+            </div><!-- /yara-carousel-frame -->
+
+            <!-- Carousel Dots / Indicator Pills -->
+            <div class="flex items-center justify-center gap-2 mt-4 z-20">
+              <button type="button" class="yara-carousel-dot is-active" data-dot="0" aria-label="الشريحة 1"></button>
+              <button type="button" class="yara-carousel-dot" data-dot="1" aria-label="الشريحة 2"></button>
+              <button type="button" class="yara-carousel-dot" data-dot="2" aria-label="الشريحة 3"></button>
+              <button type="button" class="yara-carousel-dot" data-dot="3" aria-label="الشريحة 4"></button>
+            </div>
+
+          </div><!-- /root -->
+
+        </div><!-- /col 2 -->
+
+      </div><!-- /grid -->
+
+    </div><!-- /container -->
+
+    <!-- Elegant Bottom Divider Wave -->
+    <svg aria-hidden="true" viewBox="0 0 1440 80" preserveAspectRatio="none"
+      class="w-full h-12 lg:h-16 text-paper fill-current block -mb-px">
+      <path d="M0,32 C320,70 640,0 960,42 C1200,70 1360,25 1440,32 L1440,80 L0,80 Z"></path>
+    </svg>
+  </section>
+
+  <!-- ==========================================
+       CATEGORY CIRCULAR BAR (Floating card)
+       ========================================== -->
+  <nav aria-label="تسوّقي حسب القسم"
+    class="mx-auto w-full max-w-[1440px] px-5 lg:px-[clamp(1.5rem,5vw,4.5rem)] relative z-10 -mt-16 lg:-mt-24">
+    <ul
+      class="flex snap-x snap-mandatory overflow-x-auto rounded-[calc(var(--sf-card-radius)*4/3)] border border-wine/5 bg-white px-2 py-4 shadow-[0_24px_60px_-30px_rgba(90,21,48,0.45)] [scrollbar-width:none] sm:grid sm:overflow-visible lg:px-6 lg:py-6"
+      style="grid-template-columns:repeat(5, minmax(0, 1fr))">
+
+      <!-- Category 1: طقم التخرج -->
+      <li class="w-[6.4rem] shrink-0 snap-start sm:w-auto">
+        <a class="group flex flex-col items-center gap-2.5 rounded-xl px-1 py-2 text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wine"
+          href="{% url 'store:shop' %}?category=graduation-set">
+          <span
+            class="block h-[4.75rem] w-[4.75rem] overflow-hidden rounded-[var(--sf-circle-radius)] bg-blush ring-[5px] ring-cream transition-[box-shadow] duration-300 group-hover:ring-petal lg:h-[7.5rem] lg:w-[7.5rem] lg:ring-[7px]">
+            <img src="{% static 'assets/set-black-CHgE9y5l.jpg' %}" alt="طقم التخرج"
+              class="h-full w-full object-cover transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-110 motion-reduce:transition-none"
+              style="object-position:50% 25%" />
+          </span>
+          <span class="text-sm font-bold text-plum lg:text-lg">طقم التخرج</span>
+        </a>
+      </li>
+
+      <!-- Category 2: القبعة والوشاح -->
+      <li class="w-[6.4rem] shrink-0 snap-start sm:w-auto">
+        <a class="group flex flex-col items-center gap-2.5 rounded-xl px-1 py-2 text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wine"
+          href="{% url 'store:shop' %}?category=caps-sashes">
+          <span
+            class="block h-[4.75rem] w-[4.75rem] overflow-hidden rounded-[var(--sf-circle-radius)] bg-blush ring-[5px] ring-cream transition-[box-shadow] duration-300 group-hover:ring-petal lg:h-[7.5rem] lg:w-[7.5rem] lg:ring-[7px]">
+            <img src="{% static 'assets/cap-sash-ivory-Btw1w2i0.jpg' %}" alt="القبعة والوشاح"
+              class="h-full w-full object-cover transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-110 motion-reduce:transition-none" />
+          </span>
+          <span class="text-sm font-bold text-plum lg:text-lg">القبعة والوشاح</span>
+        </a>
+      </li>
+
+      <!-- Category 3: جاكيت السينيور -->
+      <li class="w-[6.4rem] shrink-0 snap-start sm:w-auto">
+        <a class="group flex flex-col items-center gap-2.5 rounded-xl px-1 py-2 text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wine"
+          href="{% url 'store:shop' %}?category=jacket">
+          <span
+            class="block h-[4.75rem] w-[4.75rem] overflow-hidden rounded-[var(--sf-circle-radius)] bg-blush ring-[5px] ring-cream transition-[box-shadow] duration-300 group-hover:ring-petal lg:h-[7.5rem] lg:w-[7.5rem] lg:ring-[7px]">
+            <img src="{% static 'assets/jacket-pink-X3Ncas7a.jpg' %}" alt="جاكيت السينيور"
+              class="h-full w-full object-cover transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-110 motion-reduce:transition-none"
+              style="object-position:50% 40%" />
+          </span>
+          <span class="text-sm font-bold text-plum lg:text-lg">جاكيت السينيور</span>
+        </a>
+      </li>
+
+      <!-- Category 4: هودي السينيور -->
+      <li class="w-[6.4rem] shrink-0 snap-start sm:w-auto">
+        <a class="group flex flex-col items-center gap-2.5 rounded-xl px-1 py-2 text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wine"
+          href="{% url 'store:shop' %}?category=hoodie">
+          <span
+            class="block h-[4.75rem] w-[4.75rem] overflow-hidden rounded-[var(--sf-circle-radius)] bg-blush ring-[5px] ring-cream transition-[box-shadow] duration-300 group-hover:ring-petal lg:h-[7.5rem] lg:w-[7.5rem] lg:ring-[7px]">
+            <img src="{% static 'assets/hoodie-neutrals-DvDgdixo.jpg' %}" alt="هودي السينيور"
+              class="h-full w-full object-cover transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-110 motion-reduce:transition-none" />
+          </span>
+          <span class="text-sm font-bold text-plum lg:text-lg">هودي السينيور</span>
+        </a>
+      </li>
+
+      <!-- Category 5: البروشات -->
+      <li class="w-[6.4rem] shrink-0 snap-start sm:w-auto">
+        <a class="group flex flex-col items-center gap-2.5 rounded-xl px-1 py-2 text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wine"
+          href="{% url 'store:shop' %}?category=brooches">
+          <span
+            class="block h-[4.75rem] w-[4.75rem] overflow-hidden rounded-[var(--sf-circle-radius)] bg-blush ring-[5px] ring-cream transition-[box-shadow] duration-300 group-hover:ring-petal lg:h-[7.5rem] lg:w-[7.5rem] lg:ring-[7px]">
+            <img src="{% static 'assets/brooches-tray-DEMguCql.jpg' %}" alt="البروشات"
+              class="h-full w-full object-cover transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-110 motion-reduce:transition-none" />
+          </span>
+          <span class="text-sm font-bold text-plum lg:text-lg">البروشات</span>
+        </a>
+      </li>
+
+    </ul>
+  </nav>
+
+  <!-- ==========================================
+       "اكتشفي أسلوبكِ المثالي" SECTION
+       ========================================== -->
+  <section aria-labelledby="home-styles"
+    class="mx-auto w-full max-w-[1440px] px-5 lg:px-[clamp(1.5rem,5vw,4.5rem)] pt-12 lg:pt-16">
+    <div class="mb-5 flex items-end justify-between gap-4 lg:mb-7">
+      <div>
+        <span aria-hidden="true" class="mb-2.5 block h-[3px] w-12 rounded-full bg-wine"></span>
+        <h2 id="home-styles" class="sf-home-heading text-[1.55rem] font-bold leading-tight text-plum lg:text-[2.2rem]">
+          اكتشفي أسلوبكِ المثالي
+        </h2>
+      </div>
+      <div class="flex shrink-0 items-center gap-4">
+        <a class="inline-flex min-h-11 items-center gap-1.5 rounded text-sm font-semibold text-wine transition-colors hover:text-rose-deep lg:text-base focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wine"
+          href="{% url 'store:shop' %}">
+          <span>تسوّقي حسب الفئة</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
+            <path d="m12 19-7-7 7-7"></path>
+            <path d="M19 12H5"></path>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <ul class="grid grid-cols-2 gap-3 lg:gap-4 lg:grid-cols-4">
+
+      <!-- Card 1: طقم التخرج الكامل -->
+      <li>
+        <a class="group relative block aspect-[4/5] overflow-hidden rounded-[var(--sf-card-radius)] bg-blush sm:aspect-[10/9] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wine"
+          href="{% url 'store:shop' %}?category=graduation-set">
+          <img src="{% static 'assets/set-burgundy-B7xHAYPP.jpg' %}" alt="طقم التخرج الكامل" loading="lazy"
+            style="object-position:50% 20%"
+            class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-[1.06] motion-reduce:transition-none" />
+          <span aria-hidden="true"
+            class="absolute inset-0 bg-gradient-to-t from-[#200e2e]/85 via-[#200e2e]/20 to-transparent"></span>
+          <span class="absolute inset-x-0 bottom-0 p-3.5 text-paper lg:p-5">
+            <span class="block text-base font-bold leading-snug lg:text-xl">طقم التخرج الكامل</span>
+            <span class="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-paper/90 lg:text-sm">
+              <span>اكتشفي الآن</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                class="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-x-1 motion-reduce:transition-none">
+                <path d="m12 19-7-7 7-7"></path>
+                <path d="M19 12H5"></path>
+              </svg>
+            </span>
+          </span>
+        </a>
+      </li>
+
+      <!-- Card 2: جاكيت بتطريزكِ -->
+      <li>
+        <a class="group relative block aspect-[4/5] overflow-hidden rounded-[var(--sf-card-radius)] bg-blush sm:aspect-[10/9] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wine"
+          href="{% url 'store:shop' %}?category=jacket">
+          <img src="{% static 'assets/jacket-script-D_oxgz7C.jpg' %}" alt="جاكيت بتطريزكِ" loading="lazy"
+            style="object-position:50% 70%"
+            class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-[1.06] motion-reduce:transition-none" />
+          <span aria-hidden="true"
+            class="absolute inset-0 bg-gradient-to-t from-[#200e2e]/85 via-[#200e2e]/20 to-transparent"></span>
+          <span class="absolute inset-x-0 bottom-0 p-3.5 text-paper lg:p-5">
+            <span class="block text-base font-bold leading-snug lg:text-xl">جاكيت بتطريزكِ</span>
+            <span class="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-paper/90 lg:text-sm">
+              <span>اكتشفي الآن</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                class="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-x-1 motion-reduce:transition-none">
+                <path d="m12 19-7-7 7-7"></path>
+                <path d="M19 12H5"></path>
+              </svg>
+            </span>
+          </span>
+        </a>
+      </li>
+
+      <!-- Card 3: هودي السينيور -->
+      <li>
+        <a class="group relative block aspect-[4/5] overflow-hidden rounded-[var(--sf-card-radius)] bg-blush sm:aspect-[10/9] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wine"
+          href="{% url 'store:shop' %}?category=hoodie">
+          <img src="{% static 'assets/hoodie-embroidery-CKayWVXJ.jpg' %}" alt="هودي السينيور" loading="lazy"
+            class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-[1.06] motion-reduce:transition-none" />
+          <span aria-hidden="true"
+            class="absolute inset-0 bg-gradient-to-t from-[#200e2e]/85 via-[#200e2e]/20 to-transparent"></span>
+          <span class="absolute inset-x-0 bottom-0 p-3.5 text-paper lg:p-5">
+            <span class="block text-base font-bold leading-snug lg:text-xl">هودي السينيور</span>
+            <span class="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-paper/90 lg:text-sm">
+              <span>اكتشفي الآن</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                class="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-x-1 motion-reduce:transition-none">
+                <path d="m12 19-7-7 7-7"></path>
+                <path d="M19 12H5"></path>
+              </svg>
+            </span>
+          </span>
+        </a>
+      </li>
+
+      <!-- Card 4: قبعة ووشاح باسمكِ -->
+      <li>
+        <a class="group relative block aspect-[4/5] overflow-hidden rounded-[var(--sf-card-radius)] bg-blush sm:aspect-[10/9] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wine"
+          href="{% url 'store:shop' %}?category=caps-sashes">
+          <img src="{% static 'assets/cap-sash-black-BCLxICRV.jpg' %}" alt="قبعة ووشاح باسمكِ" loading="lazy"
+            class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-[1.06] motion-reduce:transition-none" />
+          <span aria-hidden="true"
+            class="absolute inset-0 bg-gradient-to-t from-[#200e2e]/85 via-[#200e2e]/20 to-transparent"></span>
+          <span class="absolute inset-x-0 bottom-0 p-3.5 text-paper lg:p-5">
+            <span class="block text-base font-bold leading-snug lg:text-xl">قبعة ووشاح باسمكِ</span>
+            <span class="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-paper/90 lg:text-sm">
+              <span>اكتشفي الآن</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                class="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-x-1 motion-reduce:transition-none">
+                <path d="m12 19-7-7 7-7"></path>
+                <path d="M19 12H5"></path>
+              </svg>
+            </span>
+          </span>
+        </a>
+      </li>
+
+    </ul>
+  </section>
+
+  <!-- ==========================================
+       DUAL PROMOTIONAL BANNERS
+       ========================================== -->
+  <section aria-label="عروض"
+    class="mx-auto w-full max-w-[1440px] px-5 lg:px-[clamp(1.5rem,5vw,4.5rem)] grid gap-3 pt-8 lg:grid-cols-2 lg:gap-4 lg:pt-10">
+
+    <!-- Banner 1: خصم خاص للطلبات الجماعية -->
+    <div class="h-full">
+      <div
+        class="flex h-full min-h-[9.5rem] overflow-hidden rounded-[var(--sf-card-radius)] border border-[var(--sf-banner-border)] lg:min-h-[11.5rem]"
+        style="background:var(--sf-banner-bg)">
+        <div class="relative w-[40%] shrink-0">
+          <img src="{% static 'assets/hoodie-colors-CHJUAiQV.jpg' %}" alt="ألوان الهودي" loading="lazy"
+            class="absolute inset-0 h-full w-full object-cover [mask-image:linear-gradient(to_left,#000_62%,transparent)]" />
+        </div>
+        <div class="flex flex-1 flex-col items-center justify-center gap-3 px-4 py-5 text-center lg:gap-4 lg:px-6">
+          <p class="flex items-center gap-3 text-lg font-bold leading-snug text-wine lg:text-[1.6rem]">
+            <span>خصم خاص للطلبات الجماعية</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"
+              class="hidden h-8 w-8 shrink-0 text-wine/80 sm:block lg:h-10 lg:w-10">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <path d="M16 3.128a4 4 0 0 1 0 7.744"></path>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+            </svg>
+          </p>
+          <a class="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--sf-btn-sm-radius)] bg-[var(--sf-btn-bg)] px-6 text-sm font-semibold text-[var(--sf-btn-fg)] hover:bg-[var(--sf-btn-hover)] transition-[background-color,color,transform] duration-200 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wine"
+            href="{% url 'group_orders:join' %}">
+            <span>تسوّقي الآن</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
+              <path d="m12 19-7-7 7-7"></path>
+              <path d="M19 12H5"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Banner 2: قومي بتخصيص جاكيتكِ بنفسكِ -->
+    <div class="h-full">
+      <div
+        class="flex h-full min-h-[9.5rem] overflow-hidden rounded-[var(--sf-card-radius)] border border-[var(--sf-banner-border)] lg:min-h-[11.5rem]"
+        style="background:var(--sf-banner-bg)">
+        <div class="relative w-[40%] shrink-0 order-last">
+          <img src="{% static 'assets/jacket-sleeves-CIe_HNl2.jpg' %}" alt="أكمام وتطريز الجاكيت" loading="lazy"
+            class="absolute inset-0 h-full w-full object-cover [mask-image:linear-gradient(to_right,#000_62%,transparent)]" />
+        </div>
+        <div class="flex flex-1 flex-col items-center justify-center gap-3 px-4 py-5 text-center lg:gap-4 lg:px-6">
+          <p class="flex items-center gap-3 text-lg font-bold leading-snug text-wine lg:text-[1.6rem]">
+            <span>قومي بتخصيص جاكيتكِ بنفسكِ</span>
+          </p>
+          <a class="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--sf-btn-sm-radius)] bg-[var(--sf-btn-bg)] px-6 text-sm font-semibold text-[var(--sf-btn-fg)] hover:bg-[var(--sf-btn-hover)] transition-[background-color,color,transform] duration-200 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wine"
+            href="{% url 'customizer:jacket_customizer' %}">
+            <span>جرّبي الآن</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
+              <path d="m12 19-7-7 7-7"></path>
+              <path d="M19 12H5"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ==========================================
+       "الأكثر طلبًا" SECTION
+       ========================================== -->
+  <section aria-labelledby="home-picks"
+    class="mx-auto w-full max-w-[1440px] px-5 lg:px-[clamp(1.5rem,5vw,4.5rem)] pt-12 lg:pt-16">
+    <div class="mb-5 flex items-end justify-between gap-4 lg:mb-7">
+      <div>
+        <span aria-hidden="true" class="mb-2.5 block h-[3px] w-12 rounded-full bg-wine"></span>
+        <h2 id="home-picks" class="sf-home-heading text-[1.55rem] font-bold leading-tight text-plum lg:text-[2.2rem]">
+          الأكثر طلبًا
+        </h2>
+      </div>
+      <div class="flex shrink-0 items-center gap-4">
+        <a class="inline-flex min-h-11 items-center gap-1.5 rounded text-sm font-semibold text-wine transition-colors hover:text-rose-deep lg:text-base focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wine"
+          href="{% url 'store:shop' %}">
+          <span>جميع المنتجات</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
+            <path d="m12 19-7-7 7-7"></path>
+            <path d="M19 12H5"></path>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Products Carousel / Horizontal Strip -->
+    <div>
+      <ul
+        class="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] lg:mx-0 lg:scroll-px-0 lg:gap-4 lg:px-0 [&::-webkit-scrollbar]:hidden">
+
+        {% for product in featured_products|default:all_products %}
+        <li class="w-[44%] shrink-0 snap-start sm:w-[30%] lg:w-[calc((100%-4rem)/5)]">
+          <a class="group flex h-full flex-col overflow-hidden rounded-[var(--sf-card-radius)] border border-line/70 bg-white transition-shadow duration-300 hover:shadow-[0_18px_40px_-26px_rgba(90,21,48,0.55)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wine"
+            href="{% url 'store:product_detail' product.slug %}">
+            <span
+              class="m-2 mb-0 block aspect-square overflow-hidden rounded-[calc(var(--sf-card-radius)*2/3)] bg-blush">
+              {% if product.main_image %}
+              <img src="{{ product.main_image.url }}" alt="{{ product.name }}" loading="lazy"
+                class="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-105 motion-reduce:transition-none"
+                style="object-position:50% 25%" />
+              {% else %}
+              <img src="{% static 'assets/set-black-CHgE9y5l.jpg' %}" alt="{{ product.name }}" loading="lazy"
+                class="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-105 motion-reduce:transition-none" />
+              {% endif %}
+            </span>
+            <span class="flex flex-1 flex-col gap-1 px-3 pb-3.5 pt-3">
+              <span class="text-[15px] font-semibold leading-snug text-plum">{{ product.name }}</span>
+              <span class="text-sm text-taupe">
+                {% if product.base_price > 0 %}
+                {{ product.base_price|floatformat:0 }} ر.س
+                {% else %}
+                السعر حسب الطلب
+                {% endif %}
+              </span>
+            </span>
+          </a>
+        </li>
+        {% empty %}
+        <!-- Default fallback items matching yara-store.com -->
+        <li class="w-[44%] shrink-0 snap-start sm:w-[30%] lg:w-[calc((100%-4rem)/5)]">
+          <a class="group flex h-full flex-col overflow-hidden rounded-[var(--sf-card-radius)] border border-line/70 bg-white transition-shadow duration-300 hover:shadow-[0_18px_40px_-26px_rgba(90,21,48,0.55)]"
+            href="{% url 'store:shop' %}?category=graduation-set">
+            <span
+              class="m-2 mb-0 block aspect-square overflow-hidden rounded-[calc(var(--sf-card-radius)*2/3)] bg-blush">
+              <img src="{% static 'assets/set-black-CHgE9y5l.jpg' %}" alt="" class="h-full w-full object-cover" />
+            </span>
+            <span class="flex flex-1 flex-col gap-1 px-3 pb-3.5 pt-3">
+              <span class="text-[15px] font-semibold text-plum">طقم تخرج</span>
+              <span class="text-sm text-taupe">السعر حسب الطلب</span>
+            </span>
+          </a>
+        </li>
+        {% endfor %}
+
+      </ul>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       "خدماتنا" STRIP
+       ========================================== -->
+  <section aria-label="خدماتنا"
+    class="mx-auto w-full max-w-[1440px] px-5 lg:px-[clamp(1.5rem,5vw,4.5rem)] py-12 lg:py-16">
+    <div>
+      <ul
+        class="grid grid-cols-2 gap-y-5 rounded-[var(--sf-card-radius)] border border-[var(--sf-services-border)] bg-[var(--sf-services-bg)] px-2 py-5 lg:py-6 lg:grid-cols-4">
+
+        <li
+          class="flex items-center justify-center gap-3 px-3 text-[13px] font-semibold leading-snug text-plum lg:text-[15px]">
+          <span class="max-w-[11em]">تطريز وخامات ذات جودة عالية</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"
+            class="h-7 w-7 shrink-0 text-wine lg:h-8 lg:w-8">
+            <path
+              d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526">
+            </path>
+            <circle cx="12" cy="8" r="6"></circle>
+          </svg>
+        </li>
+
+        <li
+          class="flex items-center justify-center gap-3 px-3 text-[13px] font-semibold leading-snug text-plum lg:text-[15px] border-s border-wine/15">
+          <span class="max-w-[11em]">طرق دفع آمنة</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"
+            class="h-7 w-7 shrink-0 text-wine lg:h-8 lg:w-8">
+            <path
+              d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z">
+            </path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+        </li>
+
+        <li
+          class="flex items-center justify-center gap-3 px-3 text-[13px] font-semibold leading-snug text-plum lg:text-[15px] lg:border-s lg:border-wine/15">
+          <span class="max-w-[11em]">شحن إلى جميع أنحاء المملكة والخليج</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"
+            class="h-7 w-7 shrink-0 text-wine lg:h-8 lg:w-8">
+            <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"></path>
+            <path d="M15 18H9"></path>
+            <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"></path>
+            <circle cx="17" cy="18" r="2"></circle>
+            <circle cx="7" cy="18" r="2"></circle>
+          </svg>
+        </li>
+
+        <li
+          class="flex items-center justify-center gap-3 px-3 text-[13px] font-semibold leading-snug text-plum lg:text-[15px] border-s border-wine/15">
+          <span class="max-w-[11em]">دعم ومساعدة متواصلة</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"
+            class="h-7 w-7 shrink-0 text-wine lg:h-8 lg:w-8">
+            <path
+              d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z">
+            </path>
+            <path d="M21 16v2a4 4 0 0 1-4 4h-5"></path>
+          </svg>
+        </li>
+
+      </ul>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // ==========================================
+  // YARA Luxury Hero Carousel Controller
+  // ==========================================
+  (function() {
+    const root = document.getElementById('yara-hero-carousel-root');
+    const viewport = document.getElementById('yara-carousel-viewport');
+    if (!root || !viewport) return;
+
+    const slides = Array.from(root.querySelectorAll('.yara-carousel-slide'));
+    const dots = Array.from(root.querySelectorAll('.yara-carousel-dot'));
+    const prevBtn = document.getElementById('yara-carousel-prev');
+    const nextBtn = document.getElementById('yara-carousel-next');
+    const totalSlides = slides.length;
+    let currentSlide = 0;
+    let autoTimer = null;
+    let isHovering = false;
+
+    function goToSlide(index) {
+      if (index < 0) {
+        currentSlide = totalSlides - 1;
+      } else if (index >= totalSlides) {
+        currentSlide = 0;
+      } else {
+        currentSlide = index;
+      }
+
+      slides.forEach((slide, idx) => {
+        slide.classList.toggle('is-active', idx === currentSlide);
+      });
+
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle('is-active', idx === currentSlide);
+      });
+    }
+
+    function nextSlide() {
+      goToSlide(currentSlide + 1);
+      resetTimer();
+    }
+
+    function prevSlide() {
+      goToSlide(currentSlide - 1);
+      resetTimer();
+    }
+
+    // Prev / Next button clicks (RTL: right button is prev, left button is next)
+    if (prevBtn) prevBtn.addEventListener('click', prevSlide);
+    if (nextBtn) nextBtn.addEventListener('click', nextSlide);
+
+    // Dot navigation
+    dots.forEach((dot, idx) => {
+      dot.addEventListener('click', () => {
+        goToSlide(idx);
+        resetTimer();
+      });
+    });
+
+    // Autoplay timer
+    function startTimer() {
+      if (autoTimer) clearInterval(autoTimer);
+      autoTimer = setInterval(() => {
+        if (!isHovering) {
+          goToSlide(currentSlide + 1);
+        }
+      }, 5000);
+    }
+
+    function resetTimer() {
+      startTimer();
+    }
+
+    // Pause on hover
+    root.addEventListener('mouseenter', () => { isHovering = true; });
+    root.addEventListener('mouseleave', () => { isHovering = false; });
+
+    // Touch swipe support (Mobile)
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    viewport.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    viewport.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      handleSwipe();
+    }, { passive: true });
+
+    function handleSwipe() {
+      const diff = touchEndX - touchStartX;
+      if (Math.abs(diff) > 40) {
+        // In RTL: swipe left (diff < 0) advances to next, swipe right (diff > 0) goes to prev
+        if (diff > 0) {
+          prevSlide();
+        } else {
+          nextSlide();
+        }
+      }
+    }
+
+    // Initialize
+    goToSlide(0);
+    startTimer();
+  })();
+</script>
+{% endblock %}

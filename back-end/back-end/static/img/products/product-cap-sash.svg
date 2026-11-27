@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGradCap" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8F3FA"/>
+      <stop offset="100%" stop-color="#EDE0F4"/>
+    </linearGradient>
+    <linearGradient id="goldCap" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F3D98A"/>
+      <stop offset="50%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#B8861B"/>
+    </linearGradient>
+    <linearGradient id="purpleGrad4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5E2B7F"/>
+      <stop offset="100%" stop-color="#301042"/>
+    </linearGradient>
+    <filter id="glowCap" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#5E2B7F" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect width="400" height="400" rx="24" fill="url(#bgGradCap)"/>
+  <circle cx="200" cy="200" r="140" fill="#FFFFFF" opacity="0.6"/>
+  <g filter="url(#glowCap)">
+    <path d="M80 320 C120 220 280 180 320 120 L345 135 C305 200 145 245 105 345 Z" fill="url(#purpleGrad4)" stroke="url(#goldCap)" stroke-width="2.5"/>
+    <text x="200" y="225" font-family="'Tajawal', Arial, sans-serif" font-size="14" font-weight="bold" fill="url(#goldCap)" transform="rotate(-25 200 225)" text-anchor="middle">خـريـجـة 2026</text>
+    
+    <polygon points="200,90 310,135 200,180 90,135" fill="#FFFFFF" stroke="url(#goldCap)" stroke-width="2"/>
+    <polygon points="200,94 304,135 200,176 96,135" fill="url(#purpleGrad4)"/>
+    <path d="M145 155 Q200 178 255 155 L255 180 Q200 203 145 180 Z" fill="#220A30"/>
+    
+    <circle cx="200" cy="135" r="7" fill="url(#goldCap)"/>
+    
+    <path d="M200 135 Q260 145 280 190" fill="none" stroke="url(#goldCap)" stroke-width="3.5"/>
+    <polygon points="274,190 286,190 290,225 270,225" fill="url(#goldCap)"/>
+  </g>
+  <path d="M85 95 L88 104 L97 107 L88 110 L85 119 L82 110 L73 107 L82 104 Z" fill="url(#goldCap)"/>
+</svg>

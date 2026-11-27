@@ -1,0 +1,350 @@
+
+/* ==========================================================================
+   Reviews Section — Professional & Authentic Design
+   ========================================================================== */
+
+.reviews-section {
+  margin-top: 4rem;
+  padding-top: 3rem;
+  border-top: 1px solid var(--line);
+}
+
+/* Header */
+.reviews-accent-bar {
+  display: block;
+  height: 3px;
+  width: 3rem;
+  border-radius: 9999px;
+  background: var(--wine);
+  margin-bottom: 0.5rem;
+}
+
+.reviews-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--plum);
+  margin: 0 0 0.3rem 0;
+}
+
+.reviews-subtitle {
+  font-size: 0.8rem;
+  color: var(--taupe);
+  margin: 0;
+}
+
+/* Header Row */
+.reviews-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+/* Summary Score Box */
+.reviews-summary-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--blush);
+  border: 1px solid var(--petal);
+  border-radius: 1.1rem;
+  padding: 1rem 1.5rem;
+  min-width: 110px;
+  gap: 0.3rem;
+}
+
+.reviews-big-score {
+  display: flex;
+  align-items: baseline;
+  gap: 0.1rem;
+  line-height: 1;
+}
+
+.reviews-big-num {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--plum);
+  font-family: inherit;
+}
+
+.reviews-big-denom {
+  font-size: 0.85rem;
+  color: var(--taupe);
+  font-weight: 600;
+}
+
+.reviews-stars-row {
+  display: flex;
+  gap: 1px;
+}
+
+.reviews-summary-label {
+  font-size: 0.7rem;
+  color: var(--taupe);
+  margin: 0;
+  white-space: nowrap;
+}
+
+/* Stars */
+.star-filled { color: #f59e0b; font-size: 0.95rem; }
+.star-empty  { color: #d1d5db; font-size: 0.95rem; }
+
+/* Two-column layout */
+.reviews-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .reviews-layout {
+    grid-template-columns: 1fr 360px;
+    gap: 2.5rem;
+  }
+}
+
+/* ---- Review Cards List ---- */
+.reviews-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.review-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+  padding: 1.25rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  box-shadow: 0 1px 8px rgba(77,29,114,0.05);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.review-card:hover {
+  box-shadow: 0 4px 18px rgba(77,29,114,0.1);
+  transform: translateY(-2px);
+}
+
+/* Card Top Row */
+.review-card-top {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Avatar Circle with Initial */
+.review-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--wine);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.review-meta {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 0.1rem;
+}
+
+.review-author {
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--plum);
+}
+
+.review-date {
+  font-size: 0.72rem;
+  color: var(--taupe);
+}
+
+.review-stars {
+  display: flex;
+  gap: 1px;
+  margin-inline-start: auto;
+}
+
+/* Comment */
+.review-comment {
+  font-size: 0.84rem;
+  color: var(--taupe);
+  line-height: 1.75;
+  margin: 0;
+  font-style: italic;
+}
+
+/* Verified Badge */
+.review-verified {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.7rem;
+  color: #16a34a;
+  font-weight: 600;
+}
+
+/* Empty State */
+.reviews-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 3rem 1.5rem;
+  background: var(--paper);
+  border: 1.5px dashed var(--petal);
+  border-radius: 1.1rem;
+  text-align: center;
+}
+
+.reviews-empty-icon {
+  color: var(--petal);
+}
+
+.reviews-empty-title {
+  font-weight: 700;
+  color: var(--plum);
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+.reviews-empty-sub {
+  font-size: 0.8rem;
+  color: var(--taupe);
+  margin: 0;
+}
+
+/* ---- Write a Review Form ---- */
+.review-form-wrap {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  overflow: hidden;
+  box-shadow: 0 2px 14px rgba(77,29,114,0.07);
+  position: sticky;
+  top: 5rem;
+}
+
+.review-form-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--wine);
+  color: #fff;
+  padding: 0.9rem 1.4rem;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.review-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.4rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.form-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--plum);
+}
+
+.form-input {
+  width: 100%;
+  border: 1.5px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--paper);
+  padding: 0.6rem 0.85rem;
+  font-size: 0.82rem;
+  color: var(--plum);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.form-input::placeholder {
+  color: #b0a0c0;
+}
+
+.form-input:focus {
+  border-color: var(--wine);
+  box-shadow: 0 0 0 3px rgba(77,29,114,0.1);
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+/* Interactive Star Picker */
+.star-picker {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 2px;
+  justify-content: flex-end;
+}
+
+.star-pick-btn {
+  font-size: 1.5rem;
+  color: #d1d5db;
+  cursor: pointer;
+  transition: color 0.15s ease, transform 0.15s ease;
+  line-height: 1;
+  user-select: none;
+}
+
+.star-picker input:checked ~ label,
+.star-picker label:hover,
+.star-picker label:hover ~ label {
+  color: #f59e0b !important;
+  transform: scale(1.1);
+}
+
+.star-picker-label {
+  font-size: 0.72rem;
+  color: var(--taupe);
+  font-weight: 600;
+  margin-top: 0.1rem;
+}
+
+/* Submit Button */
+.review-submit-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  background: var(--wine);
+  color: #fff;
+  border: none;
+  border-radius: 0.85rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+  font-family: inherit;
+}
+
+.review-submit-btn:hover {
+  background: var(--wine-ink);
+  transform: translateY(-1px);
+}

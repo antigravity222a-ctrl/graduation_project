@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 350" width="100%" height="100%">
+  <defs>
+    <linearGradient id="pgBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4A2066"/>
+      <stop offset="100%" stop-color="#2D0F3F"/>
+    </linearGradient>
+    <linearGradient id="pgGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FCEAB3"/>
+      <stop offset="50%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#9E781E"/>
+    </linearGradient>
+    <filter id="pgGlow">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#D4AF37" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  <rect width="500" height="350" rx="20" fill="url(#pgBg)"/>
+  <!-- Decorative arcs -->
+  <circle cx="450" cy="50" r="140" fill="none" stroke="#DDBFE8" stroke-width="1.5" stroke-dasharray="6 6" opacity="0.2"/>
+  <circle cx="50" cy="300" r="100" fill="none" stroke="url(#pgGold)" stroke-width="1.5" opacity="0.3"/>
+  
+  <!-- Graduation Caps in Group Celebration -->
+  <!-- Center Cap -->
+  <g filter="url(#pgGlow)">
+    <polygon points="250,90 350,130 250,170 150,130" fill="#FFFFFF"/>
+    <polygon points="250,95 342,130 250,165 158,130" fill="#5E2B7F"/>
+    <circle cx="250" cy="130" r="6" fill="url(#pgGold)"/>
+    <path d="M250 130 Q300 140 315 180" fill="none" stroke="url(#pgGold)" stroke-width="3"/>
+    <polygon points="310,180 320,180 323,205 307,205" fill="url(#pgGold)"/>
+  </g>
+  <!-- Left Cap Flying -->
+  <g transform="translate(70, 110) rotate(-18 60 40)">
+    <polygon points="60,10 130,40 60,70 -10,40" fill="#FFFFFF"/>
+    <polygon points="60,13 124,40 60,67 -4,40" fill="#3B1654"/>
+    <circle cx="60" cy="40" r="4" fill="url(#pgGold)"/>
+    <path d="M60 40 Q95 47 105 75" fill="none" stroke="url(#pgGold)" stroke-width="2"/>
+  </g>
+  <!-- Right Cap Flying -->
+  <g transform="translate(320, 100) rotate(20 60 40)">
+    <polygon points="60,10 130,40 60,70 -10,40" fill="#FFFFFF"/>
+    <polygon points="60,13 124,40 60,67 -4,40" fill="#3B1654"/>
+    <circle cx="60" cy="40" r="4" fill="url(#pgGold)"/>
+    <path d="M60 40 Q95 47 105 75" fill="none" stroke="url(#pgGold)" stroke-width="2"/>
+  </g>
+
+  <!-- Big Gold Discount Shield -->
+  <g filter="url(#pgGlow)">
+    <rect x="140" y="210" width="220" height="85" rx="16" fill="#331448" stroke="url(#pgGold)" stroke-width="2"/>
+    <text x="250" y="245" font-family="'Tajawal', Arial, sans-serif" font-size="14" font-weight="bold" fill="#DDBFE8" text-anchor="middle">خصم حصري للطلبات الجماعية</text>
+    <text x="250" y="280" font-family="'Tajawal', Arial, sans-serif" font-size="24" font-weight="900" fill="url(#pgGold)" text-anchor="middle">وفّري حتى 165 ر.س</text>
+  </g>
+
+  <!-- Confetti / Stars -->
+  <path d="M80 60 L82 67 L89 69 L82 71 L80 78 L78 71 L71 69 L78 67 Z" fill="url(#pgGold)"/>
+  <path d="M420 80 L422 87 L429 89 L422 91 L420 98 L418 91 L411 89 L418 87 Z" fill="url(#pgGold)"/>
+  <circle cx="120" cy="180" r="3" fill="#DDBFE8"/>
+  <circle cx="390" cy="190" r="3.5" fill="url(#pgGold)"/>
+</svg>

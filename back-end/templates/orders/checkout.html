@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}إتمام الطلب — YARA{% endblock %}
+
+{% block content %}
+<div class="mx-auto w-full max-w-[1440px] px-5 lg:px-[clamp(1.5rem,5vw,4.5rem)] pb-16 pt-8 lg:pb-24 lg:pt-14 font-maison text-plum">
+
+  <div class="mb-8 border-b border-line pb-5">
+    <nav class="mb-3 text-xs text-taupe">
+      <a href="{% url 'store:index' %}" class="hover:text-wine transition">الرئيسية</a>
+      <span class="mx-1.5 opacity-50">/</span>
+      <a href="{% url 'orders:cart' %}" class="hover:text-wine transition">السلة</a>
+      <span class="mx-1.5 opacity-50">/</span>
+      <span class="text-plum font-semibold">إتمام الطلب</span>
+    </nav>
+    <h1 class="font-headline text-[2.75rem] font-semibold text-plum lg:text-[3.5rem]">بيانات التوصيل والدفع</h1>
+    <p class="text-sm text-taupe mt-1">الرجاء إدخال بيانات المستلم والعنوان الوطني بدقة لضمان وصول الشحنة دون تأخير.</p>
+  </div>
+
+  <form method="POST" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    {% csrf_token %}
+
+    <!-- Customer & Address Form (8 cols) -->
+    <div class="lg:col-span-8 space-y-6">
+
+      <!-- Customer Details Card -->
+      <div class="rounded-2xl border border-line bg-paper p-6 shadow-sm space-y-4">
+        <h3 class="font-headline font-semibold text-xl text-plum flex items-center gap-2">
+          <span class="h-2.5 w-2.5 rounded-full bg-wine"></span>
+          1. بيانات المستلم الأساسية
+        </h3>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-plum mb-1.5">اسم المستلم الثلاثي *</label>
+            <input type="text" name="recipient_name" required value="{{ request.user.get_full_name|default:'' }}"
+              placeholder="مثال: سارة محمد السبيعي"
+              class="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-plum outline-none focus:border-wine">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-plum mb-1.5">رقم الجوال للتوصيل *</label>
+            <input type="tel" name="phone" required placeholder="05xxxxxxxx" dir="ltr"
+              class="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-plum outline-none focus:border-wine">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-plum mb-1.5">البريد الإلكتروني (لتأكيد الطلب والفاتورة) *</label>
+          <input type="email" name="email" required value="{{ request.user.email|default:'' }}"
+            placeholder="example@domain.com" dir="ltr"
+            class="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-plum outline-none focus:border-wine">
+        </div>
+      </div>
+
+      <!-- National Address Card -->
+      <div class="rounded-2xl border border-line bg-paper p-6 shadow-sm space-y-4">
+        <h3 class="font-headline font-semibold text-xl text-plum flex items-center gap-2">
+          <span class="h-2.5 w-2.5 rounded-full bg-wine"></span>
+          2. العنوان الوطني السعودي للشحن والتوصيل
+        </h3>
+
+        {% if addresses %}
+          <div class="mb-4 space-y-2">
+            <span class="text-xs font-bold text-plum block">اختاري من عناوينكِ المحفوظة:</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {% for addr in addresses %}
+                <label class="flex items-start gap-3 p-3.5 rounded-xl border border-line cursor-pointer hover:border-wine bg-blush/30">
+                  <input type="radio" name="address_id" value="{{ addr.id }}" class="mt-1 text-wine" {% if addr.is_default or forloop.first %}checked{% endif %}>
+                  <div class="text-xs text-plum">
+                    <span class="font-bold block">{{ addr.city }} - {{ addr.district }}</span>
+                    <span class="text-taupe">{{ addr.street }}، مبنى {{ addr.building_number }}</span>
+                    {% if addr.short_address %}
+                      <span class="block text-[11px] text-wine font-semibold mt-0.5">العنوان المختصر: {{ addr.short_address }}</span>
+                    {% endif %}
+                  </div>
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="text-xs text-taupe font-semibold mb-2">أو أدخلي عنواناً جديداً:</div>
+        {% endif %}
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-plum mb-1.5">المدينة *</label>
+            <input type="text" name="city" placeholder="الرياض / جدة / الدمام..."
+              class="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-plum outline-none focus:border-wine">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-plum mb-1.5">الحي *</label>
+            <input type="text" name="district" placeholder="اسم الحي"
+              class="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-plum outline-none focus:border-wine">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-plum mb-1.5">اسم الشارع</label>
+            <input type="text" name="street" placeholder="الشارع الرئيسي أو الفرعي"
+              class="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-plum outline-none focus:border-wine">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-plum mb-1.5">رقم المبنى</label>
+            <input type="text" name="building_number" placeholder="مثال: 1234"
+              class="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-plum outline-none focus:border-wine">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-plum mb-1.5">الرمز البريدي (اختياري)</label>
+            <input type="text" name="postal_code" placeholder="12345"
+              class="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-plum outline-none focus:border-wine">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-plum mb-1.5">العنوان الوطني المختصر (Short Code)</label>
+            <input type="text" name="short_address" placeholder="مثال: RRRD2929" dir="ltr"
+              class="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-plum outline-none focus:border-wine">
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Method Card -->
+      <div class="rounded-2xl border border-line bg-paper p-6 shadow-sm space-y-4">
+        <h3 class="font-headline font-semibold text-xl text-plum flex items-center gap-2">
+          <span class="h-2.5 w-2.5 rounded-full bg-wine"></span>
+          3. طريقة الدفع
+        </h3>
+
+        <div class="space-y-3">
+          <label class="flex items-start gap-4 p-4 rounded-xl border-2 border-wine bg-blush/40 cursor-pointer">
+            <input type="radio" name="payment_method" value="bank_transfer" checked class="mt-1 text-wine">
+            <div>
+              <span class="font-bold text-plum block">تحويل بنكي مباشر (الراجحي / الأهلي)</span>
+              <p class="text-xs text-taupe mt-1">يتم تزويدكِ ببيانات الحساب البنكي الرسمي فور تأكيد الطلب، مع إمكانية رفع إشعار التحويل البنكي مباشرة.</p>
+            </div>
+          </label>
+        </div>
+
+        <div class="pt-2">
+          <img src="{% static 'assets/payment-methods.png' %}" alt="طرق الدفع المعتمدة" class="h-8 object-contain opacity-80">
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Order Summary (4 cols) -->
+    <div class="lg:col-span-4 rounded-2xl border border-line bg-paper p-6 shadow-sm space-y-5">
+      <h3 class="font-headline font-semibold text-xl text-plum pb-3 border-b border-line">ملخص الفاتورة</h3>
+
+      <div class="space-y-3 text-sm text-plum">
+        <div class="flex justify-between">
+          <span class="text-taupe">عدد القطع:</span>
+          <span class="font-bold">{{ cart.items.count }} قطعة</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-taupe">المجموع:</span>
+          <span class="font-bold">{{ cart.total }} ر.س</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-taupe">الشحن والتوصيل:</span>
+          <span class="font-bold text-emerald-800">مجاني ✦</span>
+        </div>
+        <div class="flex justify-between pt-3 border-t border-line font-bold text-xl text-wine">
+          <span>المبلغ المستحق:</span>
+          <span>{{ cart.total }} ر.س</span>
+        </div>
+      </div>
+
+      <button type="submit"
+        class="w-full text-center rounded-[var(--sf-btn-radius)] bg-wine py-4 text-sm font-bold text-paper shadow-md transition hover:bg-wine-ink active:scale-95">
+        تأكيد الطلب وإصدار الفاتورة
+      </button>
+
+      <p class="text-center text-xs text-taupe leading-relaxed">
+        بالضغط على تأكيد الطلب، فإنكِ توافقين على <a href="{% url 'store:policies' %}" target="_blank" class="text-wine underline">سياسات وشروط متجر أسيل</a>.
+      </p>
+    </div>
+
+  </form>
+
+</div>
+{% endblock %}

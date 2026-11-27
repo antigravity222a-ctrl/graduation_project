@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}لوحة تحكم الدفعة: {{ group.title }} — YARA{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-[1440px] px-5 py-8 lg:px-[clamp(1.5rem,5vw,4.5rem)]">
+
+  <!-- Breadcrumbs & Back -->
+  <nav class="mb-4 text-xs text-gray-500">
+    <a href="{% url 'store:index' %}" class="hover:underline">الرئيسية</a>
+    <span class="mx-1">/</span>
+    <span class="text-[#5a1530] font-bold">لوحة تحكم الدفعة</span>
+  </nav>
+
+  <!-- Top Hero Card -->
+  <div class="mb-8 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="rounded-full px-2.5 py-0.5 text-xs font-bold {% if group.is_locked %}bg-red-100 text-red-800{% else %}bg-green-100 text-green-800{% endif %}">
+            {% if group.is_locked %}المجموعة مقفلة (جاهزة للطلب){% else %}باب الانضمام مفتوح{% endif %}
+          </span>
+          <span class="text-xs text-gray-400">• تم الإنشاء في {{ group.created_at|date:"d M Y" }}</span>
+        </div>
+        <h1 class="text-2xl lg:text-3xl font-bold text-[#1c1418]">{{ group.title }}</h1>
+        <p class="mt-1 text-xs text-gray-500">قائدة الدفعة: {{ group.leader.get_full_name|default:group.leader.username }}</p>
+      </div>
+
+      <!-- Invite Code & Share Box -->
+      <div class="flex flex-wrap items-center gap-3 bg-[#fbf7f4] border border-[#5a1530]/20 rounded-xl p-3">
+        <div>
+          <span class="block text-[10px] text-gray-500 font-bold uppercase">رمز دعوة الدفعة:</span>
+          <span class="font-mono text-lg font-black text-[#5a1530] tracking-widest">{{ group.invite_code }}</span>
+        </div>
+        <button type="button" onclick="copyInviteCode('{{ group.invite_code }}')" class="rounded-lg bg-[#5a1530] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#40101f] transition flex items-center gap-1.5">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          <span>نسخ الرمز</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+      <span class="text-xs text-gray-500 font-medium">الطلاب المسجلين</span>
+      <div class="mt-1 text-2xl font-bold text-[#1c1418]">{{ pricing_summary.total_members }} <span class="text-xs text-gray-400">طالب</span></div>
+      <div class="mt-2 text-[11px] text-emerald-600 font-semibold">{{ pricing_summary.completed_slots }} أكملوا المقاس والاسم</div>
+    </div>
+
+    <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+      <span class="text-xs text-gray-500 font-medium">العدد المستهدف للدفعة</span>
+      <div class="mt-1 text-2xl font-bold text-[#1c1418]">{{ group.planned_count }} <span class="text-xs text-gray-400">جاكيت</span></div>
+      <div class="mt-2 text-[11px] text-gray-500">معدل الإنجاز: {{ pricing_summary.target_progress }}%</div>
+    </div>
+
+    <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+      <span class="text-xs text-gray-500 font-medium">سعر الجاكيت للقطعة</span>
+      <div class="mt-1 text-2xl font-bold text-[#5a1530]">{{ pricing_summary.unit_price }} <span class="text-xs text-gray-400">ر.س</span></div>
+      <div class="mt-2 text-[11px] text-emerald-600 font-semibold">وفرتم {{ pricing_summary.unit_savings }} ر.س لكل طالب!</div>
+    </div>
+
+    <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+      <span class="text-xs text-gray-500 font-medium">إجمالي قيمة طلب الدفعة</span>
+      <div class="mt-1 text-2xl font-bold text-[#5a1530]">{{ pricing_summary.total_cost }} <span class="text-xs text-gray-400">ر.س</span></div>
+      <div class="mt-2 text-[11px] text-gray-500">شامل الخصم التلقائي للكميات</div>
+    </div>
+  </div>
+
+  <!-- Leader Action Bar -->
+  <div class="mb-8 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl bg-[#5a1530] p-6 text-white shadow-md">
+    <div>
+      <h3 class="text-lg font-bold">جاهزة لاعتماد طلب الدفعة والانتقال للسلة؟</h3>
+      <p class="text-xs text-[#f3d4d9] mt-0.5">يمكنكِ قفل المجموعة لمنع أي تعديل إضافي، ثم تحويل الطلب بضغطة واحدة إلى السلة لإتمام الدفع والشحن الموحد.</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <!-- Toggle Lock Form -->
+      <form action="{% url 'group_orders:toggle_lock' group.id %}" method="POST">
+        {% csrf_token %}
+        <button type="submit" class="rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/20 transition">
+          {% if group.is_locked %}إعادة فتح المجموعة{% else %}قفل المجموعة 🔒{% endif %}
+        </button>
+      </form>
+
+      <!-- Convert to Cart Form -->
+      <form action="{% url 'group_orders:convert_to_cart' group.id %}" method="POST">
+        {% csrf_token %}
+        <button type="submit" class="rounded-xl bg-white px-6 py-2.5 text-xs font-bold text-[#5a1530] shadow hover:bg-gray-100 transition flex items-center gap-2">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+          <span>تحويل للسلة والدفع &larr;</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Slots Table -->
+  <div class="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+    <div class="p-5 border-b border-gray-100 flex items-center justify-between">
+      <h3 class="font-bold text-[#1c1418]">قائمة الطلاب المسجلين في الدفعة ({{ slots.count }})</h3>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-start text-sm">
+        <thead class="bg-gray-50 text-xs font-bold text-gray-500 border-b">
+          <tr>
+            <th class="p-4 text-start">#</th>
+            <th class="p-4 text-start">اسم الطالب</th>
+            <th class="p-4 text-start">رقم الجوال</th>
+            <th class="p-4 text-start">المقاس</th>
+            <th class="p-4 text-start">الاسم المطرز على الظهر</th>
+            <th class="p-4 text-start">الحالة</th>
+            <th class="p-4 text-start">إجراءات</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for slot in slots %}
+            <tr class="hover:bg-gray-50 transition">
+              <td class="p-4 text-gray-400 font-mono text-xs">{{ forloop.counter }}</td>
+              <td class="p-4 font-bold text-[#1c1418]">{{ slot.student_name }}</td>
+              <td class="p-4 text-gray-600 text-xs font-mono" dir="ltr">{{ slot.student_phone }}</td>
+              <td class="p-4 font-bold text-[#5a1530]">{{ slot.size|default:"لم يحدد" }}</td>
+              <td class="p-4 text-gray-700">{{ slot.student_name_on_back|default:"-" }}</td>
+              <td class="p-4">
+                {% if slot.is_customized %}
+                  <span class="rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2 py-0.5">مكتمل</span>
+                {% else %}
+                  <span class="rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold px-2 py-0.5">بانتظار التحديد</span>
+                {% endif %}
+              </td>
+              <td class="p-4">
+                {% if not group.is_locked %}
+                  <form action="{% url 'group_orders:remove_slot' slot.id %}" method="POST" onsubmit="return confirm('هل أنتِ متأكدة من حذف هذا الطالب من المجموعة؟')">
+                    {% csrf_token %}
+                    <button type="submit" class="text-xs text-red-600 hover:underline">حذف</button>
+                  </form>
+                {% else %}
+                  <span class="text-xs text-gray-400">مغلق</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="7" class="p-8 text-center text-gray-500">لم ينضم أي طالب للمجموعة بعد. شاركي رمز الدعوة مع زملائكِ!</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function copyInviteCode(code) {
+    navigator.clipboard.writeText(code).then(() => {
+      showToast('تم نسخ رمز الدعوة إلى الحافظة!');
+    });
+  }
+</script>
+{% endblock %}

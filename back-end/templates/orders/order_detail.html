@@ -1,0 +1,216 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}متابعة الطلب #{{ order.order_number }} — YARA{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-[1440px] px-5 py-10 lg:px-[clamp(1.5rem,5vw,4.5rem)]">
+
+  <!-- Header & Status Bar -->
+  <div class="mb-8 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="rounded-full px-3 py-1 text-xs font-bold
+            {% if order.status == 'completed' %}bg-emerald-100 text-emerald-800
+            {% elif order.status == 'cancelled' %}bg-red-100 text-red-800
+            {% elif order.status == 'awaiting_payment' %}bg-amber-100 text-amber-800
+            {% else %}bg-[#5a1530]/10 text-[#5a1530]{% endif %}">
+            {{ order.get_status_display }}
+          </span>
+          <span class="text-xs text-gray-400">تاريخ الطلب: {{ order.created_at|date:"d M Y, h:i A" }}</span>
+        </div>
+        <h1 class="text-2xl lg:text-3xl font-bold text-[#1c1418]">طلب رقم #{{ order.order_number }}</h1>
+      </div>
+
+      <div class="flex items-center gap-3">
+        {% if order.status == 'awaiting_payment' %}
+          <a href="{% url 'orders:payment_receipt' order.order_number %}" class="rounded-xl bg-[#5a1530] px-5 py-2.5 text-xs font-bold text-white shadow hover:bg-[#40101f] transition">
+            إرفاق إشعار التحويل البنكي &larr;
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- 16-State Visual Progress Tracker -->
+    <div class="mt-8 border-t border-gray-100 pt-6">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-4">مسار مراحل تصنيع وتسليم طلبكِ:</h3>
+      <div class="relative flex items-center justify-between text-center overflow-x-auto pb-4 [scrollbar-width:none]">
+        <!-- Tracker points for main milestone states -->
+        {% with s=order.status %}
+          <div class="flex-1 min-w-[90px]">
+            <div class="mx-auto h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold mb-1
+              {% if s == 'awaiting_payment' %}bg-amber-500 text-white animate-pulse{% else %}bg-emerald-600 text-white{% endif %}">
+              1
+            </div>
+            <span class="text-[11px] font-bold text-gray-700 block">السداد البنكي</span>
+          </div>
+
+          <div class="flex-1 min-w-[90px]">
+            <div class="mx-auto h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold mb-1
+              {% if s == 'payment_review' %}bg-amber-500 text-white animate-pulse
+              {% elif s in 'reviewing,designing,producing,prepared,shipped,completed' %}bg-emerald-600 text-white
+              {% else %}bg-gray-200 text-gray-500{% endif %}">
+              2
+            </div>
+            <span class="text-[11px] font-bold text-gray-700 block">تدقيق الدفع</span>
+          </div>
+
+          <div class="flex-1 min-w-[90px]">
+            <div class="mx-auto h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold mb-1
+              {% if s == 'designing' %}bg-amber-500 text-white animate-pulse
+              {% elif s in 'producing,prepared,shipped,completed' %}bg-emerald-600 text-white
+              {% else %}bg-gray-200 text-gray-500{% endif %}">
+              3
+            </div>
+            <span class="text-[11px] font-bold text-gray-700 block">المحاكاة والتصميم</span>
+          </div>
+
+          <div class="flex-1 min-w-[90px]">
+            <div class="mx-auto h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold mb-1
+              {% if s == 'producing' %}bg-amber-500 text-white animate-pulse
+              {% elif s in 'prepared,shipped,completed' %}bg-emerald-600 text-white
+              {% else %}bg-gray-200 text-gray-500{% endif %}">
+              4
+            </div>
+            <span class="text-[11px] font-bold text-gray-700 block">التطريز والإنتاج</span>
+          </div>
+
+          <div class="flex-1 min-w-[90px]">
+            <div class="mx-auto h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold mb-1
+              {% if s in 'prepared,awaiting_packaging,shipping_in_progress' %}bg-amber-500 text-white animate-pulse
+              {% elif s in 'shipped,completed' %}bg-emerald-600 text-white
+              {% else %}bg-gray-200 text-gray-500{% endif %}">
+              5
+            </div>
+            <span class="text-[11px] font-bold text-gray-700 block">التغليف والشحن</span>
+          </div>
+
+          <div class="flex-1 min-w-[90px]">
+            <div class="mx-auto h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold mb-1
+              {% if s == 'completed' %}bg-emerald-600 text-white
+              {% else %}bg-gray-200 text-gray-500{% endif %}">
+              6
+            </div>
+            <span class="text-[11px] font-bold text-gray-700 block">تم الاستلام 🎓</span>
+          </div>
+        {% endwith %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Items & Shipping Address Details Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+    <!-- Items List (8 cols) -->
+    <div class="lg:col-span-8 space-y-4">
+      <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+        <h3 class="font-bold text-[#1c1418] text-base mb-4 border-b pb-3">محتويات الطلب</h3>
+        <div class="space-y-4">
+          {% for item in order.items.all %}
+            <div class="flex items-start justify-between border-b border-gray-100 pb-4 last:border-0 last:pb-0">
+              <div class="space-y-1">
+                <span class="text-xs font-bold text-[#5a1530]">{{ item.get_item_type_display }}</span>
+                <h4 class="font-bold text-[#1c1418]">
+                  {% if item.product %}{{ item.product.name }}{% else %}جاكيت مخصص{% endif %}
+                </h4>
+                {% if item.size %}
+                  <div class="text-xs text-gray-500">المقاس: <span class="font-bold text-gray-800">{{ item.size }}</span></div>
+                {% endif %}
+                {% if item.selections %}
+                  <div class="text-xs text-gray-500">
+                    {% for k, v in item.selections.items %}
+                      <span>{{ k }}: {{ v }} | </span>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+                {% if item.notes %}
+                  <div class="text-xs text-gray-400">ملاحظات: {{ item.notes }}</div>
+                {% endif %}
+              </div>
+              <div class="text-end">
+                <span class="text-xs text-gray-400 block">{{ item.quantity }} × {{ item.unit_price }} ر.س</span>
+                <span class="font-bold text-[#5a1530]">{{ item.total_price }} ر.س</span>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Order History Log -->
+      <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+        <h3 class="font-bold text-[#1c1418] text-base mb-4 border-b pb-3">سجل تحديثات حالة الطلب</h3>
+        <div class="space-y-3">
+          {% for h in order.history.all %}
+            <div class="flex items-start gap-3 text-xs">
+              <div class="h-2 w-2 rounded-full bg-[#5a1530] mt-1 shrink-0"></div>
+              <div>
+                <span class="font-bold text-gray-800">{{ h.get_status_display }}</span>
+                {% if h.notes %}<span class="text-gray-500"> - {{ h.notes }}</span>{% endif %}
+                <span class="block text-[10px] text-gray-400 mt-0.5">{{ h.created_at|date:"d M Y, h:i A" }}</span>
+              </div>
+            </div>
+          {% empty %}
+            <div class="text-xs text-gray-400">لا توجد تحديثات سابقة.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary & Address Column (4 cols) -->
+    <div class="lg:col-span-4 space-y-6">
+
+      <!-- Address Box -->
+      <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm space-y-3">
+        <h3 class="font-bold text-[#1c1418] text-base border-b pb-2">عنوان التوصيل</h3>
+        <div class="text-xs text-gray-700 space-y-1">
+          <div class="font-bold text-[#1c1418]">{{ order.recipient_name }}</div>
+          <div dir="ltr" class="text-start font-mono text-gray-500">{{ order.phone }}</div>
+          <div class="text-gray-600">{{ order.email }}</div>
+          {% if order.shipping_address %}
+            <div class="mt-2 pt-2 border-t text-gray-600">
+              {{ order.shipping_address.city }} - {{ order.shipping_address.district }}<br>
+              {{ order.shipping_address.street }}
+              {% if order.shipping_address.short_address %}
+                <span class="block text-gray-400 mt-1">العنوان الوطني: {{ order.shipping_address.short_address }}</span>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Payment Summary -->
+      <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm space-y-3">
+        <h3 class="font-bold text-[#1c1418] text-base border-b pb-2">تفاصيل الفاتورة</h3>
+        <div class="text-xs text-gray-600 space-y-2">
+          <div class="flex justify-between">
+            <span>قيمة المنتجات:</span>
+            <span class="font-bold text-gray-800">{{ order.subtotal }} ر.س</span>
+          </div>
+          <div class="flex justify-between">
+            <span>الشحن والتوصيل:</span>
+            <span class="font-bold text-emerald-600">مجاناً</span>
+          </div>
+          <div class="border-t pt-2 flex justify-between items-center text-sm">
+            <span class="font-bold text-[#1c1418]">المبلغ الإجمالي:</span>
+            <span class="text-xl font-bold text-[#5a1530]">{{ order.total_amount }} ر.س</span>
+          </div>
+        </div>
+
+        {% if order.payment_receipt %}
+          <div class="pt-3 border-t">
+            <span class="text-[11px] font-bold text-gray-600 block mb-1">إشعار التحويل المرفق:</span>
+            <a href="{{ order.payment_receipt.url }}" target="_blank" class="text-xs text-[#5a1530] font-bold underline flex items-center gap-1">
+              <span>عرض إشعار السداد</span>
+              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            </a>
+          </div>
+        {% endif %}
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

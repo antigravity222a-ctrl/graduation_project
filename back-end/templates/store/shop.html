@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if current_category %}{{ current_category.name }} — متجر يارا{% else %}جميع منتجات التخرج — YARA{%endif %}{% endblock %}
+
+{% block content %}
+<div
+  class="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-[clamp(1.5rem,5vw,4.5rem)] pb-16 pt-6 lg:pb-24 lg:pt-10 font-maison text-plum">
+
+  <!-- Clean, Sleek & Centered Header -->
+  <header class="border-b border-line/70 pb-6 mb-8 text-center flex flex-col items-center">
+    <!-- Breadcrumb -->
+    <nav class="flex items-center justify-center gap-1.5 text-xs text-taupe mb-2.5">
+      <a href="{% url 'store:index' %}" class="hover:text-wine transition">الرئيسية</a>
+      <span class="opacity-40">/</span>
+      <a href="{% url 'store:shop' %}" class="hover:text-wine transition">المتجر</a>
+      <span class="opacity-40">/</span>
+      <span class="text-plum font-semibold">{% if current_category %}{{ current_category.name }}{% else %}جميع المنتجات{% endif %}</span>
+    </nav>
+
+    <!-- Title & Subtitle Centered -->
+    <div class="mb-4 max-w-2xl mx-auto">
+      <h1 class="font-headline text-2xl sm:text-3xl lg:text-4xl font-bold text-plum">
+        {% if current_category %}{{ current_category.name }}{% else %}جميع منتجات التخرج{% endif %}
+      </h1>
+      <p class="mt-1.5 text-xs sm:text-sm text-taupe leading-relaxed">
+        {% if current_category and current_category.description %}
+          {{ current_category.description }}
+        {% else %}
+          طقم التخرج الملكي، القبعة والوشاح، جاكيت وهودي السينيور، والبروشات المخصصة بالاسم.
+        {% endif %}
+      </p>
+    </div>
+
+    <!-- Category filter pills centered -->
+    <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+      <a href="{% url 'store:shop' %}"
+        class="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition {% if not current_category %}bg-wine text-white shadow-sm{% else %}bg-white text-plum hover:bg-blush hover:text-wine border border-line/70{% endif %}">
+        <span>الكل</span>
+        <span class="rounded-full {% if not current_category %}bg-white/20 text-white{% else %}bg-blush text-wine{% endif %} px-1.5 py-0.2 text-[10px] font-bold">
+          {{ products.count }}
+        </span>
+      </a>
+      {% for cat in categories %}
+      <a href="{% url 'store:shop' %}?category={{ cat.slug }}"
+        class="inline-flex items-center rounded-full px-4 py-1.5 text-xs font-bold transition {% if current_category.slug == cat.slug %}bg-wine text-white shadow-sm{% else %}bg-white text-plum hover:bg-blush hover:text-wine border border-line/70{% endif %}">
+        {{ cat.name }}
+      </a>
+      {% endfor %}
+    </div>
+  </header>
+
+  <!-- Products Grid (Spacious, balanced 4-col responsive grid) -->
+  <div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 lg:gap-7">
+      {% for product in products %}
+      {% include 'includes/_product_card.html' with product=product %}
+      {% empty %}
+      <div class="col-span-full rounded-3xl border border-line/80 bg-white py-20 px-6 text-center text-taupe shadow-sm">
+        <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-blush text-wine">
+          <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+              d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+          </svg>
+        </div>
+        <p class="text-xl font-bold font-headline text-plum">لا توجد منتجات مسجلة في هذا القسم حالياً</p>
+        <p class="mt-2 text-sm text-taupe">يمكنك استعراض بقية الأقسام أو العودة لكافة منتجات المتجر.</p>
+        <a href="{% url 'store:shop' %}"
+          class="mt-6 inline-flex items-center gap-2 rounded-xl bg-wine px-6 py-3 text-xs font-bold text-white shadow-md hover:bg-wine-ink transition">
+          <span>استعراض جميع المنتجات</span>
+          <svg class="h-4 w-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+          </svg>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Interactive Customizer Promo Banner -->
+  <!-- <div
+    class="mt-16 rounded-3xl border border-gold-border/60 bg-gradient-to-r from-[#2a0e38] via-[#4d1d72] to-[#330f50] p-8 sm:p-10 text-white relative overflow-hidden shadow-xl">
+    <div class="absolute -right-10 -bottom-10 h-60 w-60 rounded-full bg-gold/20 blur-3xl pointer-events-none"></div>
+    <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6">
+      <div class="space-y-2 text-center lg:text-start">
+        <span
+          class="inline-flex items-center gap-1.5 rounded-full bg-white/10 backdrop-blur-md px-3 py-1 text-xs font-bold text-gold-border border border-white/20">
+          ✨ استوديو التخصيص التفاعلي
+        </span>
+        <h2 class="font-headline text-2xl sm:text-3xl font-bold">تريدين تصميم جاكيت سينيور مخصص بالكامل؟</h2>
+        <p class="text-white/80 text-sm max-w-xl">اختاري الخامات، ألوان الأكمام والياقة، أضيفي اسمكِ وسنة التخرج
+          والباتشات مع معاينة حية مباشرة قبل الطلب.</p>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-3 shrink-0">
+        <a href="{% url 'customizer:jacket_customizer' %}"
+          class="inline-flex items-center gap-2 rounded-xl bg-gold hover:bg-gold-hover px-6 py-3.5 text-xs font-black text-plum transition shadow-lg">
+          <span>افتحي مصمم الجاكيت</span>
+          <svg class="h-4 w-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+          </svg>
+        </a>
+        <a href="{% url 'group_orders:create' %}"
+          class="inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/30 px-5 py-3.5 text-xs font-bold text-white transition">
+          <span>طلب دفعة أو مدرسة</span>
+        </a>
+      </div>
+    </div>
+  </div> -->
+
+  <!-- Trust / Boutique Features Strip -->
+  <div class="mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-12 border-t border-line/60">
+    <div class="flex items-start gap-4 p-4 rounded-2xl bg-white border border-line/50 shadow-sm">
+      <div class="h-12 w-12 rounded-xl bg-blush text-wine flex items-center justify-center shrink-0">
+        <svg class="h-6 w-6 text-[#d99b26]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+        </svg>
+      </div>
+      <div>
+        <h3 class="font-bold font-headline text-plum text-sm">تطريز يدوي متقن</h3>
+        <p class="text-xs text-taupe mt-1 leading-relaxed">خيوط حريرية فاخرة مع حفر الاسم وسنة التخرج بدقة متناهية.</p>
+      </div>
+    </div>
+
+    <div class="flex items-start gap-4 p-4 rounded-2xl bg-white border border-line/50 shadow-sm">
+      <div class="h-12 w-12 rounded-xl bg-blush text-wine flex items-center justify-center shrink-0">
+        <svg class="h-6 w-6 text-wine" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+      </div>
+      <div>
+        <h3 class="font-bold font-headline text-plum text-sm">خامات قطنية ملكية</h3>
+        <p class="text-xs text-taupe mt-1 leading-relaxed">أقمشة مختارة بعناية فائقة لتوفير أقصى درجات الراحة والأناقة.
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-start gap-4 p-4 rounded-2xl bg-white border border-line/50 shadow-sm">
+      <div class="h-12 w-12 rounded-xl bg-blush text-wine flex items-center justify-center shrink-0">
+        <svg class="h-6 w-6 text-rose-deep" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+        </svg>
+      </div>
+      <div>
+        <h3 class="font-bold font-headline text-plum text-sm">بوكس إهداء فاخر</h3>
+        <p class="text-xs text-taupe mt-1 leading-relaxed">تصلك كل قطعة بتغليف فاخر وجاهز للاحتفال بيوم تخرجكِ السعيد.
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-start gap-4 p-4 rounded-2xl bg-white border border-line/50 shadow-sm">
+      <div class="h-12 w-12 rounded-xl bg-blush text-wine flex items-center justify-center shrink-0">
+        <svg class="h-6 w-6 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </div>
+      <div>
+        <h3 class="font-bold font-headline text-plum text-sm">توصيل لكافة المدن</h3>
+        <p class="text-xs text-taupe mt-1 leading-relaxed">شحن سريع وموثوق لكافة مناطق ومدن المملكة مع تتبع فوري للطلب.
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,1 @@
+﻿import{t as e}from"./jsx-runtime-sLPvdpSW.js";import{y as t}from"./index-BmD3TQbD.js";import{n}from"./StoreShell-BcLpPFFy.js";import{t as r}from"./PolicyContent-BaHQLDKN.js";var i=e();function a(){let e=t.useLoaderData();return(0,i.jsx)(n,{children:(0,i.jsx)(r,{title:e.title,html:e.html,publishedAt:e.publishedAt})})}export{a as component};

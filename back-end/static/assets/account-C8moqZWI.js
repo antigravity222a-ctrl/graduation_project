@@ -1,0 +1,1 @@
+﻿import{t as e}from"./jsx-runtime-sLPvdpSW.js";import{vt as t}from"./index-BmD3TQbD.js";import{t as n}from"./StoreShell-BcLpPFFy.js";var r=e(),i=()=>(0,r.jsx)(n,{children:(0,r.jsx)(t,{})});export{i as component};

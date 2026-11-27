@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ category.name }} — متجر يارا{% endblock %}
+
+{% block content %}
+<div class="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-[clamp(1.5rem,5vw,4.5rem)] pb-16 pt-6 lg:pb-24 lg:pt-10 font-maison text-plum">
+  
+  <!-- Clean, Sleek & Centered Header -->
+  <header class="border-b border-line/70 pb-6 mb-8 text-center flex flex-col items-center">
+    <nav class="flex items-center justify-center gap-1.5 text-xs text-taupe mb-2.5">
+      <a href="{% url 'store:index' %}" class="hover:text-wine transition">الرئيسية</a>
+      <span class="opacity-40">/</span>
+      <a href="{% url 'store:shop' %}" class="hover:text-wine transition">المتجر</a>
+      <span class="opacity-40">/</span>
+      <span class="text-plum font-semibold">{{ category.name }}</span>
+    </nav>
+
+    <div class="mb-4 max-w-2xl mx-auto">
+      <h1 class="font-headline text-2xl sm:text-3xl lg:text-4xl font-bold text-plum">
+        {{ category.name }}
+      </h1>
+      <p class="mt-1.5 text-xs sm:text-sm text-taupe leading-relaxed">
+        {{ category.description|default:"تشكيلة مميزة ومخصصة ليوم تخرجكِ الأنيق مع خيارات التطريز الكامل." }}
+      </p>
+    </div>
+
+    <div>
+      <a href="{% url 'store:shop' %}" class="inline-flex items-center gap-1.5 text-xs font-bold text-wine hover:underline">
+        <span>&larr; استعراض جميع الأقسام</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 lg:gap-7">
+    {% for product in products %}
+      {% include 'includes/_product_card.html' with product=product %}
+    {% empty %}
+      <div class="col-span-full rounded-3xl border border-line/80 bg-white py-20 px-6 text-center text-taupe shadow-sm">
+        <p class="text-xl font-bold font-headline text-plum">لا توجد منتجات مسجلة في هذا القسم حالياً.</p>
+        <a href="{% url 'store:shop' %}" class="mt-6 inline-flex items-center gap-2 rounded-xl bg-wine px-6 py-3 text-xs font-bold text-white shadow-md hover:bg-wine-ink transition">
+          <span>استعراض جميع المنتجات</span>
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

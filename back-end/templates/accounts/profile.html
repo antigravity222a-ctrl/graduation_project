@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}الملف الشخصي — YARA{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-[1440px] px-5 py-10 lg:px-[clamp(1.5rem,5vw,4.5rem)]">
+
+  <div class="mb-8 border-b border-gray-200 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-bold text-[#1c1418]">حسابي الشخصي</h1>
+      <p class="text-xs text-gray-500 mt-1">إدارة معلومات الحساب، العناوين الوطنية المحفوظة، وسجل الطلبات.</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="{% url 'orders:my_orders' %}" class="rounded-xl border border-[#5a1530] px-4 py-2 text-xs font-bold text-[#5a1530] hover:bg-gray-50">
+        📦 قائمة طلباتي
+      </a>
+      <a href="{% url 'accounts:logout' %}" class="rounded-xl bg-red-50 px-4 py-2 text-xs font-bold text-red-700 hover:bg-red-100">
+        تسجيل الخروج
+      </a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+    <!-- Profile Form Column (6 cols) -->
+    <div class="lg:col-span-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm space-y-5">
+      <h3 class="font-bold text-[#1c1418] text-base border-b pb-3">البيانات الشخصية</h3>
+
+      <form method="POST" enctype="multipart/form-data" class="space-y-4">
+        {% csrf_token %}
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">الاسم الأول</label>
+            <input type="text" name="first_name" value="{{ profile_form.initial.first_name }}" class="w-full rounded-xl border border-gray-300 px-4 py-2 text-sm outline-none focus:border-[#5a1530]">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">اسم العائلة</label>
+            <input type="text" name="last_name" value="{{ profile_form.initial.last_name }}" class="w-full rounded-xl border border-gray-300 px-4 py-2 text-sm outline-none focus:border-[#5a1530]">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">البريد الإلكتروني</label>
+          <input type="email" name="email" value="{{ profile_form.initial.email }}" dir="ltr" class="w-full rounded-xl border border-gray-300 px-4 py-2 text-sm outline-none focus:border-[#5a1530]">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">رقم الجوال</label>
+          <input type="tel" name="phone" value="{{ profile_form.phone.value|default:'' }}" dir="ltr" class="w-full rounded-xl border border-gray-300 px-4 py-2 text-sm outline-none focus:border-[#5a1530]">
+        </div>
+
+        <button type="submit" class="rounded-xl bg-[#5a1530] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#40101f] transition">
+          حفظ التعديلات
+        </button>
+      </form>
+    </div>
+
+    <!-- National Addresses Column (6 cols) -->
+    <div class="lg:col-span-6 space-y-6">
+
+      <!-- Addresses List -->
+      <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between border-b pb-3">
+          <h3 class="font-bold text-[#1c1418] text-base">العناوين الوطنية المحفوظة</h3>
+          <button type="button" onclick="document.getElementById('new-address-modal').classList.remove('hidden')" class="text-xs font-bold text-[#5a1530] hover:underline">+ إضافة عنوان جديد</button>
+        </div>
+
+        <div class="space-y-3">
+          {% for addr in addresses %}
+            <div class="p-4 rounded-xl border border-gray-200 bg-gray-50/50 flex items-start justify-between">
+              <div class="text-xs text-gray-700 space-y-1">
+                <div class="font-bold text-[#1c1418]">{{ addr.city }} - {{ addr.district }}</div>
+                <div>{{ addr.street }}، مبنى {{ addr.building_number }}</div>
+                {% if addr.short_address %}
+                  <div class="font-mono text-gray-400 text-[10px]">العنوان المختصر: {{ addr.short_address }}</div>
+                {% endif %}
+              </div>
+              <form action="{% url 'accounts:address_delete' addr.id %}" method="POST" onsubmit="return confirm('حذف هذا العنوان؟')">
+                {% csrf_token %}
+                <button type="submit" class="text-xs text-red-500 hover:text-red-700">حذف</button>
+              </form>
+            </div>
+          {% empty %}
+            <p class="text-xs text-gray-500 py-3">لم تقومي بحفظ أي عنوان وطني بعد.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- New Address Modal -->
+<div id="new-address-modal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+  <div class="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+    <div class="flex items-center justify-between border-b pb-3 mb-4">
+      <h3 class="font-bold text-base text-[#1c1418]">إضافة عنوان وطني جديد</h3>
+      <button type="button" onclick="document.getElementById('new-address-modal').classList.add('hidden')" class="text-gray-400 hover:text-black text-2xl font-bold">&times;</button>
+    </div>
+
+    <form action="{% url 'accounts:address_add' %}" method="POST" class="space-y-3">
+      {% csrf_token %}
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">المدينة *</label>
+          <input type="text" name="city" required class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-[#5a1530]">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">الحي *</label>
+          <input type="text" name="district" required class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-[#5a1530]">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-700 mb-1">الشارع</label>
+        <input type="text" name="street" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-[#5a1530]">
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">رقم المبنى</label>
+          <input type="text" name="building_number" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-[#5a1530]">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">الرمز البريدي</label>
+          <input type="text" name="postal_code" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-[#5a1530]">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-700 mb-1">العنوان المختصر (Short Address)</label>
+        <input type="text" name="short_address" placeholder="مثال: RRRD2345" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-[#5a1530]">
+      </div>
+
+      <button type="submit" class="w-full rounded-xl bg-[#5a1530] py-2.5 text-xs font-bold text-white hover:bg-[#40101f] transition mt-2">
+        حفظ العنوان
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

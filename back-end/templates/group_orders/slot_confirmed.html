@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}تم تأكيد مقاسكِ بنجاح — YARA{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-lg px-5 py-16 text-center">
+
+  <div class="mx-auto grid h-20 w-20 place-items-center rounded-full bg-emerald-100 text-emerald-600 mb-6">
+    <svg class="h-10 w-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+  </div>
+
+  <h1 class="text-3xl font-bold text-[#1c1418]">تم حفظ وتأكيد بياناتكِ بنجاح!</h1>
+  <p class="mt-3 text-sm text-gray-600 leading-relaxed">
+    شكرًا لكِ يا <strong>{{ slot.student_name }}</strong>! تم تسجيل مقاسكِ (<strong>{{ slot.size }}</strong>) والاسم المطرز (<strong>{{ slot.student_name_on_back }}</strong>) ضمن دفعة: <strong>{{ slot.group.title }}</strong>.
+  </p>
+  <p class="mt-2 text-xs text-gray-400">ستقوم منسقة الدفعة بمتابعة باقي الإجراءات واعتماد الطلب النهائي.</p>
+
+  <div class="mt-8">
+    <a href="{% url 'store:index' %}" class="inline-block rounded-xl bg-[#5a1530] px-8 py-3 text-sm font-bold text-white shadow hover:bg-[#40101f] transition">
+      العودة للرئيسية
+    </a>
+  </div>
+
+</div>
+{% endblock %}

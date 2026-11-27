@@ -1,0 +1,1 @@
+﻿import{t as e}from"./jsx-runtime-sLPvdpSW.js";import{c as t,r as n}from"./index-BmD3TQbD.js";import{t as r}from"./ShopView-CcXIiX4u.js";var i=e();function a(){let{category:e}=n.useParams();return t(e)?(0,i.jsx)(r,{category:e}):null}export{a as component};

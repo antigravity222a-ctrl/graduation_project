@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGradBrooch" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8F3FA"/>
+      <stop offset="100%" stop-color="#EDE0F4"/>
+    </linearGradient>
+    <linearGradient id="goldBrooch" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF4D0"/>
+      <stop offset="30%" stop-color="#F3D98A"/>
+      <stop offset="70%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#9B7215"/>
+    </linearGradient>
+    <filter id="glowBrooch" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#D4AF37" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <rect width="400" height="400" rx="24" fill="url(#bgGradBrooch)"/>
+  <circle cx="200" cy="200" r="140" fill="#FFFFFF" opacity="0.6"/>
+  <g filter="url(#glowBrooch)">
+    <circle cx="200" cy="200" r="90" fill="url(#goldBrooch)" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="200" cy="200" r="78" fill="#5E2B7F" stroke="url(#goldBrooch)" stroke-width="3"/>
+    <circle cx="200" cy="200" r="70" fill="none" stroke="url(#goldBrooch)" stroke-width="1.5" stroke-dasharray="3 3"/>
+    
+    <polygon points="200,150 240,168 200,186 160,168" fill="url(#goldBrooch)"/>
+    <path d="M175 175 Q200 188 225 175 L225 186 Q200 199 175 186 Z" fill="url(#goldBrooch)"/>
+    <circle cx="200" cy="168" r="3" fill="#FFFFFF"/>
+    <path d="M200 168 Q225 173 232 190" fill="none" stroke="url(#goldBrooch)" stroke-width="2"/>
+
+    <text x="200" y="222" font-family="'Tajawal', Arial, sans-serif" font-size="18" font-weight="bold" fill="url(#goldBrooch)" text-anchor="middle">YARA</text>
+    <text x="200" y="242" font-family="'Tajawal', Arial, sans-serif" font-size="12" font-weight="bold" fill="#FFFFFF" text-anchor="middle">خريجة 2026</text>
+    
+    <polygon points="200,285 190,320 210,320" fill="url(#goldBrooch)"/>
+    <circle cx="200" cy="325" r="5" fill="url(#goldBrooch)"/>
+  </g>
+  <path d="M290 100 L293 111 L304 114 L293 117 L290 128 L287 117 L276 114 L287 111 Z" fill="url(#goldBrooch)"/>
+  <path d="M100 270 L102 278 L110 280 L102 282 L100 290 L98 282 L90 280 L98 278 Z" fill="url(#goldBrooch)"/>
+</svg>

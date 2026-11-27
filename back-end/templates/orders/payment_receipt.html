@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}سداد الطلب #{{ order.order_number }} — YARA{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl px-5 py-12">
+
+  <div class="mb-8 text-center">
+    <div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-[#5a1530]/10 text-[#5a1530] mb-4">
+      <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    </div>
+    <span class="rounded-full bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1">بانتظار سداد الحوالة البنكية</span>
+    <h1 class="mt-3 text-3xl font-bold text-[#1c1418]">طلبكِ رقم #{{ order.order_number }}</h1>
+    <p class="mt-2 text-sm text-gray-600">يرجى تحويل المبلغ المطلوب إلى الحساب البنكي التالي، ثم إرفاق إشعار التحويل لتأكيد البدء في التصنيع.</p>
+  </div>
+
+  <!-- Bank Account Card -->
+  <div class="mb-8 rounded-2xl border-2 border-[#5a1530]/20 bg-[#fbf7f4] p-6 shadow-sm space-y-4">
+    <div class="flex items-center justify-between border-b border-gray-200/80 pb-3">
+      <div class="font-bold text-[#5a1530] text-base">بيانات الحساب البنكي المعتمد:</div>
+      <div class="text-xs font-bold text-gray-500">مصرف الراجحي (Al Rajhi Bank)</div>
+    </div>
+
+    <div class="space-y-3 text-sm">
+      <div>
+        <span class="text-xs text-gray-500 block">اسم المستفيد / الحساب:</span>
+        <span class="font-bold text-gray-800">{{ bank_info.account_name|default:"مؤسسة أسيل لمنتجات التخرج" }}</span>
+      </div>
+
+      <div class="flex items-center justify-between bg-white p-3 rounded-xl border border-gray-200">
+        <div>
+          <span class="text-xs text-gray-500 block">رقم الآيبان (IBAN):</span>
+          <span class="font-mono font-bold text-[#5a1530] tracking-wider text-sm sm:text-base" id="iban-text">{{ bank_info.iban|default:"SA4480000456608010123456" }}</span>
+        </div>
+        <button type="button" onclick="copyIban()" class="rounded-lg bg-gray-100 px-3 py-1.5 text-xs font-bold text-gray-700 hover:bg-gray-200 transition">نسخ</button>
+      </div>
+
+      <div class="flex justify-between items-center bg-white p-3 rounded-xl border border-gray-200">
+        <div>
+          <span class="text-xs text-gray-500 block">رقم الحساب:</span>
+          <span class="font-mono font-bold text-gray-800">{{ bank_info.account_number|default:"456608010123456" }}</span>
+        </div>
+        <div class="text-start sm:text-end">
+          <span class="text-xs text-gray-500 block">المبلغ المطلوب تحويله:</span>
+          <span class="font-bold text-xl text-[#5a1530]">{{ order.total_amount }} ر.س</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Receipt Upload Form -->
+  <form method="POST" enctype="multipart/form-data" class="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm space-y-6">
+    {% csrf_token %}
+
+    <h3 class="font-bold text-[#1c1418] text-base border-b pb-3">إرفاق إشعار السداد</h3>
+
+    <div>
+      <label class="block text-xs font-bold text-gray-700 mb-1">اسم صاحب الحساب المحوّل منه *</label>
+      <input type="text" name="sender_name" required placeholder="الاسم المطابق في الإشعار البنكي" class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-[#5a1530] focus:ring-1 focus:ring-[#5a1530]">
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold text-gray-700 mb-1">صورة إشعار التحويل البنكي (فاتورة السداد) *</label>
+      <div class="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center cursor-pointer hover:border-[#5a1530]">
+        <input type="file" name="receipt" required accept="image/*,application/pdf" class="hidden" id="receipt-upload" onchange="previewReceiptFile(this)">
+        <label for="receipt-upload" class="cursor-pointer block">
+          <svg class="mx-auto h-10 w-10 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          <span class="text-xs font-bold text-[#5a1530] block" id="upload-label">اضغطي هنا لاختيار صورة الإشعار أو ملف PDF</span>
+          <span class="text-[10px] text-gray-400 mt-1 block">بحد أقصى 10MB</span>
+        </label>
+      </div>
+    </div>
+
+    <button type="submit" class="w-full rounded-xl bg-[#5a1530] py-3.5 text-sm font-bold text-white shadow-md hover:bg-[#40101f] transition">
+      تأكيد وإرسال الإشعار للمراجعة &larr;
+    </button>
+  </form>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function copyIban() {
+    const text = document.getElementById('iban-text').textContent.trim();
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('تم نسخ رقم الآيبان!');
+    });
+  }
+
+  function previewReceiptFile(input) {
+    if (input.files && input.files[0]) {
+      document.getElementById('upload-label').textContent = 'الملف المختار: ' + input.files[0].name;
+    }
+  }
+</script>
+{% endblock %}

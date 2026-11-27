@@ -1,0 +1,1 @@
+var e=`/storefront-preview`,t=[`announcements`,`hero`,`circles`,`styles`,`banners`,`most-ordered`,`services`],n=e=>typeof e==`string`&&t.includes(e);export{n,e as t};

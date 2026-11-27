@@ -1,0 +1,88 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}متجر يارا | YARA Senior — منتجات التخرج{% endblock %}</title>
+  <meta name="description" content="طقم التخرج، القبعة والوشاح، جاكيت وهودي السينيور، وبروشات مخصصة — إطلالتك في التخرج تبدأ من يارا YARA.">
+  <meta name="author" content="YARA Senior">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="{% static 'images/brand/yara-favicon.png' %}">
+
+  <!-- Preconnect Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Playfair+Display:wght@400;700;900&family=Markazi+Text:wght@400..700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Tailwind compiled CSS from yara-store.com -->
+  <link rel="stylesheet" href="{% static 'assets/styles-D-MET2y7.css' %}">
+  <!-- Theme variables & custom tweaks -->
+  <link rel="stylesheet" href="{% static 'css/yara-theme.css' %}">
+  <link rel="stylesheet" href="{% static 'css/yara-reviews.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body class="bg-paper font-maison text-plum">
+  <div class="maison flex min-h-screen flex-col bg-paper font-maison text-plum" dir="rtl">
+
+    {% include 'includes/_marquee.html' %}
+    {% include 'includes/_navbar.html' %}
+
+    <main class="flex-1">
+      {% if messages %}
+      <div class="fixed top-24 left-5 z-50 space-y-2 max-w-sm" id="toast-container">
+        {% for message in messages %}
+        <div class="flex items-center gap-3 px-4 py-3 rounded-xl shadow-[0_12px_32px_-12px_rgba(90,21,48,0.35)] text-sm font-medium transition-all duration-300
+              {% if message.tags == 'error' %}bg-rose-700 text-white
+              {% elif message.tags == 'success' %}bg-emerald-800 text-white
+              {% else %}bg-[#5a1530] text-[#fffbfa]{% endif %}">
+          <span>{{ message }}</span>
+          <button type="button" onclick="this.parentElement.remove()" class="ms-auto text-white/80 hover:text-white">&times;</button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    {% include 'includes/_footer.html' %}
+
+  </div>
+
+  <script src="{% static 'js/csrf.js' %}"></script>
+  <script>
+    // Header shadow on scroll
+    (function () {
+      const header = document.getElementById('site-header');
+      if (header) {
+        window.addEventListener('scroll', function () {
+          if (window.scrollY > 20) {
+            header.setAttribute('data-scrolled', 'true');
+          } else {
+            header.setAttribute('data-scrolled', 'false');
+          }
+        }, { passive: true });
+      }
+    })();
+
+    // Auto-dismiss toasts after 5 seconds
+    setTimeout(function () {
+      const tc = document.getElementById('toast-container');
+      if (tc) {
+        tc.style.opacity = '0';
+        tc.style.transition = 'opacity 0.5s ease';
+        setTimeout(() => tc.remove(), 500);
+      }
+    }, 5000);
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+
+</html>

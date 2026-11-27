@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}معرض الأعمال — YARA{% endblock %}
+
+{% block content %}
+<div class="mx-auto w-full max-w-[1440px] px-5 lg:px-[clamp(1.5rem,5vw,4.5rem)] pb-10 pt-8 lg:pb-14 lg:pt-14 font-maison text-plum">
+  <h1 class="font-headline text-[3.1rem] font-semibold leading-[1.1] lg:text-[clamp(3.5rem,5.4vw,5.25rem)]">معرض الأعمال</h1>
+  <p class="mt-2 max-w-[34em] text-taupe text-[15px]">نماذج من تصاميم نفّذناها لدفعات سابقة.</p>
+</div>
+
+<!-- Carousel Showcase Section -->
+<section class="bg-blush py-14 font-maison text-plum lg:py-24">
+  <div class="mx-auto w-full max-w-[1440px] px-5 lg:px-[clamp(1.5rem,5vw,4.5rem)]">
+    <h2 class="font-headline text-[2.9rem] font-semibold leading-[1.15] lg:text-[clamp(2.75rem,4.6vw,4.5rem)]">
+      تصاميم سابقة من إبداعنا
+    </h2>
+
+    <div class="mt-8 lg:mt-12">
+      <div class="relative mx-auto w-full max-w-5xl" role="region" aria-roledescription="carousel" dir="rtl">
+        
+        <!-- Scrollable Slides Container -->
+        <div class="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" id="gallery-slider">
+          <div class="flex gap-4 pb-4">
+            
+            <!-- Slide 1 -->
+            <div class="min-w-[78%] sm:min-w-[48%] lg:min-w-[38%] shrink-0">
+              <div onclick="openLightbox('{% static 'assets/jacket-6.png' %}')"
+                class="group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-paper cursor-pointer shadow-sm transition duration-300 hover:shadow-lg">
+                <img src="{% static 'assets/jacket-6.png' %}" alt="نموذج جاكيت سينيور" loading="lazy"
+                  class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+                <span class="absolute inset-0 bg-gradient-to-t from-plum/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-end p-4 text-paper text-sm font-semibold">
+                  جاكيت سينيور تطريز وردي وفضي
+                </span>
+              </div>
+            </div>
+
+            <!-- Slide 2 -->
+            <div class="min-w-[78%] sm:min-w-[48%] lg:min-w-[38%] shrink-0">
+              <div onclick="openLightbox('{% static 'assets/jacket-7.png' %}')"
+                class="group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-paper cursor-pointer shadow-sm transition duration-300 hover:shadow-lg">
+                <img src="{% static 'assets/jacket-7.png' %}" alt="نموذج جاكيت سينيور" loading="lazy"
+                  class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+                <span class="absolute inset-0 bg-gradient-to-t from-plum/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-end p-4 text-paper text-sm font-semibold">
+                  جاكيت كحلي وأبيض ملكي
+                </span>
+              </div>
+            </div>
+
+            <!-- Slide 3 -->
+            <div class="min-w-[78%] sm:min-w-[48%] lg:min-w-[38%] shrink-0">
+              <div onclick="openLightbox('{% static 'assets/jacket-8.png' %}')"
+                class="group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-paper cursor-pointer shadow-sm transition duration-300 hover:shadow-lg">
+                <img src="{% static 'assets/jacket-8.png' %}" alt="نموذج جاكيت سينيور" loading="lazy"
+                  class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+                <span class="absolute inset-0 bg-gradient-to-t from-plum/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-end p-4 text-paper text-sm font-semibold">
+                  جاكيت عنابي ووردي ناعم
+                </span>
+              </div>
+            </div>
+
+            <!-- Slide 4 -->
+            <div class="min-w-[78%] sm:min-w-[48%] lg:min-w-[38%] shrink-0">
+              <div onclick="openLightbox('{% static 'assets/jacket-9.png' %}')"
+                class="group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-paper cursor-pointer shadow-sm transition duration-300 hover:shadow-lg">
+                <img src="{% static 'assets/jacket-9.png' %}" alt="نموذج جاكيت سينيور" loading="lazy"
+                  class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+                <span class="absolute inset-0 bg-gradient-to-t from-plum/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-end p-4 text-paper text-sm font-semibold">
+                  جاكيت أسود وجلد كلاسيكي
+                </span>
+              </div>
+            </div>
+
+            <!-- Slide 5 -->
+            <div class="min-w-[78%] sm:min-w-[48%] lg:min-w-[38%] shrink-0">
+              <div onclick="openLightbox('{% static 'assets/jacket-10.png' %}')"
+                class="group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-paper cursor-pointer shadow-sm transition duration-300 hover:shadow-lg">
+                <img src="{% static 'assets/jacket-10.png' %}" alt="نموذج جاكيت سينيور" loading="lazy"
+                  class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+                <span class="absolute inset-0 bg-gradient-to-t from-plum/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-end p-4 text-paper text-sm font-semibold">
+                  جاكيت زيتوني وبيج
+                </span>
+              </div>
+            </div>
+
+            <!-- Slide 6 -->
+            <div class="min-w-[78%] sm:min-w-[48%] lg:min-w-[38%] shrink-0">
+              <div onclick="openLightbox('{% static 'assets/jacket-11.png' %}')"
+                class="group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-paper cursor-pointer shadow-sm transition duration-300 hover:shadow-lg">
+                <img src="{% static 'assets/jacket-11.png' %}" alt="نموذج جاكيت سينيور" loading="lazy"
+                  class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+                <span class="absolute inset-0 bg-gradient-to-t from-plum/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-end p-4 text-paper text-sm font-semibold">
+                  جاكيت موف ورمادي
+                </span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <p class="mt-4 text-center text-sm text-taupe">اسحبي الصور للتنقل، واضغطي على أي صورة لعرضها بحجم كامل.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Bottom CTA Section -->
+<section class="bg-plum font-maison text-blush">
+  <div class="mx-auto w-full max-w-[1440px] px-5 lg:px-[clamp(1.5rem,5vw,4.5rem)] flex flex-col items-start gap-7 py-16 lg:flex-row lg:items-end lg:justify-between lg:py-24">
+    <div>
+      <h2 class="font-headline text-[3.1rem] font-semibold leading-[1.12] text-petal lg:text-[clamp(3rem,5vw,5rem)]">
+        خلّدي ذكرى دفعتكِ
+      </h2>
+      <p class="mt-3 max-w-[30em] text-blush/85 text-base">
+        ابدئي بتصميم جاكيتكِ خلال دقائق وشاركيه مع زميلاتكِ.
+      </p>
+    </div>
+    <a class="inline-flex min-h-13 items-center justify-center gap-2 rounded-full bg-petal px-9 font-semibold text-plum transition-[color,background-color,border-color,transform] duration-200 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:active:scale-100 hover:bg-paper shrink-0 self-stretch lg:self-auto"
+      href="{% url 'customizer:jacket_customizer' %}">
+      اطلبي جاكيتكِ الآن
+    </a>
+  </div>
+</section>
+
+<!-- Lightbox Modal -->
+<div id="gallery-lightbox" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-plum/80 p-4 backdrop-blur-sm" onclick="this.classList.add('hidden')">
+  <div class="relative max-h-[90vh] max-w-2xl overflow-hidden rounded-2xl bg-paper p-2" onclick="event.stopPropagation()">
+    <button type="button" onclick="document.getElementById('gallery-lightbox').classList.add('hidden')" class="absolute top-4 left-4 z-10 grid h-9 w-9 place-items-center rounded-full bg-plum text-paper shadow hover:opacity-80">
+      &times;
+    </button>
+    <img id="lightbox-img" src="" alt="" class="h-auto w-full max-h-[85vh] rounded-xl object-contain" />
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function openLightbox(src) {
+    const lb = document.getElementById('gallery-lightbox');
+    const img = document.getElementById('lightbox-img');
+    if (lb && img) {
+      img.src = src;
+      lb.classList.remove('hidden');
+    }
+  }
+</script>
+{% endblock %}

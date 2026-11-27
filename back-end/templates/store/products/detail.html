@@ -1,0 +1,412 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} — YARA{% endblock %}
+
+{% block content %}
+<div class="mx-auto w-full max-w-[1440px] px-5 lg:px-[clamp(1.5rem,5vw,4.5rem)] pb-16 pt-8 lg:pb-24 lg:pt-14 font-maison text-plum">
+
+  <!-- Breadcrumbs -->
+  <nav class="mb-6 text-xs text-taupe">
+    <a href="{% url 'store:index' %}" class="hover:text-wine transition">الرئيسية</a>
+    <span class="mx-1.5 opacity-50">/</span>
+    <a href="{% url 'store:shop' %}" class="hover:text-wine transition">جميع المنتجات</a>
+    <span class="mx-1.5 opacity-50">/</span>
+    <span class="text-wine font-semibold">{{ product.name }}</span>
+  </nav>
+
+  <!-- Product Main Grid Layout -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+
+    <!-- Gallery Column -->
+    <div class="lg:col-span-5 space-y-4 w-full max-w-md mx-auto lg:mx-0">
+      <div class="relative aspect-[4/5] w-full max-h-[520px] overflow-hidden rounded-2xl sm:rounded-3xl bg-blush shadow-[0_10px_30px_-15px_rgba(77,29,114,0.18)]">
+        {% if product.images.exists %}
+          <img id="main-product-img" src="{{ product.images.first.image.url }}" alt="{{ product.name }}"
+            class="h-full w-full object-cover transition duration-500 ease-[var(--ease-out)]">
+        {% elif product.main_image %}
+          <img id="main-product-img" src="{{ product.main_image.url }}" alt="{{ product.name }}"
+            class="h-full w-full object-cover transition duration-500 ease-[var(--ease-out)]">
+        {% else %}
+          <img id="main-product-img" src="{% static 'assets/set-black-CHgE9y5l.jpg' %}" alt="{{ product.name }}"
+            class="h-full w-full object-cover transition duration-500 ease-[var(--ease-out)]">
+        {% endif %}
+      </div>
+
+      <!-- Thumbnail Strip -->
+      {% if product.images.count > 1 %}
+        <div class="flex gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none]">
+          {% for img in product.images.all %}
+            <button type="button" onclick="setMainImage('{{ img.image.url }}')"
+              class="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-line/80 bg-blush transition hover:border-wine focus:ring-2 focus:ring-wine">
+              <img src="{{ img.image.url }}" alt="{{ product.name }}" class="h-full w-full object-cover">
+            </button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Product Details & Cart Form Column (Standard Product) -->
+    <div class="lg:col-span-7 space-y-6">
+      <div>
+        {% if product.category %}
+          <span class="inline-block rounded-full bg-blush px-3 py-1 text-xs font-semibold text-wine mb-2">
+            {{ product.category.name }}
+          </span>
+        {% endif %}
+        <h1 class="font-headline text-[2.5rem] font-semibold leading-[1.12] text-plum lg:text-[3.25rem]">
+          {{ product.name }}
+        </h1>
+        <div class="mt-3 flex items-center gap-4">
+          <div class="text-2xl font-bold text-wine">
+            {% if product.base_price > 0 %}
+              {{ product.base_price|floatformat:0 }} <span class="text-sm font-normal text-taupe">ر.س</span>
+            {% else %}
+              <span class="text-lg">السعر حسب التخصيص</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Add to Cart Form -->
+      <form action="{% url 'orders:add_product_to_cart' %}" method="POST"
+        class="space-y-5 rounded-2xl border border-line/70 bg-paper p-6 shadow-[0_8px_24px_-12px_rgba(28,20,24,0.08)]">
+        {% csrf_token %}
+        <input type="hidden" name="product_id" value="{{ product.id }}">
+
+        <!-- Size Selector -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-sm font-bold text-plum">المقاس:</label>
+            <button type="button" onclick="document.getElementById('size-modal').classList.remove('hidden')"
+              class="text-xs font-semibold text-wine underline hover:text-rose-deep cursor-pointer">دليل المقاسات (سم)</button>
+          </div>
+          <div class="grid grid-cols-4 sm:grid-cols-7 gap-2">
+            {% for s in "XS,S,M,L,XL,2XL,3XL"|make_list %}
+              <label class="cursor-pointer">
+                <input type="radio" name="size" value="{{ s }}" class="peer sr-only" {% if s == 'M' %}checked{% endif %}>
+                <span class="block rounded-xl border border-line py-2.5 text-center text-xs font-bold text-plum transition peer-checked:border-wine peer-checked:bg-wine peer-checked:text-paper hover:bg-blush">
+                  {{ s }}
+                </span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div>
+          <label class="block text-xs font-bold text-plum mb-1">ملاحظات إضافية للطلب:</label>
+          <textarea name="notes" rows="2" placeholder="أي تفاصيل خاصة بالمقاس أو رغبات التطريز..."
+            class="w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm text-plum placeholder:text-taupe/60 outline-none focus:border-wine"></textarea>
+        </div>
+
+        <!-- Quantity & Add to Cart -->
+        <div class="flex gap-4 pt-2">
+          <div class="w-32 shrink-0">
+            <div class="flex items-center rounded-xl border border-line bg-paper overflow-hidden">
+              <button type="button" onclick="adjustQty(-1)" class="h-12 w-10 text-lg font-bold text-plum hover:bg-blush">-</button>
+              <input type="number" id="qty-input" name="quantity" value="1" min="1" max="100"
+                class="h-12 w-full border-none text-center font-bold text-plum outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
+              <button type="button" onclick="adjustQty(1)" class="h-12 w-10 text-lg font-bold text-plum hover:bg-blush">+</button>
+            </div>
+          </div>
+
+          <button type="submit"
+            class="flex-1 rounded-[var(--sf-btn-radius)] bg-wine py-3 text-center text-sm font-bold text-paper shadow-md transition hover:bg-wine-ink active:scale-95 flex items-center justify-center gap-2">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M16 10a4 4 0 0 1-8 0"></path><path d="M3.103 6.034h17.794"></path><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"></path></svg>
+            <span>إضافة إلى السلة</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Description Section -->
+      <div class="rounded-2xl border border-line/60 bg-paper p-6 space-y-3">
+        <h3 class="font-bold text-lg text-plum">مواصفات وتفاصيل المنتج</h3>
+        <div class="text-sm leading-relaxed text-taupe space-y-2">
+          {{ product.description|linebreaks }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Washing and Care Section — 5 Card Layout -->
+  <section class="yara-care-section">
+    <div style="text-align:right; margin-bottom:2rem;">
+      <h2 class="font-headline" style="font-size:2rem; font-weight:700; color:var(--plum); margin:0 0 0.4rem 0;">الغسيل والعناية</h2>
+      <p style="font-size:0.82rem; color:var(--taupe); margin:0;">خطوات بسيطة تحافظ على القطعة بحالتها الأصلية لفترة أطول.</p>
+    </div>
+
+    <!-- 5 Care Cards -->
+    <div class="care-cards-grid">
+      <!-- 1 -->
+      <div class="care-card">
+        <div class="care-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+        </div>
+        <h4 class="care-title">اقلبيها قبل الغسيل</h4>
+        <p class="care-desc">اقلبي القطعة على وجهها الداخلي قبل الغسيل للمحافظة على جودة القماش وثبات الألوان.</p>
+      </div>
+
+      <!-- 2 -->
+      <div class="care-card">
+        <div class="care-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          </svg>
+        </div>
+        <h4 class="care-title">بالماء فقط</h4>
+        <p class="care-desc">اغسليها بالماء فقط، وتجنّبي أي مواد قوية قد تؤثر على الخامة.</p>
+      </div>
+
+      <!-- 3 -->
+      <div class="care-card">
+        <div class="care-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+          </svg>
+        </div>
+        <h4 class="care-title">لا مبيض ولا غسيل جاف</h4>
+        <p class="care-desc">يُمنع استخدام المبيض أو الغسيل الجاف نهائياً حتى لا تتلف القطعة أو يتغير لونها.</p>
+      </div>
+
+      <!-- 4 -->
+      <div class="care-card">
+        <div class="care-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </div>
+        <h4 class="care-title">جفّفيها بالشمس</h4>
+        <p class="care-desc">جفّفيها تحت أشعة الشمس بشكل طبيعي، بعيداً عن أي مصدر حرارة عالية.</p>
+      </div>
+
+      <!-- 5 -->
+      <div class="care-card">
+        <div class="care-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.57a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.57a2 2 0 0 0-1.34-2.23z"/>
+          </svg>
+        </div>
+        <h4 class="care-title">بلطف واهتمام</h4>
+        <p class="care-desc">التعامل مع القطعة بلطف يحافظ عليها بحالتها الأصلية لفترة أطول.</p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Reviews Section — Professional Design -->
+  <section class="reviews-section">
+    <!-- Header Row: Title + Summary -->
+    <div class="reviews-header">
+      <div>
+        <span aria-hidden="true" class="reviews-accent-bar"></span>
+        <h3 class="font-headline reviews-title">آراء وتجارب الخريجات</h3>
+        <p class="reviews-subtitle">{{ reviews.count }} تقييم — شاركي تجربتكِ وساعدي زميلاتكِ في الاختيار</p>
+      </div>
+
+      {% if reviews.count > 0 %}
+      <!-- Rating Summary Box -->
+      <div class="reviews-summary-box">
+        <div class="reviews-big-score">
+          {% with total=reviews.count %}
+          {% with avg=reviews_avg|default:"5.0" %}
+          <span class="reviews-big-num">{{ avg }}</span>
+          <span class="reviews-big-denom">/5</span>
+          {% endwith %}
+          {% endwith %}
+        </div>
+        <div class="reviews-stars-row">
+          <span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span>
+        </div>
+        <p class="reviews-summary-label">{{ reviews.count }} تقييم موثّق</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Two-column layout: Existing Reviews + Form -->
+    <div class="reviews-layout">
+      <!-- Left: Existing Reviews List -->
+      <div class="reviews-list">
+        {% for rev in reviews %}
+          <article class="review-card">
+            <div class="review-card-top">
+              <div class="review-avatar">{{ rev.author_name|slice:":1" }}</div>
+              <div class="review-meta">
+                <span class="review-author">{{ rev.author_name }}</span>
+                <span class="review-date">{{ rev.created_at|date:"j F Y" }}</span>
+              </div>
+              <div class="review-stars">
+                {% for i in "12345"|make_list %}
+                  <span class="{% if forloop.counter <= rev.rating %}star-filled{% else %}star-empty{% endif %}">★</span>
+                {% endfor %}
+              </div>
+            </div>
+            <p class="review-comment">"{{ rev.comment }}"</p>
+            <div class="review-verified">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" width="13" height="13">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+              </svg>
+              <span>مشتري موثّق</span>
+            </div>
+          </article>
+        {% empty %}
+          <!-- Empty State -->
+          <div class="reviews-empty">
+            <div class="reviews-empty-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" width="36" height="36">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+            </div>
+            <p class="reviews-empty-title">لا توجد تقييمات بعد</p>
+            <p class="reviews-empty-sub">كوني أول من يشارك تجربتها مع هذا المنتج!</p>
+          </div>
+        {% endfor %}
+      </div>
+
+      <!-- Right: Write a Review Form -->
+      <div class="review-form-wrap">
+        <div class="review-form-header">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="18" height="18">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          </svg>
+          <span>اكتبي تقييمكِ</span>
+        </div>
+
+        <form action="{% url 'store:submit_review' product.slug %}" method="POST" class="review-form">
+          {% csrf_token %}
+
+          <!-- Star Rating Interactive -->
+          <div class="form-field">
+            <label class="form-label">تقييمكِ للمنتج</label>
+            <div class="star-picker" id="star-picker">
+              {% for val in "54321"|make_list %}
+              <input type="radio" name="rating" id="star{{ val }}" value="{{ val }}" {% if val == "5" %}checked{% endif %} class="sr-only">
+              <label for="star{{ val }}" class="star-pick-btn" data-val="{{ val }}">★</label>
+              {% endfor %}
+            </div>
+            <span class="star-picker-label" id="star-label">ممتاز جداً</span>
+          </div>
+
+          <!-- Name -->
+          <div class="form-field">
+            <label class="form-label" for="rev-name">اسمكِ أو لقبكِ</label>
+            <input type="text" id="rev-name" name="author_name" required
+              placeholder="مثال: سارة — دفعة 2026"
+              class="form-input">
+          </div>
+
+          <!-- Comment -->
+          <div class="form-field">
+            <label class="form-label" for="rev-comment">تجربتكِ مع المنتج</label>
+            <textarea id="rev-comment" name="comment" rows="4" required
+              placeholder="شاركينا رأيكِ في الخامة، الجودة، والتفصيل..."
+              class="form-input form-textarea"></textarea>
+          </div>
+
+          <button type="submit" class="review-submit-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
+              <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+            إرسال التقييم
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Other Products Section (Placed under Reviews) -->
+  {% include 'includes/_other_products.html' %}
+
+</div>
+
+<!-- Size Chart Modal -->
+<div id="size-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-plum/70 p-4 backdrop-blur-sm" onclick="this.classList.add('hidden')">
+  <div class="relative max-w-lg w-full rounded-2xl bg-paper p-6 shadow-2xl border border-line" onclick="event.stopPropagation()">
+    <div class="flex items-center justify-between pb-3 border-b border-line mb-4">
+      <h3 class="font-bold text-lg text-plum">دليل المقاسات (سم)</h3>
+      <button type="button" onclick="document.getElementById('size-modal').classList.add('hidden')" class="text-taupe hover:text-plum text-2xl font-bold">&times;</button>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-center text-xs">
+        <thead class="bg-blush text-wine font-bold">
+          <tr><th class="p-2">المقاس</th><th class="p-2">الصدر</th><th class="p-2">الطول</th><th class="p-2">الكم</th></tr>
+        </thead>
+        <tbody class="divide-y divide-line/60 text-taupe">
+          <tr><td class="p-2 font-bold text-plum">XS</td><td class="p-2">102</td><td class="p-2">63</td><td class="p-2">58</td></tr>
+          <tr><td class="p-2 font-bold text-plum">S</td><td class="p-2">106</td><td class="p-2">65</td><td class="p-2">60</td></tr>
+          <tr><td class="p-2 font-bold text-plum">M</td><td class="p-2">112</td><td class="p-2">67</td><td class="p-2">62</td></tr>
+          <tr><td class="p-2 font-bold text-plum">L</td><td class="p-2">118</td><td class="p-2">69</td><td class="p-2">64</td></tr>
+          <tr><td class="p-2 font-bold text-plum">XL</td><td class="p-2">124</td><td class="p-2">71</td><td class="p-2">66</td></tr>
+          <tr><td class="p-2 font-bold text-plum">2XL</td><td class="p-2">130</td><td class="p-2">73</td><td class="p-2">68</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function setMainImage(url) {
+    const mainImg = document.getElementById('main-product-img');
+    if (mainImg) {
+      mainImg.style.opacity = '0';
+      setTimeout(() => {
+        mainImg.src = url;
+        mainImg.style.opacity = '1';
+      }, 150);
+    }
+  }
+
+  function adjustQty(delta) {
+    const input = document.getElementById('qty-input');
+    if (input) {
+      let val = parseInt(input.value, 10) || 1;
+      val = Math.max(1, Math.min(100, val + delta));
+      input.value = val;
+    }
+  }
+
+  // Interactive Star Picker for Review Form
+  (function initStarPicker() {
+    const picker = document.getElementById('star-picker');
+    const label  = document.getElementById('star-label');
+    if (!picker || !label) return;
+
+    const labels = {
+      '5': 'ممتاز جداً ✨',
+      '4': 'جيد جداً 👍',
+      '3': 'جيد 🙂',
+      '2': 'مقبول 😐',
+      '1': 'ضعيف 😕'
+    };
+
+    function paintStars(val) {
+      picker.querySelectorAll('.star-pick-btn').forEach(btn => {
+        btn.style.color = parseInt(btn.dataset.val) <= parseInt(val) ? '#f59e0b' : '#d1d5db';
+      });
+      label.textContent = labels[val] || '';
+    }
+
+    paintStars('5');
+
+    picker.querySelectorAll('input[type="radio"]').forEach(input => {
+      input.addEventListener('change', () => paintStars(input.value));
+    });
+
+    picker.querySelectorAll('.star-pick-btn').forEach(btn => {
+      btn.addEventListener('mouseenter', () => {
+        picker.querySelectorAll('.star-pick-btn').forEach(b => {
+          b.style.color = parseInt(b.dataset.val) <= parseInt(btn.dataset.val) ? '#f59e0b' : '#d1d5db';
+        });
+      });
+      btn.addEventListener('mouseleave', () => {
+        const checked = picker.querySelector('input:checked');
+        if (checked) paintStars(checked.value);
+      });
+    });
+  })();
+</script>
+{% endblock %}

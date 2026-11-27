@@ -1,0 +1,449 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}مصمم جاكيت التخرج التفاعلي — YARA{% endblock %}
+
+{% block extra_css %}
+<style>
+  .active-step {
+    border-color: var(--wine) !important;
+    background-color: var(--wine) !important;
+    color: var(--paper) !important;
+  }
+  .active-view-tab {
+    border-color: var(--wine);
+    color: var(--wine);
+    font-weight: 700;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hidden raw SVG containers populated by jacket-svgs.js -->
+<div data-svg-view="front" class="hidden" id="raw-svg-front"></div>
+<div data-svg-view="back" class="hidden" id="raw-svg-back"></div>
+<div data-svg-view="right" class="hidden" id="raw-svg-right"></div>
+<div data-svg-view="left" class="hidden" id="raw-svg-left"></div>
+
+<!-- Hidden pricing data script -->
+<script id="pricing-data" type="application/json">{{ pricing_json|safe }}</script>
+<input type="hidden" id="draft-id" value="">
+
+<div class="mx-auto max-w-[1440px] px-4 py-8 lg:px-8 font-maison text-plum">
+
+  <!-- Header & Title -->
+  <div class="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-5">
+    <div>
+      <span class="inline-block rounded-full bg-blush px-3 py-1 text-xs font-bold text-wine mb-2">YARA Customizer Studio</span>
+      <h1 class="font-headline text-2xl lg:text-3xl font-bold text-plum">صممي جاكيت تخرجكِ بنفسكِ</h1>
+      <p class="text-xs text-taupe mt-1">اختاري الألوان والأقمشة والحروف والرقع مع معاينة مباشرة لجميع الجهات</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="{% url 'group_orders:create' %}" class="inline-flex items-center gap-1.5 rounded-xl border border-wine px-4 py-2 text-xs font-bold text-wine hover:bg-blush transition">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>تحويل إلى طلب دفعة جماعية</span>
+      </a>
+      <button type="button" id="save-draft-btn" class="inline-flex items-center gap-1.5 rounded-xl bg-blush px-4 py-2 text-xs font-bold text-plum hover:bg-petal/60 transition">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+        <span>حفظ كمسودة</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Customizer Workspace Layout -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+    <!-- Left / Center: Interactive SVG Jacket Previews (7 cols) -->
+    <div class="lg:col-span-7 space-y-4">
+      <div class="rounded-2xl border border-line bg-paper p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3 px-2">
+          <span class="text-xs font-bold text-plum">معاينة الجوانب الأربعة للجاكيت:</span>
+          <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+            تحديث فوري للألوان والرقع
+          </span>
+        </div>
+
+        <!-- 4-Angle SVG Views Grid Container rendered by customizer.js -->
+        <div id="jacket-preview-container" class="grid grid-cols-2 gap-3 min-h-[460px] bg-blush/40 rounded-xl p-3 border border-line/40">
+          <!-- Populated by renderAllViews(STATE, container) -->
+          <div class="col-span-full flex items-center justify-center text-sm text-taupe py-20">جاري تحميل المعاينة...</div>
+        </div>
+      </div>
+
+      <!-- Pricing Summary Bar -->
+      <div class="rounded-2xl border border-wine/20 bg-blush p-5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-xs text-taupe block">إجمالي السعر التقديري:</span>
+            <div id="price-display" class="text-2xl font-black text-wine">190 ر.س</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1 border border-line rounded-xl px-2.5 bg-paper">
+              <span class="text-xs text-taupe font-bold">العدد:</span>
+              <input type="number" id="order-quantity" value="1" min="1" max="500" class="w-12 py-1.5 text-center text-sm font-bold bg-transparent text-plum border-none outline-none">
+            </div>
+            <button type="button" id="add-to-cart-btn" class="rounded-[var(--sf-btn-radius)] bg-wine px-6 py-3 text-sm font-bold text-paper shadow-md hover:bg-wine-ink active:scale-95 transition flex items-center gap-2">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+              <span>إضافة الجاكيت للسلة</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="price-breakdown" class="mt-3 pt-3 border-t border-line/60 text-xs text-taupe space-y-1">
+          <!-- Breakdown rows populated by JS -->
+        </div>
+
+        <!-- Volume Discounts Notice -->
+        <div class="mt-3 rounded-xl bg-paper p-3 border border-line/80 text-xs text-taupe">
+          <span class="font-bold text-wine">💡 خصومات الكميات التلقائية:</span>
+          7-14 قطعة (180 ر.س) • 15-29 قطعة (170 ر.س) • 30+ قطعة (165 ر.س للقطعة)
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Step Wizard Controls (5 cols) -->
+    <div class="lg:col-span-5 bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+
+      <!-- Step Navigation Tabs -->
+      <div class="grid grid-cols-5 gap-1 border-b border-gray-200 pb-4 mb-6">
+        <button type="button" data-step-btn="1" class="active-step rounded-lg py-2 text-center text-xs font-bold transition border border-gray-200">
+          1. الألوان
+        </button>
+        <button type="button" data-step-btn="2" class="rounded-lg py-2 text-center text-xs font-bold transition border border-gray-200 text-gray-600 hover:bg-gray-50">
+          2. الظهر
+        </button>
+        <button type="button" data-step-btn="3" class="rounded-lg py-2 text-center text-xs font-bold transition border border-gray-200 text-gray-600 hover:bg-gray-50">
+          3. الصدر
+        </button>
+        <button type="button" data-step-btn="4" class="rounded-lg py-2 text-center text-xs font-bold transition border border-gray-200 text-gray-600 hover:bg-gray-50">
+          4. الأكمام
+        </button>
+        <button type="button" data-step-btn="5" class="rounded-lg py-2 text-center text-xs font-bold transition border border-gray-200 text-gray-600 hover:bg-gray-50">
+          5. الإنهاء
+        </button>
+      </div>
+
+      <!-- ================= STEP 1: FABRICS & COLORS ================= -->
+      <div data-step-panel="1" class="space-y-6">
+        <div>
+          <h3 class="text-sm font-bold text-[#1c1418] mb-3">1. خامات الجاكيت</h3>
+          <div class="space-y-3">
+            <div>
+              <span class="text-xs text-gray-500 block mb-1">خامة جسم الجاكيت (Body):</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-material-btn data-material-target="body" data-material="cotton" class="bg-plum text-paper py-2 rounded-lg text-xs font-bold border border-gray-300">صوف قطني (الأساسي)</button>
+                <button type="button" data-material-btn data-material-target="body" data-material="leather" class="py-2 rounded-lg text-xs font-bold border border-gray-300 text-gray-700 hover:bg-gray-50">جلد فاخر (+30 ر.س)</button>
+              </div>
+            </div>
+            <div>
+              <span class="text-xs text-gray-500 block mb-1">خامة الأكمام (Sleeves):</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-material-btn data-material-target="sleeves" data-material="cotton" class="py-2 rounded-lg text-xs font-bold border border-gray-300 text-gray-700 hover:bg-gray-50">صوف قطني</button>
+                <button type="button" data-material-btn data-material-target="sleeves" data-material="leather" class="bg-plum text-paper py-2 rounded-lg text-xs font-bold border border-gray-300">جلد فاخر</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Colors Selection -->
+        <div class="space-y-4 pt-4 border-t border-gray-100">
+          <div>
+            <label class="text-xs font-bold text-gray-700 block mb-2">لون جسم الجاكيت (Body Color):</label>
+            <div class="flex flex-wrap gap-2">
+              {% for color in colors %}
+                <button type="button" data-color-btn data-color-target="body" data-hex="{{ color.hex }}" title="{{ color.name }}" style="background-color: {{ color.hex }};" class="h-8 w-8 rounded-full border border-gray-300 shadow-sm transition hover:scale-110 {% if color.hex == '#1a1a1a' %}ring-2 ring-wine{% endif %}"></button>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs font-bold text-gray-700 block mb-2">لون الأكمام (Sleeves Color):</label>
+            <div class="flex flex-wrap gap-2">
+              {% for color in colors %}
+                <button type="button" data-color-btn data-color-target="sleeves" data-hex="{{ color.hex }}" title="{{ color.name }}" style="background-color: {{ color.hex }};" class="h-8 w-8 rounded-full border border-gray-300 shadow-sm transition hover:scale-110 {% if color.hex == '#f5f5f5' %}ring-2 ring-wine{% endif %}"></button>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs font-bold text-gray-700 block mb-2">نقش وألوان الأطراف والياقة (Ribbing):</label>
+            <div class="grid grid-cols-2 gap-2">
+              {% for rib in ribbings %}
+                <button type="button" data-ribbing-btn data-ribbing-id="{{ rib.id }}" data-collar="{{ rib.primary_color }}" data-cuffs="{{ rib.secondary_color }}" class="flex items-center gap-2 p-2 rounded-lg border border-gray-200 text-start text-xs font-semibold hover:border-[#5a1530]">
+                  <span class="h-4 w-4 rounded-full border" style="background-color: {{ rib.primary_color }};"></span>
+                  <span>{{ rib.name }}</span>
+                </button>
+              {% empty %}
+                <button type="button" data-color-btn data-color-target="collar" data-hex="#1a1a1a" class="p-2 border rounded text-xs">ياقة سادة سوداء</button>
+                <button type="button" data-color-btn data-color-target="collar" data-hex="#5a1530" class="p-2 border rounded text-xs">ياقة سادة خمرية</button>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 flex justify-end">
+          <button type="button" data-step-nav="2" class="rounded-lg bg-[#5a1530] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#40101f]">التالي: تصميم الظهر &larr;</button>
+        </div>
+      </div>
+
+      <!-- ================= STEP 2: BACK EMBROIDERY ================= -->
+      <div data-step-panel="2" class="space-y-6 hidden">
+        <div>
+          <h3 class="text-sm font-bold text-[#1c1418] mb-3">2. الاسم والخط على الظهر</h3>
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">الاسم أو العبارة (عربي أو إنجليزي):</label>
+              <input type="text" id="back-name-text" maxlength="30" placeholder="مثال: YARA 2026" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-[#5a1530]">
+              <span class="text-[10px] text-gray-400 mt-0.5 block">الحد الأقصى 30 حرفاً</span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">نوع الخط المعتمد:</label>
+              <select id="back-name-font" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-[#5a1530]">
+                {% for f in fonts %}
+                  <option value="{{ f.font_family }}">{{ f.name }} ({% if f.is_arabic %}عربي{% else %}English{% endif %})</option>
+                {% empty %}
+                  <option value="Tajawal">خط تجوال - Tajawal</option>
+                  <option value="Playfair Display">Playfair Display (Varsity)</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">لون خيط التطريز:</label>
+                <input type="color" id="back-name-color" value="#f5d6c6" class="h-9 w-full rounded border border-gray-300 cursor-pointer">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">حجم الخط:</label>
+                <input type="range" id="back-name-size" min="32" max="64" value="48" class="w-full mt-2">
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-amber-200 bg-amber-50/50 p-4">
+              <label class="flex items-center gap-3 cursor-pointer">
+                <input type="checkbox" id="glitter-toggle" class="h-4 w-4 rounded text-[#5a1530] focus:ring-[#5a1530]">
+                <div>
+                  <span class="text-xs font-bold text-[#1c1418]">إضافة خيوط تطريز لامعة (Glitter) ✨</span>
+                  <span class="block text-[11px] text-gray-500">خيوط برّاقة ذهبية أو فضية تمنح الاسم فخامة إضافية (+30 ر.س)</span>
+                </div>
+              </label>
+            </div>
+
+            <!-- Custom Logo / Graphic Upload for Back -->
+            <div data-upload-zone="back_logo" class="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center cursor-pointer hover:border-[#5a1530]">
+              <input type="file" accept="image/*" class="hidden" id="back-file-input">
+              <label for="back-file-input" class="cursor-pointer block">
+                <svg class="mx-auto h-8 w-8 text-gray-400 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <span class="text-xs font-bold text-[#5a1530] block">رفع رسمة أو شعار خاص للظهر</span>
+                <span class="text-[10px] text-gray-400">PNG, JPG بحد أقصى 10MB</span>
+              </label>
+              <div data-upload-preview class="mt-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 flex justify-between">
+          <button type="button" data-step-nav="1" class="rounded-lg border border-gray-300 px-4 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50">&rarr; السابق</button>
+          <button type="button" data-step-nav="3" class="rounded-lg bg-[#5a1530] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#40101f]">التالي: الصدر &larr;</button>
+        </div>
+      </div>
+
+      <!-- ================= STEP 3: CHEST PATCHES & CHENILLE ================= -->
+      <div data-step-panel="3" class="space-y-6 hidden">
+        <div>
+          <h3 class="text-sm font-bold text-[#1c1418] mb-2">3. تطريز الصدر (اليمين واليسار)</h3>
+          <p class="text-xs text-gray-500 mb-4">اختاري رقعة أو حرف شنيل للصدر، أو ارفعي شعار جامعتكِ الخاص.</p>
+
+          <!-- Left Chest Selection -->
+          <div class="mb-5 p-3 rounded-xl border border-gray-200">
+            <span class="text-xs font-bold text-[#1c1418] block mb-2">الصدر الأيسر (Left Chest):</span>
+            <div class="flex flex-wrap gap-2 mb-3">
+              <button type="button" data-patch-btn data-zone="leftChest" data-image-url="" class="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-bold hover:bg-gray-50">بدون رقعة</button>
+              {% for p in patches %}
+                <button type="button" data-patch-btn data-zone="leftChest" data-image-url="{{ p.image.url }}" data-patch-id="{{ p.id }}" class="h-10 w-10 p-1 rounded-lg border border-gray-200 hover:border-[#5a1530] overflow-hidden">
+                  <img src="{{ p.image.url }}" alt="{{ p.name }}" class="h-full w-full object-contain">
+                </button>
+              {% endfor %}
+            </div>
+            <div data-upload-zone="chest_logo_left" class="border border-dashed border-gray-300 rounded-lg p-2 text-center text-xs text-gray-500">
+              <input type="file" accept="image/*" class="hidden" id="left-chest-upload">
+              <label for="left-chest-upload" class="cursor-pointer text-[#5a1530] font-bold">رفع شعار مخصص للصدر الأيسر</label>
+              <div data-upload-preview class="mt-1"></div>
+            </div>
+          </div>
+
+          <!-- Right Chest Selection -->
+          <div class="p-3 rounded-xl border border-gray-200">
+            <span class="text-xs font-bold text-[#1c1418] block mb-2">الصدر الأيمن (Right Chest):</span>
+            <div class="flex flex-wrap gap-2 mb-3">
+              <button type="button" data-patch-btn data-zone="rightChest" data-image-url="" class="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-bold hover:bg-gray-50">بدون رقعة</button>
+              {% for p in patches %}
+                <button type="button" data-patch-btn data-zone="rightChest" data-image-url="{{ p.image.url }}" data-patch-id="{{ p.id }}" class="h-10 w-10 p-1 rounded-lg border border-gray-200 hover:border-[#5a1530] overflow-hidden">
+                  <img src="{{ p.image.url }}" alt="{{ p.name }}" class="h-full w-full object-contain">
+                </button>
+              {% endfor %}
+            </div>
+            <div data-upload-zone="chest_logo_right" class="border border-dashed border-gray-300 rounded-lg p-2 text-center text-xs text-gray-500">
+              <input type="file" accept="image/*" class="hidden" id="right-chest-upload">
+              <label for="right-chest-upload" class="cursor-pointer text-[#5a1530] font-bold">رفع شعار مخصص للصدر الأيمن</label>
+              <div data-upload-preview class="mt-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 flex justify-between">
+          <button type="button" data-step-nav="2" class="rounded-lg border border-gray-300 px-4 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50">&rarr; السابق</button>
+          <button type="button" data-step-nav="4" class="rounded-lg bg-[#5a1530] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#40101f]">التالي: الأكمام &larr;</button>
+        </div>
+      </div>
+
+      <!-- ================= STEP 4: SLEEVE PATCHES ================= -->
+      <div data-step-panel="4" class="space-y-6 hidden">
+        <div>
+          <h3 class="text-sm font-bold text-[#1c1418] mb-1">4. رقع وتطريزات الأكمام</h3>
+          <p class="text-xs text-gray-500 mb-4">لكل جاكيت 3 رقع مجانية، وكل رقعة إضافية بقيمة 10 ر.س فقط.</p>
+
+          <!-- Right Sleeve slots -->
+          <div class="mb-4 p-3 rounded-xl border border-gray-200 space-y-2">
+            <span class="text-xs font-bold text-[#1c1418] block">الكم الأيمن:</span>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div>
+                <span class="text-[10px] text-gray-500 block mb-1">أعلى الكم</span>
+                <button type="button" onclick="selectSleeveSlot('right', 'top')" class="w-full py-1.5 rounded border border-gray-300 text-xs hover:border-[#5a1530]">تحديد</button>
+              </div>
+              <div>
+                <span class="text-[10px] text-gray-500 block mb-1">وسط الكم</span>
+                <button type="button" onclick="selectSleeveSlot('right', 'middle')" class="w-full py-1.5 rounded border border-gray-300 text-xs hover:border-[#5a1530]">تحديد</button>
+              </div>
+              <div>
+                <span class="text-[10px] text-gray-500 block mb-1">أسفل الكم</span>
+                <button type="button" onclick="selectSleeveSlot('right', 'bottom')" class="w-full py-1.5 rounded border border-gray-300 text-xs hover:border-[#5a1530]">تحديد</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Left Sleeve slots -->
+          <div class="mb-4 p-3 rounded-xl border border-gray-200 space-y-2">
+            <span class="text-xs font-bold text-[#1c1418] block">الكم الأيسر:</span>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div>
+                <span class="text-[10px] text-gray-500 block mb-1">أعلى الكم</span>
+                <button type="button" onclick="selectSleeveSlot('left', 'top')" class="w-full py-1.5 rounded border border-gray-300 text-xs hover:border-[#5a1530]">تحديد</button>
+              </div>
+              <div>
+                <span class="text-[10px] text-gray-500 block mb-1">وسط الكم</span>
+                <button type="button" onclick="selectSleeveSlot('left', 'middle')" class="w-full py-1.5 rounded border border-gray-300 text-xs hover:border-[#5a1530]">تحديد</button>
+              </div>
+              <div>
+                <span class="text-[10px] text-gray-500 block mb-1">أسفل الكم</span>
+                <button type="button" onclick="selectSleeveSlot('left', 'bottom')" class="w-full py-1.5 rounded border border-gray-300 text-xs hover:border-[#5a1530]">تحديد</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Patch Library Palette -->
+          <div class="pt-2">
+            <span class="text-xs font-bold text-gray-700 block mb-2">مكتبة الرقع والشعارات:</span>
+            <div class="flex flex-wrap gap-2 max-h-48 overflow-y-auto p-1 border rounded-lg bg-gray-50">
+              {% for p in patches %}
+                <button type="button" id="lib-patch-{{ p.id }}" onclick="applyPatchToSelectedSlot('{{ p.image.url }}', '{{ p.id }}')" class="h-12 w-12 p-1 rounded-lg border border-gray-200 bg-white hover:border-[#5a1530] overflow-hidden shadow-sm" title="{{ p.name }}">
+                  <img src="{{ p.image.url }}" alt="{{ p.name }}" class="h-full w-full object-contain">
+                </button>
+              {% empty %}
+                <p class="text-xs text-gray-500 p-3">لا توجد رقع في المكتبة حالياً.</p>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 flex justify-between">
+          <button type="button" data-step-nav="3" class="rounded-lg border border-gray-300 px-4 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50">&rarr; السابق</button>
+          <button type="button" data-step-nav="5" class="rounded-lg bg-[#5a1530] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#40101f]">التالي: المقاس والإنهاء &larr;</button>
+        </div>
+      </div>
+
+      <!-- ================= STEP 5: SIZING & FINISHING ================= -->
+      <div data-step-panel="5" class="space-y-6 hidden">
+        <div>
+          <h3 class="text-sm font-bold text-[#1c1418] mb-3">5. المقاس وتفاصيل الإنهاء</h3>
+
+          <!-- Size buttons -->
+          <div class="mb-5">
+            <label class="text-xs font-bold text-gray-700 block mb-2">حددي مقاس الجاكيت:</label>
+            <div class="grid grid-cols-6 gap-2">
+              {% for s in "XS,S,M,L,XL,2XL"|make_list %}
+                <button type="button" data-size-btn data-size="{{ s }}" class="py-2.5 rounded-lg border border-gray-300 text-xs font-bold text-gray-700 {% if s == 'M' %}bg-plum text-paper{% endif %}">
+                  {{ s }}
+                </button>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Inner print option -->
+          <div class="rounded-xl border border-gray-200 p-4 mb-4">
+            <label class="flex items-center gap-3 cursor-pointer">
+              <input type="checkbox" id="inner-print-toggle" class="h-4 w-4 rounded text-[#5a1530] focus:ring-[#5a1530]">
+              <div>
+                <span class="text-xs font-bold text-[#1c1418]">طباعة عبارة أو ذكرى داخل البطانة (+30 ر.س)</span>
+                <span class="block text-[11px] text-gray-500">طباعة حريرية أنيقة ومخفية داخل الجاكيت</span>
+              </div>
+            </label>
+            <div data-inner-print-panel class="hidden mt-3 pt-3 border-t border-gray-100">
+              <input type="text" id="inner-print-text" placeholder="اكتبي العبارة للبطانة الداخلية..." class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-[#5a1530]">
+            </div>
+          </div>
+
+          <!-- Additional Notes -->
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">ملاحظات لفريق الخياطة والتطريز:</label>
+            <textarea id="customizer-notes" rows="3" placeholder="أي تعليمات أو مقاسات خاصة..." class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-[#5a1530]"></textarea>
+          </div>
+        </div>
+
+        <div class="pt-4 flex justify-between">
+          <button type="button" data-step-nav="4" class="rounded-lg border border-gray-300 px-4 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50">&rarr; السابق</button>
+          <button type="button" id="final-add-to-cart-btn" onclick="addToCart()" class="rounded-lg bg-[#5a1530] px-8 py-3 text-sm font-bold text-white shadow-lg hover:bg-[#40101f] active:scale-95 transition">
+            اعتماد وإضافة للسلة 🛍️
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- 1. Load raw SVG strings -->
+<script src="{% static 'js/jacket-svgs.js' %}"></script>
+<script>
+  // Populate the hidden template elements so customizer.js loads them cleanly
+  document.getElementById('raw-svg-front').innerHTML = JACKET_SVG_FRONT;
+  document.getElementById('raw-svg-back').innerHTML = JACKET_SVG_BACK;
+  document.getElementById('raw-svg-right').innerHTML = JACKET_SVG_RIGHT;
+  document.getElementById('raw-svg-left').innerHTML = JACKET_SVG_LEFT;
+</script>
+
+<!-- 2. Load customizer engine script -->
+<script src="{% static 'js/customizer.js' %}"></script>
+
+<script>
+  let activeSleeveTarget = { view: 'right', zone: 'top' };
+
+  function selectSleeveSlot(view, zone) {
+    activeSleeveTarget = { view, zone };
+    showToast(`تم اختيار ${view === 'right' ? 'الكم الأيمن' : 'الكم الأيسر'} (${zone})، اختاري رقعة من الأسفل`);
+  }
+
+  function applyPatchToSelectedSlot(url, id) {
+    if (!activeSleeveTarget.view || !activeSleeveTarget.zone) return;
+    STATE.sleeves[activeSleeveTarget.view] = STATE.sleeves[activeSleeveTarget.view] || {};
+    STATE.sleeves[activeSleeveTarget.view][activeSleeveTarget.zone] = { url, id };
+    refreshPreview();
+    showToast('تمت إضافة الرقعة بنجاح!');
+  }
+</script>
+{% endblock %}

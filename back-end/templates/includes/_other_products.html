@@ -1,0 +1,50 @@
+{% load static %}
+{% if related_products %}
+<!-- قسم منتجات أخرى (تحت التقييمات) -->
+<section class="mt-16 sm:mt-24 pt-12 border-t border-line/60 font-maison">
+  <!-- رأس القسم: العنوان على اليمين ورابط جميع المنتجات على اليسار -->
+  <div class="mb-8 flex items-center justify-between">
+    <h2 class="font-headline text-2xl sm:text-3xl lg:text-[2.2rem] font-bold text-plum">
+      منتجات أخرى
+    </h2>
+    <a href="{% url 'store:shop' %}" class="text-xs sm:text-sm font-bold text-plum underline underline-offset-4 hover:text-wine transition">
+      جميع المنتجات
+    </a>
+  </div>
+
+  <!-- شبكة المنتجات الأربعة -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-5 sm:gap-6">
+    {% for rel in related_products %}
+      <a href="{% url 'store:product_detail' rel.slug %}" class="group block text-right">
+        <!-- صورة المنتج -->
+        <div class="aspect-square w-full overflow-hidden rounded-xl bg-blush shadow-sm transition-all duration-300 group-hover:shadow-md group-hover:-translate-y-1">
+          {% if rel.images.exists %}
+            <img src="{{ rel.images.first.image.url }}" alt="{{ rel.name }}" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
+          {% elif rel.main_image %}
+            <img src="{{ rel.main_image.url }}" alt="{{ rel.name }}" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
+          {% else %}
+            <img src="{% static 'assets/set-black-CHgE9y5l.jpg' %}" alt="{{ rel.name }}" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
+          {% endif %}
+        </div>
+
+        <!-- نصوص المنتج -->
+        <div class="mt-3 space-y-1">
+          <h3 class="font-headline text-sm sm:text-base font-bold text-plum group-hover:text-wine transition">
+            {{ rel.name }}
+          </h3>
+          {% if rel.description %}
+            <p class="text-xs text-taupe line-clamp-1 leading-relaxed">
+              {{ rel.description }}
+            </p>
+          {% endif %}
+          {% if rel.base_price > 0 %}
+            <div class="text-xs sm:text-sm font-extrabold text-wine pt-0.5">
+              {% if rel.slug == 'senior-jacket' %}يبدأ من {% endif %}{{ rel.base_price|floatformat:0 }} ر.س
+            </div>
+          {% endif %}
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
