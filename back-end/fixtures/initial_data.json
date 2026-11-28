@@ -1,0 +1,327 @@
+﻿[
+{
+  "model": "store.category",
+  "pk": 1,
+  "fields": {
+    "name": "طقم التخرج",
+    "slug": "graduation-set",
+    "description": "أطقم التخرج الفاخرة تشمل الروب والوشاح والقبعة المطرزة بالاسم",
+    "image": "categories/set-black-CHgE9y5l.jpg",
+    "sort_order": 1,
+    "is_active": true
+  }
+},
+{
+  "model": "store.category",
+  "pk": 2,
+  "fields": {
+    "name": "جاكيت السينيور",
+    "slug": "jacket",
+    "description": "جاكيتات التخرج المصنوعة من أفخر خامات الصوف والجلد مع إمكانية التخصيص الكامل",
+    "image": "categories/jacket-pink-X3Ncas7a.jpg",
+    "sort_order": 2,
+    "is_active": true
+  }
+},
+{
+  "model": "store.category",
+  "pk": 3,
+  "fields": {
+    "name": "هودي السينيور",
+    "slug": "hoodie",
+    "description": "هوديز التخرج العصرية المريحة للطلبات الفردية والجماعية",
+    "image": "categories/hoodie-neutrals-DvDgdixo.jpg",
+    "sort_order": 3,
+    "is_active": true
+  }
+},
+{
+  "model": "store.category",
+  "pk": 4,
+  "fields": {
+    "name": "القبعة والوشاح",
+    "slug": "caps-sashes",
+    "description": "أوشحة وقبعات التخرج الملكية المنسوجة والمطرزة بأعلى دقة",
+    "image": "categories/cap-sash-ivory-Btw1w2i0.jpg",
+    "sort_order": 4,
+    "is_active": true
+  }
+},
+{
+  "model": "store.category",
+  "pk": 5,
+  "fields": {
+    "name": "البروشات",
+    "slug": "brooches",
+    "description": "بروشات التخرج المذهبة والفضية المنقوشة بالاسم وسنة التخرج",
+    "image": "categories/brooches-tray-DEMguCql.jpg",
+    "sort_order": 5,
+    "is_active": true
+  }
+},
+{
+  "model": "store.product",
+  "pk": 1,
+  "fields": {
+    "name": "جاكيت التخرج المخصص (سينيور)",
+    "slug": "senior-jacket",
+    "category": 2,
+    "description": "جاكيت التخرج الأيقوني (Varsity Jacket) من أسيل. يمكنكِ اختيار الخامات والألوان والتطريزات الخاصة بكِ عبر مصممنا التفاعلي أو الانضمام لدفعتكِ.",
+    "base_price": "190.00",
+    "is_customizable": true,
+    "is_featured": true,
+    "is_published": true,
+    "sort_order": 1,
+    "size_chart_data": {},
+    "care_instructions": [],
+    "features": [],
+    "created_at": "2026-11-19T22:23:23.773Z",
+    "updated_at": "2026-11-19T22:23:23.774Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 2,
+  "fields": {
+    "name": "طقم تخرج ملكي متكامل",
+    "slug": "royal-graduation-set",
+    "category": 1,
+    "description": "طقم تخرج كامل ومتقن يضم عباية التخرج المصممة بقصة ملكية انسيابية، مع وشاح مطرز باسمكِ وسنة التخرج وقبعة كلاسيكية مع شرابة حريرية.",
+    "base_price": "320.00",
+    "is_customizable": false,
+    "is_featured": true,
+    "is_published": true,
+    "sort_order": 2,
+    "size_chart_data": {},
+    "care_instructions": [],
+    "features": [],
+    "created_at": "2026-11-19T22:23:23.786Z",
+    "updated_at": "2026-11-19T22:23:23.786Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 3,
+  "fields": {
+    "name": "هودي التخرج بتطريز الاسم",
+    "slug": "senior-hoodie",
+    "category": 3,
+    "description": "هودي سينيور ناعم ودافئ مصنوع من القطن العالي الجودة، مطرز بعبارة السينيور والاسم وسنة 2026.",
+    "base_price": "150.00",
+    "is_customizable": false,
+    "is_featured": true,
+    "is_published": true,
+    "sort_order": 3,
+    "size_chart_data": {},
+    "care_instructions": [],
+    "features": [],
+    "created_at": "2026-11-19T22:23:23.799Z",
+    "updated_at": "2026-11-19T22:23:23.799Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 4,
+  "fields": {
+    "name": "قبعة ووشاح التخرج الفاخر",
+    "slug": "cap-and-sash",
+    "category": 4,
+    "description": "وشاح تخرج قماشي فاخر مع قبعة متناسقة، متوفر بعدة ألوان ملكية مع تطريز الاسم بخيوط برّاقة.",
+    "base_price": "95.00",
+    "is_customizable": false,
+    "is_featured": true,
+    "is_published": true,
+    "sort_order": 4,
+    "size_chart_data": {},
+    "care_instructions": [],
+    "features": [],
+    "created_at": "2026-11-19T22:23:23.811Z",
+    "updated_at": "2026-11-19T22:23:23.811Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 5,
+  "fields": {
+    "name": "بروشات مخصصة",
+    "slug": "custom-brooch",
+    "category": 5,
+    "description": "بروش أكريليك يُصمَّم لكِ: صورتكِ واسمكِ وسنة التخرج، بأشكال متعددة.",
+    "base_price": "45.00",
+    "is_customizable": false,
+    "is_featured": true,
+    "is_published": true,
+    "sort_order": 5,
+    "size_chart_data": {},
+    "care_instructions": [],
+    "features": [],
+    "created_at": "2026-11-19T22:23:23.823Z",
+    "updated_at": "2026-11-27T19:22:00.129Z"
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 1,
+  "fields": {
+    "product": 1,
+    "image": "products/jacket-pink-X3Ncas7a.jpg",
+    "alt_text": "جاكيت التخرج المخصص (سينيور)",
+    "is_main": false,
+    "sort_order": 0
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 2,
+  "fields": {
+    "product": 1,
+    "image": "products/jacket-script-D_oxgz7C.jpg",
+    "alt_text": "جاكيت التخرج المخصص (سينيور)",
+    "is_main": false,
+    "sort_order": 0
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 3,
+  "fields": {
+    "product": 1,
+    "image": "products/jacket-sleeves-CIe_HNl2.jpg",
+    "alt_text": "جاكيت التخرج المخصص (سينيور)",
+    "is_main": false,
+    "sort_order": 0
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 4,
+  "fields": {
+    "product": 2,
+    "image": "products/set-black-CHgE9y5l.jpg",
+    "alt_text": "طقم تخرج ملكي متكامل",
+    "is_main": false,
+    "sort_order": 0
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 5,
+  "fields": {
+    "product": 2,
+    "image": "products/set-burgundy-B7xHAYPP.jpg",
+    "alt_text": "طقم تخرج ملكي متكامل",
+    "is_main": false,
+    "sort_order": 0
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 6,
+  "fields": {
+    "product": 2,
+    "image": "products/hero-set-mshD-NG3.jpg",
+    "alt_text": "طقم تخرج ملكي متكامل",
+    "is_main": false,
+    "sort_order": 0
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 7,
+  "fields": {
+    "product": 3,
+    "image": "products/hoodie-neutrals-DvDgdixo.jpg",
+    "alt_text": "هودي التخرج بتطريز الاسم",
+    "is_main": false,
+    "sort_order": 0
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 8,
+  "fields": {
+    "product": 3,
+    "image": "products/hoodie-embroidery-CKayWVXJ.jpg",
+    "alt_text": "هودي التخرج بتطريز الاسم",
+    "is_main": false,
+    "sort_order": 0
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 9,
+  "fields": {
+    "product": 3,
+    "image": "products/hoodie-colors-CHJUAiQV.jpg",
+    "alt_text": "هودي التخرج بتطريز الاسم",
+    "is_main": false,
+    "sort_order": 0
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 10,
+  "fields": {
+    "product": 4,
+    "image": "products/cap-sash-ivory-Btw1w2i0.jpg",
+    "alt_text": "قبعة ووشاح التخرج الفاخر",
+    "is_main": true,
+    "sort_order": 0
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 11,
+  "fields": {
+    "product": 4,
+    "image": "products/cap-sash-black-BCLxICRV.jpg",
+    "alt_text": "قبعة ووشاح التخرج الفاخر",
+    "is_main": false,
+    "sort_order": 0
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 12,
+  "fields": {
+    "product": 5,
+    "image": "products/brooches-tray-DEMguCql.jpg",
+    "alt_text": "بروش التخرج بالاسم مذهب",
+    "is_main": true,
+    "sort_order": 0
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 13,
+  "fields": {
+    "product": 1,
+    "image": "products/yara-senior-jacket.jpg",
+    "alt_text": "جاكيت السينيور المطرز",
+    "is_main": true,
+    "sort_order": 0
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 14,
+  "fields": {
+    "product": 2,
+    "image": "products/yara-royal-gown.jpg",
+    "alt_text": "طقم التخرج الملكي المتكامل",
+    "is_main": true,
+    "sort_order": 0
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 15,
+  "fields": {
+    "product": 3,
+    "image": "products/yara-senior-hoodie.jpg",
+    "alt_text": "هودي التخرج الفاخر",
+    "is_main": true,
+    "sort_order": 0
+  }
+}
+]
