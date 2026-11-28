@@ -1,1 +1,1 @@
-web: gunicorn graduation_project.wsgi
+web: cd back-end && gunicorn graduation_project.wsgi
