@@ -7,6 +7,11 @@ from django.contrib.auth.decorators import login_required
 from .models import PricingConfig, JacketColor, RibbingPattern, JacketFont, PatchLibrary, JacketDraft, CustomUpload
 from .services import PricingEngine
 
+def choose_order_type_view(request):
+    """عرض صفحة اختيار نوع الطلب: تصميم فردي، تصميم جماعي، أو الانضمام إلى طلب جماعي"""
+    return render(request, 'customizer/choose_type.html')
+
+
 def customizer_page_view(request):
     """عرض صفحة مخصص الجاكيتات التفاعلية"""
     colors = JacketColor.objects.filter(is_active=True).order_by('sort_order')

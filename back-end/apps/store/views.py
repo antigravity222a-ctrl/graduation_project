@@ -62,6 +62,8 @@ def product_detail_view(request, slug):
         template_name = 'store/products/cap_and_sash.html'
     elif product.slug == 'custom-brooch' or (product.category and product.category.slug == 'brooches'):
         template_name = 'store/products/brooch.html'
+    elif product.slug == 'senior-hoodie' or (product.category and product.category.slug == 'hoodie'):
+        template_name = 'store/products/hoodie.html'
     else:
         template_name = 'store/products/detail.html'
         

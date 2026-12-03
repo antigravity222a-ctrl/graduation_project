@@ -1,0 +1,369 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}هودي السينيور — YARA{% endblock %}
+
+{% block content %}
+<div class="mx-auto w-full max-w-[1440px] px-5 lg:px-[clamp(1.5rem,5vw,4.5rem)] pb-16 pt-8 lg:pb-24 lg:pt-14 font-maison text-plum">
+
+  <!-- Breadcrumbs -->
+  <nav class="mb-6 text-xs text-taupe">
+    <a href="{% url 'store:index' %}" class="hover:text-wine transition">الرئيسية</a>
+    <span class="mx-1.5 opacity-50">/</span>
+    <a href="{% url 'store:shop' %}" class="hover:text-wine transition">جميع المنتجات</a>
+    <span class="mx-1.5 opacity-50">/</span>
+    <span class="text-wine font-semibold">هودي السينيور</span>
+  </nav>
+
+  <!-- Product Main Grid Layout -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+
+    <!-- Gallery Column -->
+    <div class="lg:col-span-5 space-y-4 w-full max-w-md mx-auto lg:mx-0">
+      <div class="relative aspect-square w-full max-h-[520px] overflow-hidden rounded-2xl sm:rounded-3xl bg-blush shadow-[0_10px_30px_-15px_rgba(77,29,114,0.18)]">
+        {% if product.images.exists %}
+          <img id="main-product-img" src="{{ product.images.first.image.url }}" alt="{{ product.name }}"
+            class="h-full w-full object-cover transition duration-500 ease-[var(--ease-out)]">
+        {% elif product.main_image %}
+          <img id="main-product-img" src="{{ product.main_image.url }}" alt="{{ product.name }}"
+            class="h-full w-full object-cover transition duration-500 ease-[var(--ease-out)]">
+        {% else %}
+          <img id="main-product-img" src="{% static 'assets/hoodie-neutrals-DvDgdixo.jpg' %}" alt="{{ product.name }}"
+            class="h-full w-full object-cover transition duration-500 ease-[var(--ease-out)]">
+        {% endif %}
+      </div>
+
+      <!-- Thumbnail Strip -->
+      {% if product.images.count > 1 %}
+        <div class="flex gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none]">
+          {% for img in product.images.all %}
+            <button type="button" onclick="setMainImage('{{ img.image.url }}')"
+              class="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-line/80 bg-blush transition hover:border-wine focus:ring-2 focus:ring-wine">
+              <img src="{{ img.image.url }}" alt="{{ product.name }}" class="h-full w-full object-cover">
+            </button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Product Details & Actions Column (Dedicated to Senior Hoodie) -->
+    <div class="lg:col-span-7 space-y-6 text-plum font-maison">
+      
+      <!-- Category Badge & Main Title -->
+      <div>
+        <div class="mb-3 inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-bold"
+             style="background: var(--blush); color: var(--wine); border: 1px solid var(--line);">
+          <span style="color: var(--gold);">✦</span>
+          <span>تشكيلة السينيور الحصرية</span>
+        </div>
+        
+        <h1 class="font-headline text-3xl sm:text-4xl lg:text-[2.85rem] font-black leading-tight tracking-tight"
+            style="color: var(--plum); margin: 0.25rem 0 0.75rem 0;">
+          هودي السينيور
+        </h1>
+      </div>
+
+      <!-- Description & Feature Points Card -->
+      <div style="background: #ffffff; border: 1px solid var(--line); border-radius: 1.25rem; padding: 1.5rem; box-shadow: 0 4px 20px -8px rgba(77,29,114,0.08);">
+        <!-- Main Description Paragraph -->
+        <p style="font-size: 0.98rem; line-height: 1.85; color: var(--taupe); margin: 0 0 1.25rem 0;">
+          هودي السينيور بألوان متعددة، مع إمكانية تخصيص الهودي الخاص بكِ وإضافة الباتشات التي تحبينها.
+        </p>
+
+        <!-- Bullet Points with Purple/Wine Badges -->
+        <div style="border-top: 1px solid var(--line); padding-top: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+          <div style="display: flex; align-items: center; gap: 0.75rem; font-size: 0.92rem; font-weight: 700; color: var(--plum);">
+            <span style="display: flex; align-items: center; justify-content: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; background: var(--blush); color: var(--wine); border: 1px solid var(--petal); flex-shrink: 0;">
+              <svg style="width: 0.8rem; height: 0.8rem;" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+              </svg>
+            </span>
+            <span>ألوان متعددة</span>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 0.75rem; font-size: 0.92rem; font-weight: 700; color: var(--plum);">
+            <span style="display: flex; align-items: center; justify-content: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; background: var(--blush); color: var(--wine); border: 1px solid var(--petal); flex-shrink: 0;">
+              <svg style="width: 0.8rem; height: 0.8rem;" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+              </svg>
+            </span>
+            <span>تطريز عالي الجودة</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons Row -->
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.85rem; padding-top: 0.25rem;">
+        <!-- Upcoming Customizer Button -->
+        <div style="display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; padding: 0.85rem 1.85rem; border-radius: 9999px; background: var(--wine); color: #ffffff; font-size: 0.95rem; font-weight: 700; box-shadow: 0 4px 14px rgba(77,29,114,0.3); opacity: 0.95; cursor: default; user-select: none;">
+          <svg style="width: 1.1rem; height: 1.1rem;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m15 15 6 6m-5-8.5 2-2a2.121 2.121 0 0 0-3-3l-2 2m3 3-8.5 8.5a2.121 2.121 0 0 1-3-3L13 9.5m3 3-3-3M4 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2Z"/>
+          </svg>
+          <span>خصّصي الآن <span style="font-size: 0.8rem; font-weight: 400; opacity: 0.85;">(قريبًا)</span></span>
+        </div>
+
+        <!-- WhatsApp Order Button -->
+        <a href="https://wa.me/966503582467?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D8%AA%D8%AC%D8%B1%20%D9%8A%D8%A7%D8%B1%D8%A7%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%B7%D9%84%D8%A8%20%D9%87%D9%88%D8%AF%D9%8A%20%D8%A7%D9%84%D8%B3%D9%8A%D9%86%D9%8A%D9%88%D8%B1"
+          target="_blank" rel="noopener noreferrer"
+          class="hover:opacity-90 active:scale-95 transition-all"
+          style="display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; padding: 0.85rem 1.85rem; border-radius: 9999px; background: #ffffff; color: var(--plum); border: 1.5px solid var(--plum); font-size: 0.95rem; font-weight: 700; text-decoration: none; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+          <svg style="width: 1.25rem; height: 1.25rem; color: #25D366;" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+          </svg>
+          <span>اطلبي عبر واتساب</span>
+        </a>
+      </div>
+
+      <!-- Customizer Note Banner -->
+      <p style="font-size: 0.88rem; color: var(--taupe); line-height: 1.6; margin: 0;">
+        أداة تخصيص هذا المنتج قيد التجهيز. حتى ذلك الحين نستقبل طلبكِ عبر واتساب.
+      </p>
+
+      <!-- Bottom Guarantees / Features Strip (Matching Reference Mockup & YARA Theme) -->
+      <div style="background: #ffffff; border: 1px solid var(--line); border-radius: 1.25rem; padding: 1.25rem; box-shadow: 0 4px 16px -8px rgba(77,29,114,0.06); display: flex; flex-direction: column; gap: 0.85rem;">
+        <!-- Row 1: Shipping -->
+        <div style="display: flex; align-items: center; gap: 0.75rem; font-size: 0.88rem; font-weight: 700; color: var(--plum);">
+          <span style="display: flex; align-items: center; justify-content: center; width: 1.85rem; height: 1.85rem; border-radius: 0.5rem; background: var(--blush); color: var(--wine); flex-shrink: 0;">
+            <svg style="width: 1.1rem; height: 1.1rem;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/>
+            </svg>
+          </span>
+          <span>شحن إلى جميع مناطق المملكة والخليج</span>
+        </div>
+
+        <div style="border-top: 1px solid var(--line); opacity: 0.7;"></div>
+
+        <!-- Row 2: Safe Payment -->
+        <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.88rem;">
+          <div style="display: flex; align-items: center; gap: 0.75rem; font-weight: 700; color: var(--plum);">
+            <span style="display: flex; align-items: center; justify-content: center; width: 1.85rem; height: 1.85rem; border-radius: 0.5rem; background: var(--blush); color: var(--wine); flex-shrink: 0;">
+              <svg style="width: 1.1rem; height: 1.1rem;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+              </svg>
+            </span>
+            <span>دفع آمن</span>
+          </div>
+          <span style="font-size: 0.82rem; color: var(--taupe); font-weight: 500;">طرق دفع موثوقة</span>
+        </div>
+
+        <div style="border-top: 1px solid var(--line); opacity: 0.7;"></div>
+
+        <!-- Row 3: Support -->
+        <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.88rem;">
+          <div style="display: flex; align-items: center; gap: 0.75rem; font-weight: 700; color: var(--plum);">
+            <span style="display: flex; align-items: center; justify-content: center; width: 1.85rem; height: 1.85rem; border-radius: 0.5rem; background: var(--blush); color: var(--wine); flex-shrink: 0;">
+              <svg style="width: 1.1rem; height: 1.1rem;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+              </svg>
+            </span>
+            <span>دعم متواصل</span>
+          </div>
+          <span style="font-size: 0.82rem; color: var(--taupe); font-weight: 500;">نرد على استفساراتك</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- المواصفات والمميزات التفصيلية للهودي -->
+  <section style="margin-top: 3.5rem; padding-top: 2.5rem; border-top: 1px solid rgba(167,139,186,0.25);">
+    <div style="background: #ffffff; border: 1px solid var(--line); border-radius: 1.25rem; padding: 1.5rem 1.75rem; box-shadow: 0 4px 20px -8px rgba(77,29,114,0.06);">
+      <h3 class="font-headline" style="font-size: 1.25rem; font-weight: 800; color: var(--plum); margin: 0 0 1rem 0; display: flex; align-items: center; gap: 0.5rem;">
+        <span style="display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--blush); color: var(--wine); font-size: 0.95rem;">🧥</span>
+        مواصفات وتفاصيل هودي السينيور
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-taupe leading-relaxed">
+        <div style="padding: 1rem; background: rgba(244, 236, 250, 0.4); border-radius: 0.85rem; border: 1px solid var(--line);">
+          <strong style="color: var(--plum); display: block; margin-bottom: 0.25rem; font-size: 0.95rem;">خامة قطنية فاخرة:</strong>
+          مصنوع من القطن الطبيعي عالي النعومة والسمك بملمس مخملي داخلي دافئ ومريح، بقصة واسعة عصرية تناسب الأجواء الجامعية والاحتفالية.
+        </div>
+        <div style="padding: 1rem; background: rgba(244, 236, 250, 0.4); border-radius: 0.85rem; border: 1px solid var(--line);">
+          <strong style="color: var(--plum); display: block; margin-bottom: 0.25rem; font-size: 0.95rem;">تطريز وباتشات متقنة:</strong>
+          تطريز حريري عالي الجودة وكثافة الخيوط، مع إمكانية إضافة باتشات مخصصة وسنة التخرج بألوان متعددة تحافظ على رونقها مع الغسيل.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reviews Section — Professional Design -->
+  <section class="reviews-section">
+    <!-- Header Row: Title + Summary -->
+    <div class="reviews-header">
+      <div>
+        <span aria-hidden="true" class="reviews-accent-bar"></span>
+        <h3 class="font-headline reviews-title">آراء وتجارب الخريجات</h3>
+        <p class="reviews-subtitle">{{ reviews.count }} تقييم — شاركي تجربتكِ وساعدي زميلاتكِ في الاختيار</p>
+      </div>
+
+      {% if reviews.count > 0 %}
+      <!-- Rating Summary Box -->
+      <div class="reviews-summary-box">
+        <div class="reviews-big-score">
+          {% with total=reviews.count %}
+          {% with avg=reviews_avg|default:"5.0" %}
+          <span class="reviews-big-num">{{ avg }}</span>
+          <span class="reviews-big-denom">/5</span>
+          {% endwith %}
+          {% endwith %}
+        </div>
+        <div class="reviews-stars-row">
+          <span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span>
+        </div>
+        <p class="reviews-summary-label">{{ reviews.count }} تقييم موثّق</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Two-column layout: Existing Reviews + Form -->
+    <div class="reviews-layout">
+      <!-- Left: Existing Reviews List -->
+      <div class="reviews-list">
+        {% for rev in reviews %}
+          <article class="review-card">
+            <div class="review-card-top">
+              <div class="review-avatar">{{ rev.author_name|slice:":1" }}</div>
+              <div class="review-meta">
+                <span class="review-author">{{ rev.author_name }}</span>
+                <span class="review-date">{{ rev.created_at|date:"j F Y" }}</span>
+              </div>
+              <div class="review-stars">
+                {% for i in "12345"|make_list %}
+                  <span class="{% if forloop.counter <= rev.rating %}star-filled{% else %}star-empty{% endif %}">★</span>
+                {% endfor %}
+              </div>
+            </div>
+            <p class="review-comment">"{{ rev.comment }}"</p>
+            <div class="review-verified">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" width="13" height="13">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+              </svg>
+              <span>مشتري موثّق</span>
+            </div>
+          </article>
+        {% empty %}
+          <!-- Empty State -->
+          <div class="reviews-empty">
+            <div class="reviews-empty-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" width="36" height="36">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+            </div>
+            <p class="reviews-empty-title">لا توجد تقييمات بعد</p>
+            <p class="reviews-empty-sub">كوني أول من يشارك تجربتها مع هذا المنتج!</p>
+          </div>
+        {% endfor %}
+      </div>
+
+      <!-- Right: Write a Review Form -->
+      <div class="review-form-wrap">
+        <div class="review-form-header">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="18" height="18">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          </svg>
+          <span>اكتبي تقييمكِ</span>
+        </div>
+
+        <form action="{% url 'store:submit_review' product.slug %}" method="POST" class="review-form">
+          {% csrf_token %}
+
+          <!-- Star Rating Interactive -->
+          <div class="form-field">
+            <label class="form-label">تقييمكِ للمنتج</label>
+            <div class="star-picker" id="star-picker">
+              {% for val in "54321"|make_list %}
+                <label class="star-pick-label" title="{{ val }} من 5">
+                  <input type="radio" name="rating" value="{{ val }}" {% if val == "5" %}checked{% endif %} class="sr-only">
+                  <span class="star-pick-btn" data-val="{{ val }}">★</span>
+                </label>
+              {% endfor %}
+              <span class="star-rating-text" id="star-label">ممتاز جداً ✨</span>
+            </div>
+          </div>
+
+          <!-- Name -->
+          <div class="form-field">
+            <label class="form-label" for="rev-name">اسمكِ أو لقبكِ</label>
+            <input type="text" id="rev-name" name="author_name" required
+              placeholder="مثال: ليلى — خريجة 2026"
+              class="form-input">
+          </div>
+
+          <!-- Comment -->
+          <div class="form-field">
+            <label class="form-label" for="rev-comment">تجربتكِ مع المنتج</label>
+            <textarea id="rev-comment" name="comment" rows="4" required
+              placeholder="شاركينا رأيكِ في جودة القطن، دقة التطريز، وتناسق الألوان..."
+              class="form-input form-textarea"></textarea>
+          </div>
+
+          <button type="submit" class="review-submit-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
+              <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+            إرسال التقييم
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Other Products Section (Placed under Reviews) -->
+  {% include 'includes/_other_products.html' %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function setMainImage(url) {
+    const mainImg = document.getElementById('main-product-img');
+    if (mainImg) {
+      mainImg.style.opacity = '0';
+      setTimeout(() => {
+        mainImg.src = url;
+        mainImg.style.opacity = '1';
+      }, 150);
+    }
+  }
+
+  // Interactive Star Picker for Review Form
+  (function initStarPicker() {
+    const picker = document.getElementById('star-picker');
+    const label  = document.getElementById('star-label');
+    if (!picker || !label) return;
+
+    const labels = {
+      '5': 'ممتاز جداً ✨',
+      '4': 'جيد جداً 👍',
+      '3': 'جيد 🙂',
+      '2': 'مقبول 😐',
+      '1': 'ضعيف 😕'
+    };
+
+    function paintStars(val) {
+      picker.querySelectorAll('.star-pick-btn').forEach(btn => {
+        btn.style.color = parseInt(btn.dataset.val) <= parseInt(val) ? '#f59e0b' : '#d1d5db';
+      });
+      label.textContent = labels[val] || '';
+    }
+
+    paintStars('5');
+
+    picker.querySelectorAll('input[type="radio"]').forEach(input => {
+      input.addEventListener('change', () => paintStars(input.value));
+    });
+
+    picker.querySelectorAll('.star-pick-btn').forEach(btn => {
+      btn.addEventListener('mouseenter', () => {
+        picker.querySelectorAll('.star-pick-btn').forEach(b => {
+          b.style.color = parseInt(b.dataset.val) <= parseInt(btn.dataset.val) ? '#f59e0b' : '#d1d5db';
+        });
+      });
+      btn.addEventListener('mouseleave', () => {
+        const checked = picker.querySelector('input:checked');
+        if (checked) paintStars(checked.value);
+      });
+    });
+  })();
+</script>
+{% endblock %}
