@@ -8,7 +8,7 @@ import subprocess
 def open_browser():
     time.sleep(2.0)
     url = "http://127.0.0.1:8000/"
-    print(f"\n[ASEEL] تم فتح المتصفح على: {url}")
+    print(f"\n[YARA] تم فتح المتصفح على: {url}")
     webbrowser.open(url)
 
 if __name__ == '__main__':
@@ -22,7 +22,7 @@ if __name__ == '__main__':
     threading.Thread(target=open_browser, daemon=True).start()
 
     print("=" * 60)
-    print("        متجر أسيل لمنتجات التخرج — ASEEL Senior")
+    print("        متجر يارا لمنتجات التخرج — YARA Senior")
     print("=" * 60)
     print("جاري تشغيل السيرفر على: http://127.0.0.1:8000/")
     print("(اضغط Ctrl + C لإيقاف السيرفر في أي وقت)\n")

@@ -8,11 +8,11 @@ class Command(BaseCommand):
     help = 'Seeds initial store categories, products, jacket customizer colors, fonts, patches, and pricing matrix.'
 
     def handle(self, *args, **kwargs):
-        self.stdout.write(self.style.NOTICE('بدء تجهيز البيانات الأولية لمتجر أسيل لمنتجات التخرج...'))
+        self.stdout.write(self.style.NOTICE('بدء تجهيز البيانات الأولية لمتجر يارا لمنتجات التخرج...'))
 
         # 1. Superuser
         if not User.objects.filter(username='admin').exists():
-            admin_user = User.objects.create_superuser('admin', 'admin@aseel-senior.com', 'admin123456')
+            admin_user = User.objects.create_superuser('admin', 'admin@yara-senior.com', 'admin123456')
             admin_user.first_name = 'مدير'
             admin_user.last_name = 'النظام'
             admin_user.save()
@@ -120,7 +120,7 @@ class Command(BaseCommand):
                 'senior-jacket',
                 cat_objs['jacket'],
                 Decimal('190.00'),
-                'جاكيت التخرج الأيقوني (Varsity Jacket) من أسيل. يمكنكِ اختيار الخامات والألوان والتطريزات الخاصة بكِ عبر مصممنا التفاعلي أو الانضمام لدفعتكِ.',
+                'جاكيت التخرج الأيقوني (Varsity Jacket) من يارا. يمكنكِ اختيار الخامات والألوان والتطريزات الخاصة بكِ عبر مصممنا التفاعلي أو الانضمام لدفعتكِ.',
                 True, True, 1
             ),
             (

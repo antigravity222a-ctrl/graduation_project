@@ -94,3 +94,13 @@ class CustomizerViewsTest(TestCase):
         data = response.json()
         self.assertTrue(data['success'])
         self.assertEqual(data['base_unit_price'], 190.0)
+
+    def test_api_drafts_requires_auth_json_401(self):
+        response = self.client.get(reverse('customizer:api_drafts'))
+        self.assertEqual(response.status_code, 401)
+
+    def test_api_upload_rejects_disallowed_extension(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        bad_file = SimpleUploadedFile('script.exe', b'MZ', content_type='application/octet-stream')
+        response = self.client.post(reverse('customizer:api_upload'), {'file': bad_file})
+        self.assertEqual(response.status_code, 400)

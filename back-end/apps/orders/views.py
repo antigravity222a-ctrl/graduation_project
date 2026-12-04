@@ -1,16 +1,38 @@
 import json
+import os
 from decimal import Decimal
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_http_methods
-from django.http import JsonResponse
+from django.http import JsonResponse, FileResponse, HttpResponseForbidden, Http404
 from django.conf import settings
 
 from .models import Order, OrderItem, Cart, CartItem
 from .services import OrderService
 from apps.store.models import Product
 from apps.accounts.models import NationalAddress
+
+ALLOWED_RECEIPT_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.webp', '.pdf'}
+MAX_RECEIPT_SIZE_BYTES = 10 * 1024 * 1024  # 10 MB
+
+
+def _is_active_staff(user) -> bool:
+    if not user or not user.is_authenticated:
+        return False
+    if user.is_superuser or user.is_staff:
+        return True
+    staff = getattr(user, 'staff_account', None)
+    return bool(staff and staff.active and staff.deleted_at is None)
+
+
+def _user_can_access_order(request, order: Order) -> bool:
+    if _is_active_staff(request.user):
+        return True
+    if order.user is not None:
+        return request.user.is_authenticated and order.user == request.user
+    guest_orders = request.session.get('guest_order_numbers', [])
+    return order.order_number in guest_orders
 
 def cart_view(request):
     """عرض سلة التسوق وتفاصيل التكلفة"""
@@ -22,9 +44,12 @@ def cart_view(request):
 def add_product_to_cart_view(request):
     """إضافة منتج جاهز إلى السلة"""
     product_id = request.POST.get('product_id')
-    product = get_object_or_404(Product, id=product_id)
-    
-    quantity = int(request.POST.get('quantity', 1))
+    product = get_object_or_404(Product, id=product_id, is_published=True)
+
+    try:
+        quantity = max(1, min(100, int(request.POST.get('quantity', 1))))
+    except (TypeError, ValueError):
+        quantity = 1
     size = request.POST.get('size', '')
     notes = request.POST.get('notes', '')
     
@@ -129,6 +154,12 @@ def checkout_view(request):
                 customer_notes=notes,
                 user=request.user if request.user.is_authenticated else None
             )
+            if order.user is None:
+                guest_orders = list(request.session.get('guest_order_numbers', []))
+                if order.order_number not in guest_orders:
+                    guest_orders.append(order.order_number)
+                request.session['guest_order_numbers'] = guest_orders
+                request.session.modified = True
             messages.success(request, f'تم تثبيت طلبكِ بنجاح برقم #{order.order_number}! يرجى تحويل المبلغ ورفع الإيصال.')
             return redirect('orders:payment_receipt', order_number=order.order_number)
         except Exception as e:
@@ -144,19 +175,27 @@ def checkout_view(request):
 def payment_receipt_view(request, order_number):
     """صفحة استعراض بيانات مصرف الراجحي ورفع صورة إشعار التحويل البنكي"""
     order = get_object_or_404(Order, order_number=order_number)
-    
+    if not _user_can_access_order(request, order):
+        return HttpResponseForbidden('لا تملكين صلاحية الوصول إلى هذا الطلب.')
+
     if request.method == 'POST':
         sender_name = request.POST.get('sender_name', '').strip()
         receipt_file = request.FILES.get('receipt_file')
-        
+
         if not sender_name:
             messages.error(request, 'يرجى إدخال اسم صاحب الحساب البنكي المحوّل منه.')
         elif not receipt_file:
             messages.error(request, 'يرجى إرفاق صورة إشعار أو إيصال التحويل البنكي.')
         else:
-            OrderService.submit_payment_receipt(order, sender_name, receipt_file)
-            messages.success(request, 'تم رفع إشعار التحويل البنكي بنجاح! طلبكِ الآن قيد المراجعة والتدقيق من الإدارة.')
-            return redirect('orders:order_detail', order_number=order.order_number)
+            ext = os.path.splitext(receipt_file.name or '')[1].lower()
+            if ext not in ALLOWED_RECEIPT_EXTENSIONS:
+                messages.error(request, 'صيغة الملف غير مدعومة. يرجى رفع صورة (JPG/PNG/WEBP) أو ملف PDF.')
+            elif receipt_file.size > MAX_RECEIPT_SIZE_BYTES:
+                messages.error(request, 'حجم الملف يتجاوز الحد المسموح (10MB).')
+            else:
+                OrderService.submit_payment_receipt(order, sender_name, receipt_file)
+                messages.success(request, 'تم رفع إشعار التحويل البنكي بنجاح! طلبكِ الآن قيد المراجعة والتدقيق من الإدارة.')
+                return redirect('orders:order_detail', order_number=order.order_number)
 
     return render(request, 'orders/payment_receipt.html', {
         'order': order,
@@ -165,13 +204,11 @@ def payment_receipt_view(request, order_number):
 
 
 def order_detail_view(request, order_number):
-    """صفحة متابعة تفاصيل الطلب وآلة الحالات الـ 16"""
+    """صفحة متابعة تفاصيل الطلب وآلة الحالات الـ 15"""
     order = get_object_or_404(Order, order_number=order_number)
-    
-    # التحقق من خصوصية الطلب إن كان مسجلاً
-    if order.user and request.user.is_authenticated and order.user != request.user and not request.user.is_staff:
-        messages.error(request, 'لا تملكين صلاحية الاطلاع على هذا الطلب.')
-        return redirect('store:index')
+
+    if not _user_can_access_order(request, order):
+        return HttpResponseForbidden('لا تملكين صلاحية الاطلاع على هذا الطلب.')
 
     history = order.history_logs.all()
     return render(request, 'orders/order_detail.html', {
@@ -180,6 +217,16 @@ def order_detail_view(request, order_number):
         'items': order.items.all(),
         'bank_info': settings.BANK_TRANSFER_INFO,
     })
+
+
+def order_receipt_file_view(request, order_number):
+    """خدمة ملف إيصال الدفع بشكل محمي للمالك أو الموظف المصرح فقط"""
+    order = get_object_or_404(Order, order_number=order_number)
+    if not _user_can_access_order(request, order):
+        return HttpResponseForbidden('غير مصرح بالوصول إلى ملف الإيصال.')
+    if not order.payment_receipt:
+        raise Http404('لا يوجد إيصال مرفق لهذا الطلب.')
+    return FileResponse(order.payment_receipt.open('rb'), as_attachment=False)
 
 
 @login_required

@@ -34,7 +34,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-bold text-plum mb-1.5">اسم المستلم الثلاثي *</label>
-            <input type="text" name="recipient_name" required value="{{ request.user.get_full_name|default:'' }}"
+            <input type="text" name="full_name" required value="{{ request.user.get_full_name|default:'' }}"
               placeholder="مثال: سارة محمد السبيعي"
               class="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-plum outline-none focus:border-wine">
           </div>
@@ -68,10 +68,10 @@
                 <label class="flex items-start gap-3 p-3.5 rounded-xl border border-line cursor-pointer hover:border-wine bg-blush/30">
                   <input type="radio" name="address_id" value="{{ addr.id }}" class="mt-1 text-wine" {% if addr.is_default or forloop.first %}checked{% endif %}>
                   <div class="text-xs text-plum">
-                    <span class="font-bold block">{{ addr.city }} - {{ addr.district }}</span>
-                    <span class="text-taupe">{{ addr.street }}، مبنى {{ addr.building_number }}</span>
-                    {% if addr.short_address %}
-                      <span class="block text-[11px] text-wine font-semibold mt-0.5">العنوان المختصر: {{ addr.short_address }}</span>
+                    <span class="font-bold block">{{ addr.full_name }} — {{ addr.city }} - {{ addr.district }}</span>
+                    <span class="text-taupe">{{ addr.street }}{% if addr.details %}، {{ addr.details }}{% endif %}</span>
+                    {% if addr.national_address %}
+                      <span class="block text-[11px] text-wine font-semibold mt-0.5">العنوان الوطني: {{ addr.national_address }}</span>
                     {% endif %}
                   </div>
                 </label>
@@ -94,30 +94,23 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="sm:col-span-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
             <label class="block text-xs font-bold text-plum mb-1.5">اسم الشارع</label>
             <input type="text" name="street" placeholder="الشارع الرئيسي أو الفرعي"
               class="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-plum outline-none focus:border-wine">
           </div>
           <div>
-            <label class="block text-xs font-bold text-plum mb-1.5">رقم المبنى</label>
-            <input type="text" name="building_number" placeholder="مثال: 1234"
+            <label class="block text-xs font-bold text-plum mb-1.5">العنوان الوطني المختصر (Short Code)</label>
+            <input type="text" name="national_address" placeholder="مثال: RRRD2929" dir="ltr"
               class="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-plum outline-none focus:border-wine">
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-bold text-plum mb-1.5">الرمز البريدي (اختياري)</label>
-            <input type="text" name="postal_code" placeholder="12345"
-              class="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-plum outline-none focus:border-wine">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-plum mb-1.5">العنوان الوطني المختصر (Short Code)</label>
-            <input type="text" name="short_address" placeholder="مثال: RRRD2929" dir="ltr"
-              class="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-plum outline-none focus:border-wine">
-          </div>
+        <div>
+          <label class="block text-xs font-bold text-plum mb-1.5">تفاصيل إضافية للعنوان (اختياري)</label>
+          <input type="text" name="details" placeholder="رقم المبنى، الشقة، أو معلم قريب"
+            class="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-plum outline-none focus:border-wine">
         </div>
       </div>
 
@@ -155,16 +148,16 @@
           <span class="font-bold">{{ cart.items.count }} قطعة</span>
         </div>
         <div class="flex justify-between">
-          <span class="text-taupe">المجموع:</span>
-          <span class="font-bold">{{ cart.total }} ر.س</span>
+          <span class="text-taupe">المجموع الفرعي:</span>
+          <span class="font-bold">{{ cart.subtotal|floatformat:0 }} ر.س</span>
         </div>
         <div class="flex justify-between">
           <span class="text-taupe">الشحن والتوصيل:</span>
-          <span class="font-bold text-emerald-800">مجاني ✦</span>
+          <span class="font-bold">{% if cart.shipping > 0 %}{{ cart.shipping|floatformat:0 }} ر.س{% else %}مجاني ✦{% endif %}</span>
         </div>
         <div class="flex justify-between pt-3 border-t border-line font-bold text-xl text-wine">
           <span>المبلغ المستحق:</span>
-          <span>{{ cart.total }} ر.س</span>
+          <span>{{ cart.grand_total|floatformat:0 }} ر.س</span>
         </div>
       </div>
 
@@ -174,7 +167,7 @@
       </button>
 
       <p class="text-center text-xs text-taupe leading-relaxed">
-        بالضغط على تأكيد الطلب، فإنكِ توافقين على <a href="{% url 'store:policies' %}" target="_blank" class="text-wine underline">سياسات وشروط متجر أسيل</a>.
+        بالضغط على تأكيد الطلب، فإنكِ توافقين على <a href="{% url 'store:policies' %}" target="_blank" class="text-wine underline">سياسات وشروط متجر يارا</a>.
       </p>
     </div>
 

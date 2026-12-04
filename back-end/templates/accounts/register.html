@@ -179,7 +179,6 @@
 
     <!-- Hidden fields synced automatically to satisfy backend UserRegistrationForm -->
     <input type="hidden" name="username" id="id_reg_username" />
-    <input type="hidden" name="phone" value="0500000000" />
     <input type="hidden" name="password2" id="id_reg_password2" />
 
     <div class="yara-auth-field-group">
@@ -194,6 +193,13 @@
       <input id="id_reg_email" type="email" name="email" required dir="ltr" class="yara-auth-input"
         value="{{ form.email.value|default:'' }}" />
       <p class="yara-auth-hint">سيتم استخدامه لتسجيل الدخول واستلام الإشعارات</p>
+    </div>
+
+    <div class="yara-auth-field-group">
+      <label for="id_reg_phone" class="yara-auth-label">رقم الجوال</label>
+      <input id="id_reg_phone" type="tel" name="phone" required dir="ltr" placeholder="05xxxxxxxx" class="yara-auth-input"
+        value="{{ form.phone.value|default:'' }}" />
+      <p class="yara-auth-hint">للتواصل وتأكيد تفاصيل الطلب والشحن</p>
     </div>
 
     <div class="yara-auth-field-group">

@@ -1,5 +1,5 @@
 /**
- * ASEEL Senior - Universal CSRF & AJAX Fetch Helper
+ * YARA Senior - Universal CSRF & AJAX Fetch Helper
  */
 function getCookie(name) {
     let cookieValue = null;
@@ -55,7 +55,12 @@ function showToast(message, type = 'success') {
     toast.className = `fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-6 py-3 rounded-full shadow-2xl text-sm font-semibold transition-all duration-300 ${
         type === 'success' ? 'bg-wine text-paper shadow-wine/40' : 'bg-red-600 text-white shadow-red-600/40'
     }`;
-    toast.innerHTML = `<span>${type === 'success' ? '✦' : '⚠'}</span><span>${message}</span>`;
+    const iconSpan = document.createElement('span');
+    iconSpan.textContent = type === 'success' ? '✦' : '⚠';
+    const msgSpan = document.createElement('span');
+    msgSpan.textContent = String(message ?? '');
+    toast.appendChild(iconSpan);
+    toast.appendChild(msgSpan);
     document.body.appendChild(toast);
 
     setTimeout(() => {

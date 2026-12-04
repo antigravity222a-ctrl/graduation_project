@@ -60,3 +60,26 @@ class GroupOrdersTest(TestCase):
         self.assertEqual(cart.total_count, 2)
         # Unit price for 2 pieces is 190.00
         self.assertEqual(item.unit_price, Decimal('190.00'))
+
+    def test_slot_customize_idor_and_sizes(self):
+        group = GroupOrderService.create_group(
+            leader=self.leader,
+            title='دفعة 2026',
+            planned_count=10,
+            shared_config={'colors': {'body': '#1a1a1a'}}
+        )
+        slot = GroupOrderService.join_group(
+            invite_code=group.invite_code,
+            student_name='نورة',
+            student_phone='0555555555'
+        )
+        # Leader can access
+        resp_leader = self.client.get(reverse('group_orders:slot_customize', kwargs={'slot_id': slot.id}))
+        self.assertEqual(resp_leader.status_code, 200)
+        self.assertIn('2XL', resp_leader.context['sizes'])
+
+        # Unrelated user is blocked (403)
+        outsider = User.objects.create_user(username='outsider', password='pass123456')
+        self.client.force_login(outsider)
+        resp_outsider = self.client.get(reverse('group_orders:slot_customize', kwargs={'slot_id': slot.id}))
+        self.assertEqual(resp_outsider.status_code, 403)

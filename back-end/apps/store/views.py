@@ -1,5 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
+from django.db.models import Q
 from django.http import JsonResponse
 from .models import Category, Product, ProductReview
 
@@ -17,18 +18,27 @@ def index_view(request):
 
 def shop_view(request):
     category_slug = request.GET.get('category')
+    search_query = request.GET.get('q', '').strip()
     categories = Category.objects.filter(is_active=True)
     products = Product.objects.filter(is_published=True)
-    
+
     current_category = None
     if category_slug:
         current_category = get_object_or_404(Category, slug=category_slug)
         products = products.filter(category=current_category)
-        
+
+    if search_query:
+        products = products.filter(
+            Q(name__icontains=search_query)
+            | Q(description__icontains=search_query)
+            | Q(category__name__icontains=search_query)
+        )
+
     return render(request, 'store/shop.html', {
         'products': products,
         'categories': categories,
         'current_category': current_category,
+        'search_query': search_query,
     })
 
 
@@ -71,6 +81,7 @@ def product_detail_view(request, slug):
         'product': product,
         'related_products': related_products,
         'reviews': reviews,
+        'sizes': ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'],
     })
 
 
@@ -86,7 +97,10 @@ def submit_review_view(request, slug):
     product = get_object_or_404(Product, slug=slug, is_published=True)
     if request.method == 'POST':
         author_name = request.POST.get('author_name', '').strip() or 'خرّيجة'
-        rating = int(request.POST.get('rating', 5))
+        try:
+            rating = max(1, min(5, int(request.POST.get('rating', 5))))
+        except (TypeError, ValueError):
+            rating = 5
         comment = request.POST.get('comment', '').strip()
         
         if comment:

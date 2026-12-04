@@ -3,6 +3,7 @@ from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.http import JsonResponse
+from django.utils.http import url_has_allowed_host_and_scheme
 from .forms import UserRegistrationForm, CustomAuthenticationForm, ProfileUpdateForm, NationalAddressForm
 from .models import NationalAddress
 
@@ -33,8 +34,10 @@ def login_view(request):
             user = form.get_user()
             login(request, user)
             messages.success(request, f'أهلاً بعودتكِ، {user.get_full_name() or user.username}!')
-            next_url = request.GET.get('next') or 'accounts:profile'
-            return redirect(next_url)
+            next_url = request.POST.get('next') or request.GET.get('next') or ''
+            if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+                return redirect(next_url)
+            return redirect('accounts:profile')
         else:
             messages.error(request, 'اسم المستخدم أو كلمة المرور غير صحيحة.')
     else:

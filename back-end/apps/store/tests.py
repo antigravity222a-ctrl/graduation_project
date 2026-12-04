@@ -34,3 +34,16 @@ class StoreViewsTest(TestCase):
     def test_gallery_and_policies(self):
         self.assertEqual(self.client.get(reverse('store:gallery')).status_code, 200)
         self.assertEqual(self.client.get(reverse('store:policies')).status_code, 200)
+
+    def test_shop_search_query_filters_products(self):
+        Product.objects.create(
+            name='بروش تخرج مذهب',
+            slug='gold-brooch',
+            category=self.category,
+            base_price=Decimal('45.00'),
+            is_published=True
+        )
+        resp = self.client.get(reverse('store:shop'), {'q': 'بروش'})
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'بروش تخرج مذهب')
+        self.assertNotContains(resp, 'طقم تخرج ملكي')

@@ -25,7 +25,7 @@
     <div class="space-y-3 text-sm">
       <div>
         <span class="text-xs text-gray-500 block">اسم المستفيد / الحساب:</span>
-        <span class="font-bold text-gray-800">{{ bank_info.account_name|default:"مؤسسة أسيل لمنتجات التخرج" }}</span>
+        <span class="font-bold text-gray-800">{{ bank_info.account_name|default:"متجر يارا لمنتجات التخرج" }}</span>
       </div>
 
       <div class="flex items-center justify-between bg-white p-3 rounded-xl border border-gray-200">
@@ -43,7 +43,7 @@
         </div>
         <div class="text-start sm:text-end">
           <span class="text-xs text-gray-500 block">المبلغ المطلوب تحويله:</span>
-          <span class="font-bold text-xl text-[#5a1530]">{{ order.total_amount }} ر.س</span>
+          <span class="font-bold text-xl text-[#5a1530]">{{ order.total_price|floatformat:0 }} ر.س</span>
         </div>
       </div>
     </div>
@@ -63,7 +63,7 @@
     <div>
       <label class="block text-xs font-bold text-gray-700 mb-1">صورة إشعار التحويل البنكي (فاتورة السداد) *</label>
       <div class="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center cursor-pointer hover:border-[#5a1530]">
-        <input type="file" name="receipt" required accept="image/*,application/pdf" class="hidden" id="receipt-upload" onchange="previewReceiptFile(this)">
+        <input type="file" name="receipt_file" required accept="image/*,application/pdf" class="hidden" id="receipt-upload" onchange="previewReceiptFile(this)">
         <label for="receipt-upload" class="cursor-pointer block">
           <svg class="mx-auto h-10 w-10 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
           <span class="text-xs font-bold text-[#5a1530] block" id="upload-label">اضغطي هنا لاختيار صورة الإشعار أو ملف PDF</span>

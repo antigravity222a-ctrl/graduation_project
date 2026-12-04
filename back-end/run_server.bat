@@ -1,8 +1,8 @@
 @echo off
-title Aseel Senior Server
+title YARA Senior Server
 
 echo ========================================================
-echo       Aseel Senior - Graduation Products Server
+echo       YARA Senior - Graduation Products Server
 echo ========================================================
 echo.
 

@@ -68,3 +68,63 @@ class OrdersTest(TestCase):
         cart = Cart.objects.first()
         self.assertEqual(cart.total_count, 1)
         self.assertEqual(cart.subtotal, Decimal('190.00'))
+
+    def test_checkout_receipt_and_idor_protection(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        other_user = User.objects.create_user(username='other_user', password='password123')
+        self.client.force_login(self.user)
+
+        # Add item and checkout
+        self.client.post(reverse('orders:add_product_to_cart'), {
+            'product_id': self.product.id,
+            'quantity': 1,
+            'size': 'M',
+        })
+        checkout_resp = self.client.post(reverse('orders:checkout'), {
+            'full_name': 'سارة العتيبي',
+            'phone': '0512345678',
+            'city': 'الرياض',
+            'district': 'الملقا',
+            'street': 'شارع أنس',
+            'national_address': 'RRRD1234',
+            'details': 'شقة 4',
+        })
+        self.assertEqual(checkout_resp.status_code, 302)
+        order = Order.objects.first()
+        self.assertIsNotNone(order)
+        self.assertEqual(order.shipping_address['full_name'], 'سارة العتيبي')
+
+        # Upload invalid extension rejected
+        bad_file = SimpleUploadedFile('malware.exe', b'MZ', content_type='application/octet-stream')
+        self.client.post(reverse('orders:payment_receipt', kwargs={'order_number': order.order_number}), {
+            'sender_name': 'سارة العتيبي',
+            'receipt_file': bad_file,
+        })
+        order.refresh_from_db()
+        self.assertEqual(order.status, 'awaiting_payment')
+
+        # Upload valid receipt succeeds
+        good_file = SimpleUploadedFile('receipt.png', b'\x89PNG\r\n\x1a\n', content_type='image/png')
+        receipt_resp = self.client.post(reverse('orders:payment_receipt', kwargs={'order_number': order.order_number}), {
+            'sender_name': 'سارة العتيبي',
+            'receipt_file': good_file,
+        })
+        self.assertEqual(receipt_resp.status_code, 302)
+        order.refresh_from_db()
+        self.assertEqual(order.status, 'payment_review')
+
+        # Owner can access detail & protected receipt file
+        self.assertEqual(self.client.get(reverse('orders:order_detail', kwargs={'order_number': order.order_number})).status_code, 200)
+        self.assertEqual(self.client.get(reverse('orders:order_receipt_file', kwargs={'order_number': order.order_number})).status_code, 200)
+
+        # Anonymous user is blocked (403)
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse('orders:order_detail', kwargs={'order_number': order.order_number})).status_code, 403)
+        self.assertEqual(self.client.get(reverse('orders:payment_receipt', kwargs={'order_number': order.order_number})).status_code, 403)
+        self.assertEqual(self.client.get(reverse('orders:order_receipt_file', kwargs={'order_number': order.order_number})).status_code, 403)
+
+        # Another authenticated user is blocked (403)
+        self.client.force_login(other_user)
+        self.assertEqual(self.client.get(reverse('orders:order_detail', kwargs={'order_number': order.order_number})).status_code, 403)
+        self.assertEqual(self.client.get(reverse('orders:order_receipt_file', kwargs={'order_number': order.order_number})).status_code, 403)

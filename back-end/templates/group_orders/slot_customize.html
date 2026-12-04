@@ -24,7 +24,7 @@
     <div>
       <label class="block text-xs font-bold text-gray-700 mb-2">المقاس القياسي للجاكيت (XS إلى 2XL) *</label>
       <div class="grid grid-cols-6 gap-2">
-        {% for s in "XS,S,M,L,XL,2XL"|make_list %}
+        {% for s in sizes %}
           <label class="cursor-pointer">
             <input type="radio" name="size" value="{{ s }}" class="peer sr-only" {% if slot.size == s or forloop.counter == 3 and not slot.size %}checked{% endif %}>
             <span class="block rounded-lg border border-gray-300 py-2.5 text-center text-xs font-bold text-gray-700 transition peer-checked:border-[#5a1530] peer-checked:bg-[#5a1530] peer-checked:text-white">

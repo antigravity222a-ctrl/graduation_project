@@ -71,10 +71,11 @@
           {% for addr in addresses %}
             <div class="p-4 rounded-xl border border-gray-200 bg-gray-50/50 flex items-start justify-between">
               <div class="text-xs text-gray-700 space-y-1">
-                <div class="font-bold text-[#1c1418]">{{ addr.city }} - {{ addr.district }}</div>
-                <div>{{ addr.street }}، مبنى {{ addr.building_number }}</div>
-                {% if addr.short_address %}
-                  <div class="font-mono text-gray-400 text-[10px]">العنوان المختصر: {{ addr.short_address }}</div>
+                <div class="font-bold text-[#1c1418]">{{ addr.full_name }} — {{ addr.city }} - {{ addr.district }}</div>
+                <div>{{ addr.street }}{% if addr.details %}، {{ addr.details }}{% endif %}</div>
+                <div class="text-[11px] text-gray-500" dir="ltr">{{ addr.phone }}</div>
+                {% if addr.national_address %}
+                  <div class="font-mono text-gray-400 text-[10px]">العنوان المختصر: {{ addr.national_address }}</div>
                 {% endif %}
               </div>
               <form action="{% url 'accounts:address_delete' addr.id %}" method="POST" onsubmit="return confirm('حذف هذا العنوان؟')">
@@ -106,6 +107,17 @@
       {% csrf_token %}
       <div class="grid grid-cols-2 gap-3">
         <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">الاسم الكامل للمستلم *</label>
+          <input type="text" name="full_name" required value="{{ request.user.get_full_name|default:'' }}" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-[#5a1530]">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">رقم الجوال *</label>
+          <input type="tel" name="phone" required value="{{ request.user.profile.phone|default:'' }}" dir="ltr" placeholder="05xxxxxxxx" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-[#5a1530]">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
           <label class="block text-xs font-bold text-gray-700 mb-1">المدينة *</label>
           <input type="text" name="city" required class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-[#5a1530]">
         </div>
@@ -116,24 +128,18 @@
       </div>
 
       <div>
-        <label class="block text-xs font-bold text-gray-700 mb-1">الشارع</label>
-        <input type="text" name="street" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-[#5a1530]">
-      </div>
-
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">رقم المبنى</label>
-          <input type="text" name="building_number" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-[#5a1530]">
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">الرمز البريدي</label>
-          <input type="text" name="postal_code" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-[#5a1530]">
-        </div>
+        <label class="block text-xs font-bold text-gray-700 mb-1">الشارع *</label>
+        <input type="text" name="street" required class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-[#5a1530]">
       </div>
 
       <div>
         <label class="block text-xs font-bold text-gray-700 mb-1">العنوان المختصر (Short Address)</label>
-        <input type="text" name="short_address" placeholder="مثال: RRRD2345" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-[#5a1530]">
+        <input type="text" name="national_address" placeholder="مثال: RRRD2345" dir="ltr" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-[#5a1530]">
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-gray-700 mb-1">تفاصيل إضافية (اختياري)</label>
+        <input type="text" name="details" placeholder="رقم المبنى، الشقة، أو معلم قريب" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-[#5a1530]">
       </div>
 
       <button type="submit" class="w-full rounded-xl bg-[#5a1530] py-2.5 text-xs font-bold text-white hover:bg-[#40101f] transition mt-2">

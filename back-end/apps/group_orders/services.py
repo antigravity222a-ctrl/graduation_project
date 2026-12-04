@@ -109,10 +109,24 @@ class GroupOrderService:
             'config': s.slot_config or group.shared_config
         } for s in slots]
 
-        return PricingEngine.calculate_group_order(
+        result = PricingEngine.calculate_group_order(
             shared_config=group.shared_config,
             member_slots=slots_data
         )
+        base_single = PricingEngine.get_tier_base_price(1)
+        completed_slots = sum(1 for s in slots if s.is_confirmed)
+        planned = max(1, group.planned_count or 1)
+        target_progress = min(100, int((len(slots) / planned) * 100))
+        unit_price = result['tier_base_price']
+        result.update({
+            'total_members': result['member_count'],
+            'completed_slots': completed_slots,
+            'target_progress': target_progress,
+            'unit_price': unit_price,
+            'unit_savings': max(Decimal('0.00'), base_single - unit_price),
+            'total_cost': result['grand_total'],
+        })
+        return result
 
     @classmethod
     def toggle_lock(cls, group: GroupOrder) -> GroupOrder:

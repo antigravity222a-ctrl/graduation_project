@@ -83,14 +83,20 @@
         </button>
       </form>
 
-      <!-- Convert to Cart Form -->
-      <form action="{% url 'group_orders:convert_to_cart' group.id %}" method="POST">
-        {% csrf_token %}
-        <button type="submit" class="rounded-xl bg-white px-6 py-2.5 text-xs font-bold text-[#5a1530] shadow hover:bg-gray-100 transition flex items-center gap-2">
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-          <span>تحويل للسلة والدفع &larr;</span>
-        </button>
-      </form>
+      {% if group.status == 'converted' %}
+        <span class="rounded-xl bg-emerald-100 px-5 py-2.5 text-xs font-bold text-emerald-800">
+          ✓ تم تحويل الطلب للسلة
+        </span>
+      {% elif group.status != 'cancelled' %}
+        <!-- Convert to Cart Form -->
+        <form action="{% url 'group_orders:convert_to_cart' group.id %}" method="POST">
+          {% csrf_token %}
+          <button type="submit" class="rounded-xl bg-white px-6 py-2.5 text-xs font-bold text-[#5a1530] shadow hover:bg-gray-100 transition flex items-center gap-2">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            <span>تحويل للسلة والدفع &larr;</span>
+          </button>
+        </form>
+      {% endif %}
     </div>
   </div>
 

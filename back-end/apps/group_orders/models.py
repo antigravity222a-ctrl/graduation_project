@@ -83,4 +83,12 @@ class GroupOrderSlot(models.Model):
     def is_customized(self):
         return self.is_confirmed
 
+    @property
+    def student_name_on_back(self):
+        return (self.slot_config or {}).get('back', {}).get('name', {}).get('text', '')
+
+    @property
+    def notes(self):
+        return (self.slot_config or {}).get('finishing', {}).get('notes', '')
+
 

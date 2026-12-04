@@ -82,7 +82,7 @@
               class="text-xs font-semibold text-wine underline hover:text-rose-deep cursor-pointer">دليل المقاسات (سم)</button>
           </div>
           <div class="grid grid-cols-4 sm:grid-cols-7 gap-2">
-            {% for s in "XS,S,M,L,XL,2XL,3XL"|make_list %}
+            {% for s in sizes %}
               <label class="cursor-pointer">
                 <input type="radio" name="size" value="{{ s }}" class="peer sr-only" {% if s == 'M' %}checked{% endif %}>
                 <span class="block rounded-xl border border-line py-2.5 text-center text-xs font-bold text-plum transition peer-checked:border-wine peer-checked:bg-wine peer-checked:text-paper hover:bg-blush">

@@ -1,11 +1,14 @@
 import json
+import os
 from decimal import Decimal
 from django.shortcuts import render, get_object_or_404
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
-from django.contrib.auth.decorators import login_required
 from .models import PricingConfig, JacketColor, RibbingPattern, JacketFont, PatchLibrary, JacketDraft, CustomUpload
 from .services import PricingEngine
+
+ALLOWED_UPLOAD_EXTENSIONS = {'.png', '.jpg', '.jpeg', '.webp', '.svg'}
+MAX_UPLOAD_SIZE_BYTES = 5 * 1024 * 1024  # 5 MB
 
 def choose_order_type_view(request):
     """عرض صفحة اختيار نوع الطلب: تصميم فردي، تصميم جماعي، أو الانضمام إلى طلب جماعي"""
@@ -102,17 +105,26 @@ def api_upload_asset(request):
     """رفع صورة تطريز أو شعار مخصص وحفظها في الخادم"""
     if 'file' not in request.FILES:
         return JsonResponse({'success': False, 'error': 'لم يتم إرفاق ملف'}, status=400)
-    
+
     upload_file = request.FILES['file']
+    ext = os.path.splitext(upload_file.name or '')[1].lower()
+    if ext not in ALLOWED_UPLOAD_EXTENSIONS:
+        return JsonResponse({'success': False, 'error': 'صيغة الملف غير مدعومة (PNG, JPG, WEBP, SVG فقط)'}, status=400)
+    if upload_file.size > MAX_UPLOAD_SIZE_BYTES:
+        return JsonResponse({'success': False, 'error': 'حجم الملف يتجاوز 5MB'}, status=400)
+
     upload_type = request.POST.get('type', 'sleeve_patch')
-    
+    allowed_types = {choice[0] for choice in CustomUpload.UPLOAD_TYPES}
+    if upload_type not in allowed_types:
+        upload_type = 'sleeve_patch'
+
     user = request.user if request.user.is_authenticated else None
     record = CustomUpload.objects.create(
         user=user,
         upload_type=upload_type,
         file=upload_file
     )
-    
+
     return JsonResponse({
         'success': True,
         'id': record.id,
@@ -121,10 +133,11 @@ def api_upload_asset(request):
     })
 
 
-@login_required
 @require_http_methods(["GET", "POST"])
 def api_drafts(request):
     """جلب مسودات العميل أو حفظ مسودة جديدة"""
+    if not request.user.is_authenticated:
+        return JsonResponse({'success': False, 'error': 'يرجى تسجيل الدخول أولاً'}, status=401)
     if request.method == 'GET':
         drafts = JacketDraft.objects.filter(user=request.user)
         return JsonResponse({'drafts': [
@@ -164,9 +177,10 @@ def api_drafts(request):
             return JsonResponse({'success': False, 'error': str(e)}, status=400)
 
 
-@login_required
 @require_http_methods(["DELETE"])
 def api_draft_detail(request, draft_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({'success': False, 'error': 'يرجى تسجيل الدخول أولاً'}, status=401)
     draft = get_object_or_404(JacketDraft, id=draft_id, user=request.user)
     draft.delete()
     return JsonResponse({'success': True, 'message': 'تم حذف المسودة'})

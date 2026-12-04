@@ -34,7 +34,7 @@
           <div class="text-xs text-gray-500 flex flex-wrap gap-4">
             <span>تاريخ الطلب: {{ order.created_at|date:"d M Y" }}</span>
             <span>عدد القطع: {{ order.items.count }}</span>
-            <span>المبلغ الإجمالي: <strong class="text-[#5a1530]">{{ order.total_amount }} ر.س</strong></span>
+            <span>المبلغ الإجمالي: <strong class="text-[#5a1530]">{{ order.total_price|floatformat:0 }} ر.س</strong></span>
           </div>
         </div>
 
