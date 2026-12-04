@@ -444,3 +444,132 @@ html, body {
     animation: none;
   }
 }
+
+/* Form Controls, Buttons & Data Tables */
+.db-input,
+.db-select,
+.db-textarea {
+  width: 100%;
+  border-radius: 0.6rem;
+  border: 1px solid var(--db-border);
+  background: var(--db-surface);
+  color: var(--db-text);
+  padding: 0.55rem 0.75rem;
+  font-size: 0.85rem;
+  font-family: inherit;
+  transition: border-color 0.15s ease;
+}
+
+.db-input:focus,
+.db-select:focus,
+.db-textarea:focus {
+  outline: none;
+  border-color: var(--db-primary);
+}
+
+.db-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1rem;
+  border-radius: 0.6rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-family: inherit;
+  border: 1px solid var(--db-border);
+  background: var(--db-surface);
+  color: var(--db-text);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.db-btn:hover {
+  background: var(--db-surface-hover);
+}
+
+.db-btn-primary {
+  background: var(--db-primary);
+  border-color: var(--db-primary);
+  color: var(--db-primary-fg);
+}
+
+.db-btn-primary:hover {
+  background: var(--db-primary-hover);
+  border-color: var(--db-primary-hover);
+}
+
+.db-btn-success {
+  background: var(--db-success);
+  border-color: var(--db-success);
+  color: #ffffff;
+}
+
+.db-btn-danger {
+  background: var(--db-danger);
+  border-color: var(--db-danger);
+  color: #ffffff;
+}
+
+.db-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--db-border);
+  border-radius: var(--db-radius);
+  background: var(--db-surface);
+}
+
+.db-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  font-size: 0.84rem;
+}
+
+.db-table th {
+  padding: 0.8rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--db-text-muted);
+  background: var(--db-surface-muted);
+  border-bottom: 1px solid var(--db-border);
+  white-space: nowrap;
+}
+
+.db-table td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--db-border);
+  vertical-align: middle;
+}
+
+.db-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.db-table tbody tr:hover {
+  background: var(--db-surface-hover);
+}
+
+.db-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 1024px) {
+  .db-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.db-grid-3-1 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 1024px) {
+  .db-grid-3-1 {
+    grid-template-columns: 2fr 1fr;
+  }
+}

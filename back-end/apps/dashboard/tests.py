@@ -115,3 +115,89 @@ class DashboardPhaseBTest(TestCase):
         log = AdminAuditLog.objects.first()
         self.assertEqual(log.actor, self.admin_user)
         self.assertEqual(log.action, 'staff.role_update')
+
+
+class DashboardPhaseCTest(TestCase):
+    def setUp(self):
+        self.client = Client()
+        self.customer = User.objects.create_user(username='cust_c', password='pass123456')
+        self.admin_user = User.objects.create_user(username='admin_c', password='pass123456')
+        StaffAccount.objects.create(user=self.admin_user, role='admin', active=True)
+
+        self.reviewer_user = User.objects.create_user(username='rev_c', password='pass123456')
+        StaffAccount.objects.create(user=self.reviewer_user, role='reviewer', active=True)
+
+        self.designer_user = User.objects.create_user(username='des_c', password='pass123456')
+        StaffAccount.objects.create(user=self.designer_user, role='designer', active=True)
+
+        self.production_user = User.objects.create_user(username='prod_c', password='pass123456')
+        StaffAccount.objects.create(user=self.production_user, role='production', active=True)
+
+        self.order = Order.objects.create(
+            user=self.customer,
+            order_number=990011,
+            status='payment_review',
+            subtotal=Decimal('190.00'),
+            shipping_cost=Decimal('30.00'),
+            total_price=Decimal('220.00'),
+            bank_sender_name='نورة محمد',
+        )
+
+    def test_overview_kpis_and_range_filter(self):
+        self.client.force_login(self.admin_user)
+        resp = self.client.get(reverse('dashboard:overview'), {'range': '30d'})
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.context['stats']['total_revenue'], Decimal('220.00'))
+        self.assertEqual(resp.context['stats']['pending_payment_review'], 1)
+
+    def test_orders_list_filter_and_csv_export_rbac(self):
+        self.client.force_login(self.reviewer_user)
+        resp = self.client.get(reverse('dashboard:orders_list'), {'q': '990011', 'status': 'payment_review'})
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, '990011')
+
+        # Reviewer cannot export CSV
+        csv_forbidden = self.client.get(reverse('dashboard:orders_list'), {'export': 'csv'})
+        self.assertEqual(csv_forbidden.status_code, 403)
+
+        # Admin can export CSV
+        self.client.force_login(self.admin_user)
+        csv_ok = self.client.get(reverse('dashboard:orders_list'), {'export': 'csv'})
+        self.assertEqual(csv_ok.status_code, 200)
+        self.assertIn('990011', csv_ok.content.decode('utf-8-sig'))
+
+    def test_payment_verification_and_role_transitions(self):
+        url = reverse('dashboard:order_detail', kwargs={'order_number': 990011})
+
+        # Designer cannot verify payment
+        self.client.force_login(self.designer_user)
+        self.assertEqual(
+            self.client.post(url, {'action': 'verify_payment', 'decision': 'approve'}).status_code,
+            403
+        )
+
+        # Reviewer approves payment -> moves to reviewing & logs audit
+        self.client.force_login(self.reviewer_user)
+        resp = self.client.post(url, {'action': 'verify_payment', 'decision': 'approve', 'notes': 'تم التحقق'})
+        self.assertEqual(resp.status_code, 302)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, 'reviewing')
+        self.assertTrue(AdminAuditLog.objects.filter(action='order.payment_approved', target_id='990011').exists())
+
+        # Designer moves to designing, blocked from shipped
+        self.client.force_login(self.designer_user)
+        self.assertEqual(
+            self.client.post(url, {'action': 'transition_status', 'new_status': 'shipped'}).status_code,
+            403
+        )
+        self.client.post(url, {'action': 'transition_status', 'new_status': 'designing'})
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, 'designing')
+
+        # Production updates tracking & moves to shipped
+        self.client.force_login(self.production_user)
+        self.client.post(url, {'action': 'update_tracking', 'tracking_number': 'SMSA-123456'})
+        self.client.post(url, {'action': 'transition_status', 'new_status': 'shipped'})
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.tracking_number, 'SMSA-123456')
+        self.assertEqual(self.order.status, 'shipped')

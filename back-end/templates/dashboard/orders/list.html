@@ -1,0 +1,132 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}إدارة الطلبات والمدفوعات — لوحة تحكم YARA{% endblock %}
+
+{% block content %}
+<div style="display:flex;flex-direction:column;gap:1.25rem;">
+
+  <!-- Header -->
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
+    <div>
+      <h1 style="margin:0;font-size:1.45rem;font-weight:800;">إدارة الطلبات والمدفوعات</h1>
+      <p style="margin:0.2rem 0 0;font-size:0.84rem;color:var(--db-text-muted);">
+        متابعة جميع الطلبات (15 حالة تشغيلية)، تدقيق الإيصالات البنكية، وإصدار أرقام التتبع.
+      </p>
+    </div>
+
+    {% if 'orders.export' in staff_caps %}
+      <a href="?q={{ query|urlencode }}&status={{ status_filter|urlencode }}&order_type={{ type_filter|urlencode }}&export=csv" class="db-btn">
+        تصدير CSV
+      </a>
+    {% endif %}
+  </div>
+
+  <!-- Filters Bar -->
+  <form method="GET" class="db-card" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:0.75rem;align-items:end;">
+    <div>
+      <label for="f-q" style="display:block;font-size:0.75rem;font-weight:700;color:var(--db-text-muted);margin-bottom:0.35rem;">بحث</label>
+      <input id="f-q" type="text" name="q" value="{{ query }}" class="db-input" placeholder="رقم الطلب، اسم المحوّل، التتبع...">
+    </div>
+
+    <div>
+      <label for="f-status" style="display:block;font-size:0.75rem;font-weight:700;color:var(--db-text-muted);margin-bottom:0.35rem;">الحالة</label>
+      <select id="f-status" name="status" class="db-select">
+        <option value="">جميع الحالات</option>
+        {% for code, label in status_choices %}
+          <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label for="f-type" style="display:block;font-size:0.75rem;font-weight:700;color:var(--db-text-muted);margin-bottom:0.35rem;">نوع الطلب</label>
+      <select id="f-type" name="order_type" class="db-select">
+        <option value="">جميع الأنواع</option>
+        {% for code, label in type_choices %}
+          <option value="{{ code }}" {% if type_filter == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div style="display:flex;gap:0.5rem;">
+      <button type="submit" class="db-btn db-btn-primary" style="flex:1;">تصفية</button>
+      <a href="{% url 'dashboard:orders_list' %}" class="db-btn">إعادة ضبط</a>
+    </div>
+  </form>
+
+  <!-- Orders Table -->
+  <div class="db-table-wrap">
+    <table class="db-table">
+      <thead>
+        <tr>
+          <th>رقم الطلب</th>
+          <th>العميل / المستلم</th>
+          <th>النوع</th>
+          <th>الحالة</th>
+          <th>الإيصال</th>
+          <th>الإجمالي</th>
+          <th>التاريخ</th>
+          <th>إجراء</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in page_obj %}
+          <tr>
+            <td class="tabular-nums" style="font-weight:800;">
+              <a href="{% url 'dashboard:order_detail' order.order_number %}" style="color:var(--db-primary);text-decoration:none;">
+                #{{ order.order_number }}
+              </a>
+            </td>
+            <td>
+              <div style="font-weight:700;">{{ order.recipient_name }}</div>
+              {% if order.bank_sender_name %}
+                <div style="font-size:0.72rem;color:var(--db-text-muted);">المحوّل: {{ order.bank_sender_name }}</div>
+              {% endif %}
+            </td>
+            <td style="font-size:0.78rem;color:var(--db-text-muted);">{{ order.get_order_type_display }}</td>
+            <td>
+              <span class="db-badge {% if order.status == 'completed' %}db-badge-success{% elif order.status in 'cancelled,returned' %}db-badge-danger{% elif order.status in 'awaiting_payment,payment_review' %}db-badge-warning{% else %}db-badge-primary{% endif %}">
+                {{ order.get_status_display }}
+              </span>
+            </td>
+            <td>
+              {% if order.payment_receipt %}
+                <a href="{% url 'orders:order_receipt_file' order.order_number %}" target="_blank" class="db-badge db-badge-success" style="text-decoration:none;">مرفق ↗</a>
+              {% else %}
+                <span style="font-size:0.75rem;color:var(--db-text-muted);">لا يوجد</span>
+              {% endif %}
+            </td>
+            <td class="tabular-nums" style="font-weight:800;">{{ order.total_price|floatformat:0 }} ر.س</td>
+            <td class="tabular-nums" style="font-size:0.76rem;color:var(--db-text-muted);">{{ order.created_at|date:"Y-m-d H:i" }}</td>
+            <td>
+              <a href="{% url 'dashboard:order_detail' order.order_number %}" class="db-btn" style="padding:0.35rem 0.75rem;font-size:0.76rem;">
+                إدارة
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="8" style="text-align:center;padding:2.5rem;color:var(--db-text-muted);">
+              لا توجد طلبات مطابقة لمعايير البحث الحالية.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if page_obj.paginator.num_pages > 1 %}
+    <div style="display:flex;align-items:center;justify-content:center;gap:0.5rem;">
+      {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}&q={{ query|urlencode }}&status={{ status_filter|urlencode }}&order_type={{ type_filter|urlencode }}" class="db-btn">السابق</a>
+      {% endif %}
+      <span style="font-size:0.82rem;color:var(--db-text-muted);">صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&q={{ query|urlencode }}&status={{ status_filter|urlencode }}&order_type={{ type_filter|urlencode }}" class="db-btn">التالي</a>
+      {% endif %}
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

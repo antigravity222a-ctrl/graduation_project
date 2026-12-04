@@ -5,38 +5,195 @@
 {% block content %}
 <div style="display:flex;flex-direction:column;gap:1.5rem;">
 
-  <!-- Header -->
+  <!-- Header & Time Range Filter -->
   <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
     <div>
-      <h1 style="margin:0;font-size:1.5rem;font-weight:800;">مرحباً بكِ في لوحة تحكم YARA</h1>
+      <h1 style="margin:0;font-size:1.5rem;font-weight:800;">لوحة عمليات YARA</h1>
       <p style="margin:0.25rem 0 0;font-size:0.85rem;color:var(--db-text-muted);">
-        النواة الأساسية للصلاحيات (<span class="db-badge db-badge-primary">{{ staff_role_label }}</span>) جاهزة — بيانات حية مباشرة من قاعدة البيانات.
+        إحصائيات حية ومباشرة من قاعدة البيانات (<span class="db-badge db-badge-primary">{{ staff_role_label }}</span>)
       </p>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:0.4rem;">
+      <a href="?range=7d" class="db-btn {% if range_key == '7d' %}db-btn-primary{% endif %}">7 أيام</a>
+      <a href="?range=30d" class="db-btn {% if range_key == '30d' %}db-btn-primary{% endif %}">30 يوماً</a>
+      <a href="?range=all" class="db-btn {% if range_key == 'all' %}db-btn-primary{% endif %}">الكل</a>
+      {% if 'orders.view' in staff_caps %}
+        <a href="{% url 'dashboard:orders_list' %}?status=payment_review" class="db-btn">تدقيق الإيصالات</a>
+      {% endif %}
     </div>
   </div>
 
-  <!-- Live Stats Grid -->
+  <!-- Live KPIs -->
   <div class="db-kpi-grid">
     <div class="db-card">
-      <div style="font-size:0.78rem;font-weight:700;color:var(--db-text-muted);">إجمالي الطلبات</div>
-      <div class="tabular-nums" style="font-size:1.75rem;font-weight:900;margin-top:0.35rem;">{{ stats.total_orders }}</div>
+      <div style="font-size:0.78rem;font-weight:700;color:var(--db-text-muted);">إجمالي الإيرادات (الطلبات النشطة)</div>
+      <div class="tabular-nums" style="font-size:1.7rem;font-weight:900;margin-top:0.35rem;color:var(--db-primary);">
+        {{ stats.total_revenue|floatformat:0 }} <span style="font-size:0.85rem;">ر.س</span>
+      </div>
+      <div style="font-size:0.74rem;color:var(--db-text-muted);margin-top:0.25rem;">
+        متوسط الطلب: <span class="tabular-nums" style="font-weight:700;">{{ stats.avg_order_value|floatformat:0 }} ر.س</span>
+      </div>
+    </div>
+
+    <div class="db-card">
+      <div style="font-size:0.78rem;font-weight:700;color:var(--db-text-muted);">إجمالي الطلبات (ضمن الفترة)</div>
+      <div class="tabular-nums" style="font-size:1.7rem;font-weight:900;margin-top:0.35rem;">{{ stats.total_orders }}</div>
+      <div style="font-size:0.74rem;color:var(--db-text-muted);margin-top:0.25rem;">جميع الحالات التشغيلية</div>
     </div>
 
     <div class="db-card">
       <div style="font-size:0.78rem;font-weight:700;color:var(--db-text-muted);">إيصالات بانتظار التدقيق</div>
-      <div class="tabular-nums" style="font-size:1.75rem;font-weight:900;margin-top:0.35rem;color:var(--db-warning);">{{ stats.pending_payment_review }}</div>
+      <div class="tabular-nums" style="font-size:1.7rem;font-weight:900;margin-top:0.35rem;color:var(--db-warning);">
+        {{ stats.pending_payment_review }}
+      </div>
+      <div style="font-size:0.74rem;margin-top:0.25rem;">
+        {% if 'orders.view' in staff_caps %}
+          <a href="{% url 'dashboard:orders_list' %}?status=payment_review" style="color:var(--db-primary);text-decoration:none;font-weight:700;">عرض قائمة المراجعة &larr;</a>
+        {% endif %}
+      </div>
     </div>
 
     <div class="db-card">
       <div style="font-size:0.78rem;font-weight:700;color:var(--db-text-muted);">الدفعات الجماعية النشطة</div>
-      <div class="tabular-nums" style="font-size:1.75rem;font-weight:900;margin-top:0.35rem;">{{ stats.active_groups }}</div>
+      <div class="tabular-nums" style="font-size:1.7rem;font-weight:900;margin-top:0.35rem;">{{ stats.active_groups }}</div>
+      <div style="font-size:0.74rem;color:var(--db-text-muted);margin-top:0.25rem;">المنتجات المنشورة: {{ stats.published_products }}</div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="db-grid-2">
+    <div class="db-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+        <h2 style="margin:0;font-size:1rem;font-weight:800;">الإيرادات اليومية (ر.س)</h2>
+      </div>
+      <div style="position:relative;height:260px;">
+        <canvas id="revenueChart"></canvas>
+      </div>
     </div>
 
     <div class="db-card">
-      <div style="font-size:0.78rem;font-weight:700;color:var(--db-text-muted);">المنتجات المنشورة</div>
-      <div class="tabular-nums" style="font-size:1.75rem;font-weight:900;margin-top:0.35rem;">{{ stats.published_products }}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+        <h2 style="margin:0;font-size:1rem;font-weight:800;">توزيع حالات الطلبات</h2>
+      </div>
+      <div style="position:relative;height:260px;">
+        <canvas id="statusChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Activity -->
+  <div class="db-grid-2">
+    <div class="db-card">
+      <h2 style="margin:0 0 1rem;font-size:1rem;font-weight:800;">أحدث انتقالات الطلبات</h2>
+      {% if recent_status_logs %}
+        <div style="display:flex;flex-direction:column;gap:0.75rem;">
+          {% for log in recent_status_logs %}
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:0.75rem;padding-bottom:0.65rem;border-bottom:1px solid var(--db-border);">
+              <div>
+                <a href="{% url 'dashboard:order_detail' log.order.order_number %}" style="font-size:0.84rem;font-weight:800;color:var(--db-primary);text-decoration:none;">
+                  طلب #{{ log.order.order_number }}
+                </a>
+                <span style="font-size:0.8rem;color:var(--db-text-muted);"> &rarr; {{ log.to_status }}</span>
+                {% if log.notes %}
+                  <div style="font-size:0.76rem;color:var(--db-text-muted);margin-top:0.15rem;">{{ log.notes }}</div>
+                {% endif %}
+              </div>
+              <span class="tabular-nums" style="font-size:0.72rem;color:var(--db-text-muted);white-space:nowrap;">{{ log.created_at|date:"m/d H:i" }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="margin:0;font-size:0.82rem;color:var(--db-text-muted);">لا توجد تحركات مسجلة للطلبات بعد.</p>
+      {% endif %}
+    </div>
+
+    <div class="db-card">
+      <h2 style="margin:0 0 1rem;font-size:1rem;font-weight:800;">سجل التدقيق الإداري</h2>
+      {% if recent_audit_logs %}
+        <div style="display:flex;flex-direction:column;gap:0.75rem;">
+          {% for alog in recent_audit_logs %}
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:0.75rem;padding-bottom:0.65rem;border-bottom:1px solid var(--db-border);">
+              <div>
+                <div style="font-size:0.82rem;font-weight:700;">{{ alog.summary }}</div>
+                <div style="font-size:0.72rem;color:var(--db-text-muted);margin-top:0.15rem;">
+                  {{ alog.actor.username|default:"النظام" }} · {{ alog.action }}
+                </div>
+              </div>
+              <span class="tabular-nums" style="font-size:0.72rem;color:var(--db-text-muted);white-space:nowrap;">{{ alog.created_at|date:"m/d H:i" }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="margin:0;font-size:0.82rem;color:var(--db-text-muted);">لا توجد عمليات إدارية مسجلة بعد.</p>
+      {% endif %}
     </div>
   </div>
 
 </div>
+
+<script id="overview-charts-data" type="application/json">{{ charts_json|safe }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  (function () {
+    if (typeof Chart === 'undefined') return;
+    const raw = document.getElementById('overview-charts-data');
+    if (!raw) return;
+    let data = {};
+    try { data = JSON.parse(raw.textContent); } catch (e) { return; }
+
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const textColor = isDark ? '#b4a5c7' : '#5f4e70';
+    const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(28,13,41,0.08)';
+
+    const revCtx = document.getElementById('revenueChart');
+    if (revCtx) {
+      new Chart(revCtx, {
+        type: 'line',
+        data: {
+          labels: data.daily_labels && data.daily_labels.length ? data.daily_labels : ['لا توجد بيانات'],
+          datasets: [{
+            label: 'الإيرادات (ر.س)',
+            data: data.daily_revenue && data.daily_revenue.length ? data.daily_revenue : [0],
+            borderColor: isDark ? '#BE95C3' : '#5E377B',
+            backgroundColor: isDark ? 'rgba(190,149,195,0.18)' : 'rgba(94,55,123,0.12)',
+            fill: true,
+            tension: 0.35,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: textColor } } },
+          scales: {
+            x: { ticks: { color: textColor }, grid: { color: gridColor } },
+            y: { ticks: { color: textColor }, grid: { color: gridColor } }
+          }
+        }
+      });
+    }
+
+    const stCtx = document.getElementById('statusChart');
+    if (stCtx) {
+      new Chart(stCtx, {
+        type: 'doughnut',
+        data: {
+          labels: data.status_labels && data.status_labels.length ? data.status_labels : ['لا توجد طلبات'],
+          datasets: [{
+            data: data.status_counts && data.status_counts.length ? data.status_counts : [1],
+            backgroundColor: ['#5E377B', '#BE95C3', '#d99b26', '#047857', '#0284c7', '#b45309', '#b91c1c'],
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { color: textColor } } }
+        }
+      });
+    }
+  })();
+</script>
 {% endblock %}

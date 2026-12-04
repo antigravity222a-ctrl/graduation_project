@@ -1,0 +1,194 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}تفاصيل الطلب #{{ order.order_number }} — لوحة تحكم YARA{% endblock %}
+
+{% block content %}
+<div style="display:flex;flex-direction:column;gap:1.25rem;">
+
+  <!-- Breadcrumb & Header -->
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
+    <div>
+      <div style="font-size:0.78rem;color:var(--db-text-muted);margin-bottom:0.25rem;">
+        <a href="{% url 'dashboard:orders_list' %}" style="color:var(--db-primary);text-decoration:none;font-weight:700;">الطلبات</a>
+        <span> / </span>
+        <span class="tabular-nums">#{{ order.order_number }}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+        <h1 class="tabular-nums" style="margin:0;font-size:1.5rem;font-weight:900;">طلب #{{ order.order_number }}</h1>
+        <span class="db-badge {% if order.status == 'completed' %}db-badge-success{% elif order.status in 'cancelled,returned' %}db-badge-danger{% elif order.status in 'awaiting_payment,payment_review' %}db-badge-warning{% else %}db-badge-primary{% endif %}">
+          {{ order.get_status_display }}
+        </span>
+      </div>
+    </div>
+
+    <a href="{% url 'orders:order_detail' order.order_number %}" target="_blank" rel="noopener" class="db-btn">
+      معاينة صفحة العميل ↗
+    </a>
+  </div>
+
+  <div class="db-grid-3-1">
+
+    <!-- Main Column: Items & Status History -->
+    <div style="display:flex;flex-direction:column;gap:1.25rem;">
+
+      <!-- Items Card -->
+      <div class="db-card">
+        <h2 style="margin:0 0 1rem;font-size:1rem;font-weight:800;">عناصر الطلب ({{ items.count }})</h2>
+        <div style="display:flex;flex-direction:column;gap:0.85rem;">
+          {% for item in items %}
+            <div style="padding:0.9rem;border:1px solid var(--db-border);border-radius:0.75rem;background:var(--db-surface-muted);">
+              <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+                <div>
+                  <span class="db-badge db-badge-primary">{{ item.get_item_type_display }}</span>
+                  <div style="font-weight:800;margin-top:0.35rem;">
+                    {% if item.product %}{{ item.product.name }}{% elif item.group_order %}{{ item.group_order.title }}{% else %}جاكيت سينيور مخصص{% endif %}
+                  </div>
+                  <div style="font-size:0.78rem;color:var(--db-text-muted);margin-top:0.2rem;">
+                    الكمية: <strong class="tabular-nums">{{ item.quantity }}</strong>
+                    {% if item.size %} · المقاس: <strong>{{ item.size }}</strong>{% endif %}
+                  </div>
+                </div>
+                <div class="tabular-nums" style="text-align:left;font-weight:800;">
+                  {{ item.total_price|floatformat:0 }} ر.س
+                  <div style="font-size:0.72rem;color:var(--db-text-muted);font-weight:500;">{{ item.unit_price|floatformat:0 }} ر.س / قطعة</div>
+                </div>
+              </div>
+              {% if item.custom_config %}
+                <details style="margin-top:0.65rem;">
+                  <summary style="cursor:pointer;font-size:0.76rem;font-weight:700;color:var(--db-primary);">عرض تفاصيل التخصيص (JSON)</summary>
+                  <pre dir="ltr" style="margin:0.5rem 0 0;padding:0.75rem;border-radius:0.5rem;background:var(--db-bg);border:1px solid var(--db-border);font-size:0.72rem;overflow-x:auto;max-height:220px;">{{ item.custom_config }}</pre>
+                </details>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Status Audit Timeline -->
+      <div class="db-card">
+        <h2 style="margin:0 0 1rem;font-size:1rem;font-weight:800;">سجل حالات الطلب (OrderStatusHistory)</h2>
+        {% if history_logs %}
+          <div style="display:flex;flex-direction:column;gap:0.75rem;">
+            {% for h in history_logs %}
+              <div style="display:flex;justify-content:space-between;gap:1rem;padding-bottom:0.65rem;border-bottom:1px solid var(--db-border);">
+                <div>
+                  <div style="font-size:0.84rem;font-weight:700;">
+                    {% if h.from_status %}{{ h.from_status }} &rarr; {% endif %}{{ h.to_status }}
+                  </div>
+                  {% if h.notes %}
+                    <div style="font-size:0.78rem;color:var(--db-text-muted);margin-top:0.15rem;">{{ h.notes }}</div>
+                  {% endif %}
+                  <div style="font-size:0.72rem;color:var(--db-text-muted);margin-top:0.15rem;">
+                    بواسطة: {{ h.changed_by.username|default:"العميل / النظام" }}
+                  </div>
+                </div>
+                <span class="tabular-nums" style="font-size:0.72rem;color:var(--db-text-muted);white-space:nowrap;">{{ h.created_at|date:"Y-m-d H:i" }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p style="margin:0;font-size:0.82rem;color:var(--db-text-muted);">لا توجد سجلات انتقال بعد.</p>
+        {% endif %}
+      </div>
+
+    </div>
+
+    <!-- Side Column: Receipt Inspector, Transitions, Tracking, Financials & Address -->
+    <div style="display:flex;flex-direction:column;gap:1.25rem;">
+
+      <!-- Protected Payment Receipt Inspector -->
+      <div class="db-card">
+        <h2 style="margin:0 0 0.75rem;font-size:0.95rem;font-weight:800;">تدقيق التحويل البنكي</h2>
+        {% if order.bank_sender_name %}
+          <div style="font-size:0.8rem;margin-bottom:0.6rem;">
+            <span style="color:var(--db-text-muted);">اسم المحوّل:</span>
+            <strong>{{ order.bank_sender_name }}</strong>
+          </div>
+        {% endif %}
+
+        {% if order.payment_receipt %}
+          <div style="margin-bottom:0.85rem;">
+            {% if is_pdf_receipt %}
+              <a href="{% url 'orders:order_receipt_file' order.order_number %}" target="_blank" class="db-btn" style="width:100%;">
+                فتح ملف الإيصال (PDF) ↗
+              </a>
+            {% else %}
+              <a href="{% url 'orders:order_receipt_file' order.order_number %}" target="_blank" style="display:block;">
+                <img src="{% url 'orders:order_receipt_file' order.order_number %}" alt="إيصال التحويل"
+                     style="width:100%;max-height:240px;object-fit:contain;border-radius:0.65rem;border:1px solid var(--db-border);background:var(--db-surface-muted);">
+              </a>
+            {% endif %}
+          </div>
+        {% else %}
+          <p style="font-size:0.8rem;color:var(--db-text-muted);margin:0 0 0.75rem;">لم يقم العميل برفع إيصال التحويل بعد.</p>
+        {% endif %}
+
+        {% if 'orders.verify_payment' in staff_caps and order.status == 'payment_review' %}
+          <form method="POST" style="display:flex;flex-direction:column;gap:0.6rem;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="verify_payment">
+            <input type="text" name="notes" class="db-input" placeholder="ملاحظة التدقيق (اختياري)...">
+            <div style="display:flex;gap:0.5rem;">
+              <button type="submit" name="decision" value="approve" class="db-btn db-btn-success" style="flex:1;">اعتماد الدفع</button>
+              <button type="submit" name="decision" value="reject" class="db-btn db-btn-danger" style="flex:1;">رفض الإيصال</button>
+            </div>
+          </form>
+        {% endif %}
+      </div>
+
+      <!-- Role-Guarded Status Transition -->
+      {% if allowed_status_choices %}
+      <div class="db-card">
+        <h2 style="margin:0 0 0.75rem;font-size:0.95rem;font-weight:800;">تحديث حالة الطلب</h2>
+        <form method="POST" style="display:flex;flex-direction:column;gap:0.65rem;">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="transition_status">
+          <select name="new_status" class="db-select" aria-label="الحالة الجديدة">
+            {% for code, label in allowed_status_choices %}
+              <option value="{{ code }}" {% if order.status == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <textarea name="notes" rows="2" class="db-textarea" placeholder="ملاحظات الانتقال (اختياري)..."></textarea>
+          <button type="submit" class="db-btn db-btn-primary">حفظ وتحديث الحالة</button>
+        </form>
+      </div>
+      {% endif %}
+
+      <!-- Tracking Number -->
+      {% if 'orders.tracking' in staff_caps %}
+      <div class="db-card">
+        <h2 style="margin:0 0 0.75rem;font-size:0.95rem;font-weight:800;">بوليصة الشحن والتتبع</h2>
+        <form method="POST" style="display:flex;flex-direction:column;gap:0.6rem;">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="update_tracking">
+          <input type="text" name="tracking_number" value="{{ order.tracking_number }}" dir="ltr" class="db-input" placeholder="SMSA / Aramex tracking #">
+          <button type="submit" class="db-btn">حفظ رقم التتبع</button>
+        </form>
+      </div>
+      {% endif %}
+
+      <!-- Financials & Address -->
+      <div class="db-card" style="display:flex;flex-direction:column;gap:0.5rem;font-size:0.82rem;">
+        <h2 style="margin:0 0 0.35rem;font-size:0.95rem;font-weight:800;">الملخص المالي والعنوان</h2>
+        <div style="display:flex;justify-content:space-between;"><span style="color:var(--db-text-muted);">المجموع الفرعي:</span><strong class="tabular-nums">{{ order.subtotal|floatformat:0 }} ر.س</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span style="color:var(--db-text-muted);">الشحن:</span><strong class="tabular-nums">{{ order.shipping_cost|floatformat:0 }} ر.س</strong></div>
+        <div style="display:flex;justify-content:space-between;padding-top:0.4rem;border-top:1px solid var(--db-border);font-size:0.95rem;">
+          <span>الإجمالي:</span><strong class="tabular-nums" style="color:var(--db-primary);">{{ order.total_price|floatformat:0 }} ر.س</strong>
+        </div>
+        {% if order.shipping_address %}
+          <div style="margin-top:0.5rem;padding-top:0.6rem;border-top:1px solid var(--db-border);color:var(--db-text-muted);line-height:1.6;">
+            <strong style="color:var(--db-text);display:block;">{{ order.recipient_name }}</strong>
+            {% if order.shipping_address.phone %}<div dir="ltr" style="text-align:right;">{{ order.shipping_address.phone }}</div>{% endif %}
+            <div>{{ order.shipping_address.city }} - {{ order.shipping_address.district }}</div>
+            <div>{{ order.shipping_address.street }} {% if order.shipping_address.details %}— {{ order.shipping_address.details }}{% endif %}</div>
+            {% if order.shipping_address.national_address %}<div>العنوان الوطني: {{ order.shipping_address.national_address }}</div>{% endif %}
+          </div>
+        {% endif %}
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

@@ -1,10 +1,15 @@
-from django.db.models import Q
+from datetime import timedelta
+from decimal import Decimal
+from django.db.models import Q, Sum, Count
+from django.db.models.functions import TruncDate
 from django.urls import reverse
-from apps.orders.models import Order
+from django.utils import timezone
+from apps.orders.models import Order, OrderStatusHistory
 from apps.store.models import Product, ProductReview
 from apps.group_orders.models import GroupOrder
 from apps.accounts.models import User
-from .permissions import has_capability
+from .models import AdminAuditLog
+from .permissions import has_capability, get_user_staff_role
 
 
 class DashboardService:
@@ -29,7 +34,7 @@ class DashboardService:
                     'type_label': 'طلب',
                     'title': f"طلب #{o.order_number}",
                     'subtitle': f"{o.recipient_name} · {o.get_status_display()}",
-                    'url': reverse('orders:order_detail', kwargs={'order_number': o.order_number}),
+                    'url': reverse('dashboard:order_detail', kwargs={'order_number': o.order_number}),
                 })
 
         # 2. Group Orders
@@ -85,7 +90,7 @@ class DashboardService:
                     'category': 'payment_review',
                     'title': f"إيصال بانتظار التدقيق — طلب #{o.order_number}",
                     'subtitle': f"{o.recipient_name} · {o.total_price:g} ر.س",
-                    'url': reverse('orders:order_detail', kwargs={'order_number': o.order_number}),
+                    'url': reverse('dashboard:order_detail', kwargs={'order_number': o.order_number}),
                 })
 
         if has_capability(user, 'reviews.moderate'):
@@ -120,10 +125,91 @@ class DashboardService:
                         'category': 'workflow',
                         'title': f"طلب #{o.order_number} ({label})",
                         'subtitle': f"{o.recipient_name}",
-                        'url': reverse('orders:order_detail', kwargs={'order_number': o.order_number}),
+                        'url': reverse('dashboard:order_detail', kwargs={'order_number': o.order_number}),
                     })
 
         return {
             'count': len(items),
             'items': items,
         }
+
+    @classmethod
+    def get_overview_analytics(cls, range_key: str = '30d') -> dict:
+        now = timezone.now()
+        orders_qs = Order.objects.all()
+        if range_key == '7d':
+            orders_qs = orders_qs.filter(created_at__gte=now - timedelta(days=7))
+        elif range_key == '30d':
+            orders_qs = orders_qs.filter(created_at__gte=now - timedelta(days=30))
+        else:
+            range_key = 'all'
+
+        valid_orders = orders_qs.exclude(status__in=['cancelled', 'returned'])
+        agg = valid_orders.aggregate(
+            revenue=Sum('total_price'),
+            count=Count('id'),
+        )
+        total_revenue = agg['revenue'] or Decimal('0.00')
+        valid_count = agg['count'] or 0
+        avg_order_value = (total_revenue / valid_count) if valid_count > 0 else Decimal('0.00')
+
+        daily_rows = (
+            valid_orders.annotate(day=TruncDate('created_at'))
+            .values('day')
+            .annotate(revenue=Sum('total_price'), count=Count('id'))
+            .order_by('day')
+        )
+        chart_labels = [row['day'].strftime('%m/%d') for row in daily_rows if row['day']]
+        chart_revenue = [float(row['revenue'] or 0) for row in daily_rows if row['day']]
+        chart_counts = [int(row['count'] or 0) for row in daily_rows if row['day']]
+
+        status_labels_map = dict(Order.STATUS_CHOICES)
+        status_rows = (
+            orders_qs.values('status')
+            .annotate(count=Count('id'))
+            .order_by('-count')
+        )
+        status_labels = [status_labels_map.get(r['status'], r['status']) for r in status_rows]
+        status_counts = [int(r['count']) for r in status_rows]
+
+        return {
+            'range_key': range_key,
+            'kpis': {
+                'total_revenue': total_revenue,
+                'total_orders': orders_qs.count(),
+                'avg_order_value': avg_order_value,
+                'pending_payment_review': Order.objects.filter(status='payment_review').count(),
+                'active_groups': GroupOrder.objects.filter(status__in=['open', 'locked']).count(),
+                'published_products': Product.objects.filter(is_published=True).count(),
+            },
+            'charts': {
+                'daily_labels': chart_labels,
+                'daily_revenue': chart_revenue,
+                'daily_counts': chart_counts,
+                'status_labels': status_labels,
+                'status_counts': status_counts,
+            },
+            'recent_status_logs': OrderStatusHistory.objects.select_related('order', 'changed_by').order_by('-created_at')[:8],
+            'recent_audit_logs': AdminAuditLog.objects.select_related('actor').order_by('-created_at')[:6],
+        }
+
+    @classmethod
+    def filter_orders(cls, query: str = '', status: str = '', order_type: str = ''):
+        qs = Order.objects.select_related('user').prefetch_related('items').order_by('-created_at')
+        q = (query or '').strip()
+        if q:
+            q_filter = (
+                Q(bank_sender_name__icontains=q)
+                | Q(tracking_number__icontains=q)
+                | Q(user__username__icontains=q)
+                | Q(user__email__icontains=q)
+                | Q(user__first_name__icontains=q)
+            )
+            if q.isdigit():
+                q_filter |= Q(order_number=int(q))
+            qs = qs.filter(q_filter)
+        if status:
+            qs = qs.filter(status=status)
+        if order_type:
+            qs = qs.filter(order_type=order_type)
+        return qs
