@@ -1,0 +1,42 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}نظرة عامة — لوحة تحكم YARA{% endblock %}
+
+{% block content %}
+<div style="display:flex;flex-direction:column;gap:1.5rem;">
+
+  <!-- Header -->
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
+    <div>
+      <h1 style="margin:0;font-size:1.5rem;font-weight:800;">مرحباً بكِ في لوحة تحكم YARA</h1>
+      <p style="margin:0.25rem 0 0;font-size:0.85rem;color:var(--db-text-muted);">
+        النواة الأساسية للصلاحيات (<span class="db-badge db-badge-primary">{{ staff_role_label }}</span>) جاهزة — بيانات حية مباشرة من قاعدة البيانات.
+      </p>
+    </div>
+  </div>
+
+  <!-- Live Stats Grid -->
+  <div class="db-kpi-grid">
+    <div class="db-card">
+      <div style="font-size:0.78rem;font-weight:700;color:var(--db-text-muted);">إجمالي الطلبات</div>
+      <div class="tabular-nums" style="font-size:1.75rem;font-weight:900;margin-top:0.35rem;">{{ stats.total_orders }}</div>
+    </div>
+
+    <div class="db-card">
+      <div style="font-size:0.78rem;font-weight:700;color:var(--db-text-muted);">إيصالات بانتظار التدقيق</div>
+      <div class="tabular-nums" style="font-size:1.75rem;font-weight:900;margin-top:0.35rem;color:var(--db-warning);">{{ stats.pending_payment_review }}</div>
+    </div>
+
+    <div class="db-card">
+      <div style="font-size:0.78rem;font-weight:700;color:var(--db-text-muted);">الدفعات الجماعية النشطة</div>
+      <div class="tabular-nums" style="font-size:1.75rem;font-weight:900;margin-top:0.35rem;">{{ stats.active_groups }}</div>
+    </div>
+
+    <div class="db-card">
+      <div style="font-size:0.78rem;font-weight:700;color:var(--db-text-muted);">المنتجات المنشورة</div>
+      <div class="tabular-nums" style="font-size:1.75rem;font-weight:900;margin-top:0.35rem;">{{ stats.published_products }}</div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

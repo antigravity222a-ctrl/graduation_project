@@ -3,6 +3,7 @@ from django.contrib import admin
 from django.utils.html import format_html
 from django.urls import reverse
 from .models import Order, OrderItem, Cart, CartItem, OrderStatusHistory
+from .services import OrderService
 
 class OrderItemInline(admin.StackedInline):
     model = OrderItem
@@ -112,53 +113,36 @@ class OrderAdmin(admin.ModelAdmin):
     @admin.action(description='تأكيد الدفع البنكي وتحويل الحالة إلى (بانتظار المراجعة)')
     def action_mark_payment_verified(self, request, queryset):
         for o in queryset:
-            o.status = 'reviewing'
-            o.save()
-            OrderStatusHistory.objects.create(order=o, from_status='payment_review', to_status='reviewing', changed_by=request.user, notes='تم اعتماد إشعار التحويل البنكي بواسطة المشرف.')
+            OrderService.transition_status(o, 'reviewing', user=request.user, notes='تم اعتماد إشعار التحويل البنكي بواسطة المشرف.')
         self.message_user(request, f'تم اعتماد وتأكيد إشعار الدفع لـ {queryset.count()} طلب.')
 
     @admin.action(description='تحويل الطلبات المحددة إلى (قيد التصميم والباترون)')
     def action_mark_designing(self, request, queryset):
         for o in queryset:
-            old = o.status
-            o.status = 'designing'
-            o.save()
-            OrderStatusHistory.objects.create(order=o, from_status=old, to_status='designing', changed_by=request.user, notes='تم البدء بإعداد ملفات التصميم والتطريز.')
+            OrderService.transition_status(o, 'designing', user=request.user, notes='تم البدء بإعداد ملفات التصميم والتطريز.')
         self.message_user(request, 'تم تحويل الطلبات إلى قيد التصميم.')
 
     @admin.action(description='تحويل الطلبات المحددة إلى (قيد التنفيذ والتطريز)')
     def action_mark_producing(self, request, queryset):
         for o in queryset:
-            old = o.status
-            o.status = 'producing'
-            o.save()
-            OrderStatusHistory.objects.create(order=o, from_status=old, to_status='producing', changed_by=request.user, notes='الطلب الآن في خط الإنتاج والتطريز الفعلي.')
+            OrderService.transition_status(o, 'producing', user=request.user, notes='الطلب الآن في خط الإنتاج والتطريز الفعلي.')
         self.message_user(request, 'تم تحويل الطلبات إلى قيد الإنتاج والتطريز.')
 
     @admin.action(description='تحويل الطلبات المحددة إلى (تم التجهيز)')
     def action_mark_prepared(self, request, queryset):
         for o in queryset:
-            old = o.status
-            o.status = 'prepared'
-            o.save()
-            OrderStatusHistory.objects.create(order=o, from_status=old, to_status='prepared', changed_by=request.user, notes='اكتمل تطريز وخياطة القطع.')
+            OrderService.transition_status(o, 'prepared', user=request.user, notes='اكتمل تطريز وخياطة القطع.')
         self.message_user(request, 'تم تحديث الحالة إلى تم التجهيز.')
 
     @admin.action(description='تحويل الطلبات المحددة إلى (تم الشحن)')
     def action_mark_shipped(self, request, queryset):
         for o in queryset:
-            old = o.status
-            o.status = 'shipped'
-            o.save()
-            OrderStatusHistory.objects.create(order=o, from_status=old, to_status='shipped', changed_by=request.user, notes='تم تسليم الشحنة لشركة النقل وإصدار البوليصة.')
+            OrderService.transition_status(o, 'shipped', user=request.user, notes='تم تسليم الشحنة لشركة النقل وإصدار البوليصة.')
         self.message_user(request, 'تم تحويل الطلبات إلى تم الشحن.')
 
     @admin.action(description='تحويل الطلبات المحددة إلى (تم التسليم بنجاح)')
     def action_mark_completed(self, request, queryset):
         for o in queryset:
-            old = o.status
-            o.status = 'completed'
-            o.save()
-            OrderStatusHistory.objects.create(order=o, from_status=old, to_status='completed', changed_by=request.user, notes='استلم العميل الطلب بنجاح.')
+            OrderService.transition_status(o, 'completed', user=request.user, notes='استلم العميل الطلب بنجاح.')
         self.message_user(request, 'تم إكمال الطلبات بنجاح.')
 

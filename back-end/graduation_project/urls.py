@@ -10,6 +10,7 @@ urlpatterns = [
     path('group-orders/', include('apps.group_orders.urls', namespace='group_orders')),
     path('orders/', include('apps.orders.urls', namespace='orders')),
     path('accounts/', include('apps.accounts.urls', namespace='accounts')),
+    path('dashboard/', include('apps.dashboard.urls', namespace='dashboard')),
 ]
 
 if settings.DEBUG:

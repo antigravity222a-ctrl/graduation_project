@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     'apps.customizer.apps.CustomizerConfig',
     'apps.group_orders.apps.GroupOrdersConfig',
     'apps.orders.apps.OrdersConfig',
+    'apps.dashboard.apps.DashboardConfig',
 ]
 
 MIDDLEWARE = [
