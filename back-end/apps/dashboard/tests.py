@@ -201,3 +201,78 @@ class DashboardPhaseCTest(TestCase):
         self.order.refresh_from_db()
         self.assertEqual(self.order.tracking_number, 'SMSA-123456')
         self.assertEqual(self.order.status, 'shipped')
+
+
+class DashboardPhaseDTest(TestCase):
+    def setUp(self):
+        self.client = Client()
+        self.admin_user = User.objects.create_user(username='admin_d', password='pass123456')
+        StaffAccount.objects.create(user=self.admin_user, role='admin', active=True)
+
+        self.reviewer_user = User.objects.create_user(username='rev_d', password='pass123456')
+        StaffAccount.objects.create(user=self.reviewer_user, role='reviewer', active=True)
+
+        self.designer_user = User.objects.create_user(username='des_d', password='pass123456')
+        StaffAccount.objects.create(user=self.designer_user, role='designer', active=True)
+
+    def test_group_orders_dashboard_and_lock_rbac(self):
+        from apps.group_orders.services import GroupOrderService
+        group = GroupOrderService.create_group(
+            leader=self.admin_user, title='دفعة طب', planned_count=20, shared_config={}
+        )
+        # Reviewer can view, cannot toggle lock (403)
+        self.client.force_login(self.reviewer_user)
+        self.assertEqual(self.client.get(reverse('dashboard:group_orders_list')).status_code, 200)
+        self.assertEqual(
+            self.client.post(reverse('dashboard:group_order_detail', kwargs={'group_id': group.id}), {'action': 'toggle_lock'}).status_code,
+            403
+        )
+        # Admin can toggle lock
+        self.client.force_login(self.admin_user)
+        self.client.post(reverse('dashboard:group_order_detail', kwargs={'group_id': group.id}), {'action': 'toggle_lock'})
+        group.refresh_from_db()
+        self.assertEqual(group.status, 'locked')
+
+    def test_catalog_crud_and_review_moderation(self):
+        from apps.store.models import Category, Product, ProductReview
+        cat = Category.objects.create(name='أطقم', slug='sets-d')
+        prod = Product.objects.create(name='طقم 1', slug='set-1-d', category=cat, base_price=Decimal('300.00'))
+        rev = ProductReview.objects.create(product=prod, author_name='مها', rating=4, comment='ممتاز', is_approved=False)
+
+        # Reviewer can moderate review, cannot create product (403)
+        self.client.force_login(self.reviewer_user)
+        self.assertEqual(self.client.post(reverse('dashboard:catalog'), {'action': 'create_product', 'name': 'X', 'category_id': cat.id}).status_code, 403)
+        self.client.post(reverse('dashboard:catalog'), {'action': 'moderate_review', 'review_id': rev.id, 'decision': 'approve'})
+        rev.refresh_from_db()
+        self.assertTrue(rev.is_approved)
+
+        # Product detail computes real reviews_avg
+        detail_resp = self.client.get(reverse('store:product_detail', kwargs={'slug': 'set-1-d'}))
+        self.assertEqual(detail_resp.context['reviews_avg'], '4.0')
+
+        # Admin can create product
+        self.client.force_login(self.admin_user)
+        self.client.post(reverse('dashboard:catalog'), {
+            'action': 'create_product', 'name': 'بروش جديد', 'slug': 'new-brooch-d', 'category_id': cat.id, 'base_price': '50'
+        })
+        self.assertTrue(Product.objects.filter(slug='new-brooch-d').exists())
+
+    def test_customizer_pricing_assets_and_draft_loading(self):
+        from apps.customizer.models import PricingConfig, JacketColor, JacketDraft
+
+        # Designer can add color, cannot update pricing (403)
+        self.client.force_login(self.designer_user)
+        self.assertEqual(self.client.post(reverse('dashboard:customizer_manage'), {'action': 'update_pricing', 'price_base_per_jacket': '200'}).status_code, 403)
+        self.client.post(reverse('dashboard:customizer_manage'), {'action': 'create_color', 'name': 'ليلكي', 'hex': '#BE95C3', 'material': 'cotton'})
+        self.assertTrue(JacketColor.objects.filter(name='ليلكي').exists())
+
+        # Admin updates pricing
+        self.client.force_login(self.admin_user)
+        self.client.post(reverse('dashboard:customizer_manage'), {'action': 'update_pricing', 'price_base_per_jacket': '210'})
+        self.assertEqual(PricingConfig.objects.get(key='base_per_jacket').value, Decimal('210.00'))
+
+        # Draft loading in customizer_page_view
+        draft = JacketDraft.objects.create(user=self.admin_user, name='مسودة 1', config={'quantity': 2})
+        resp = self.client.get(reverse('customizer:jacket_customizer'), {'draft_id': draft.id})
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn('مسودة 1', resp.context['initial_draft_json'])

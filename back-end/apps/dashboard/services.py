@@ -47,7 +47,7 @@ class DashboardService:
                     'type_label': 'دفعة جماعية',
                     'title': g.title,
                     'subtitle': f"رمز: {g.invite_code} · {g.slots.count()}/{g.planned_count}",
-                    'url': reverse('dashboard:overview'),
+                    'url': reverse('dashboard:group_order_detail', kwargs={'group_id': g.id}),
                 })
 
         # 3. Products (admin / catalog)
@@ -101,7 +101,7 @@ class DashboardService:
                     'category': 'review',
                     'title': f"تقييم بانتظار الاعتماد — {r.product.name}",
                     'subtitle': f"{r.author_name} ({r.rating}★)",
-                    'url': reverse('store:product_detail', kwargs={'slug': r.product.slug}),
+                    'url': reverse('dashboard:catalog') + '?tab=reviews',
                 })
 
         if has_capability(user, 'orders.transition') and not has_capability(user, 'orders.verify_payment'):

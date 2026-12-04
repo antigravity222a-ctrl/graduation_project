@@ -856,9 +856,24 @@ document.addEventListener('DOMContentLoaded', function () {
     try { PRICING_MATRIX = JSON.parse(pricingEl.textContent); } catch (e) {}
   }
 
+  const initialDraftEl = document.getElementById('initial-draft-data');
+  if (initialDraftEl) {
+    try {
+      const draftObj = JSON.parse(initialDraftEl.textContent);
+      if (draftObj && draftObj.config) {
+        STATE = Object.assign({}, STATE, draftObj.config);
+        const draftIdInput = document.getElementById('draft-id');
+        const draftNameInput = document.getElementById('draft-name');
+        if (draftIdInput) draftIdInput.value = draftObj.id || '';
+        if (draftNameInput) draftNameInput.value = draftObj.name || 'تصميم جديد';
+      }
+    } catch (e) {}
+  }
+
   renderColorCombos();
   pushHistory();
   goToStep(1);
+  syncUIFromState();
   refreshPreview(false);
 
   // View thumbnails
@@ -984,7 +999,59 @@ document.addEventListener('DOMContentLoaded', function () {
     refreshSummaryAndPrice();
   });
 
-  // Save draft & Add to cart
+  // Save draft, My drafts & Add to cart
   document.getElementById('save-draft-btn')?.addEventListener('click', () => saveDraft());
+  document.getElementById('my-drafts-btn')?.addEventListener('click', async () => {
+    const dialog = document.getElementById('my-drafts-dialog');
+    const listEl = document.getElementById('my-drafts-list');
+    if (!dialog || !listEl) return;
+    listEl.innerHTML = '<div class="text-xs text-taupe text-center py-4">جاري تحميل المسودات...</div>';
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    try {
+      const data = await djangoFetch('/customizer/api/drafts/', { method: 'GET' });
+      const drafts = data.drafts || [];
+      if (!drafts.length) {
+        listEl.innerHTML = '<div class="text-xs text-taupe text-center py-4">لا توجد مسودات محفوظة في حسابكِ بعد.</div>';
+        return;
+      }
+      listEl.innerHTML = '';
+      drafts.forEach(d => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 rounded-xl border border-[#eadcf0] p-3';
+        const info = document.createElement('div');
+        const nameEl = document.createElement('div');
+        nameEl.className = 'text-xs font-bold text-[#2A113D]';
+        nameEl.textContent = d.name;
+        const dateEl = document.createElement('div');
+        dateEl.className = 'text-[10px] text-taupe';
+        dateEl.textContent = d.updated_at;
+        info.appendChild(nameEl);
+        info.appendChild(dateEl);
+
+        const actions = document.createElement('div');
+        actions.className = 'flex items-center gap-1.5';
+        const loadLink = document.createElement('a');
+        loadLink.href = `?draft_id=${d.id}`;
+        loadLink.className = 'rounded-lg bg-[#23112d] text-white px-2.5 py-1 text-[11px] font-bold';
+        loadLink.textContent = 'تحميل';
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'rounded-lg border border-rose-200 text-rose-600 px-2 py-1 text-[11px] font-bold cursor-pointer';
+        delBtn.textContent = 'حذف';
+        delBtn.addEventListener('click', async () => {
+          await djangoFetch(`/customizer/api/drafts/${d.id}/`, { method: 'DELETE' });
+          row.remove();
+          showToast('تم حذف المسودة');
+        });
+        actions.appendChild(loadLink);
+        actions.appendChild(delBtn);
+        row.appendChild(info);
+        row.appendChild(actions);
+        listEl.appendChild(row);
+      });
+    } catch (err) {
+      listEl.innerHTML = '<div class="text-xs text-rose-600 text-center py-4">يرجى تسجيل الدخول لعرض مسوداتكِ.</div>';
+    }
+  });
   document.getElementById('add-to-cart-btn')?.addEventListener('click', addToCart);
 });

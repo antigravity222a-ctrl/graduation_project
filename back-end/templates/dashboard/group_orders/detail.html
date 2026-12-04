@@ -1,0 +1,87 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}{{ group.title }} — إدارة الدفعة{% endblock %}
+
+{% block content %}
+<div style="display:flex;flex-direction:column;gap:1.25rem;">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
+    <div>
+      <div style="font-size:0.78rem;color:var(--db-text-muted);margin-bottom:0.25rem;">
+        <a href="{% url 'dashboard:group_orders_list' %}" style="color:var(--db-primary);text-decoration:none;font-weight:700;">الدفعات الجماعية</a> / {{ group.invite_code }}
+      </div>
+      <h1 style="margin:0;font-size:1.45rem;font-weight:800;">{{ group.title }}</h1>
+    </div>
+
+    {% if 'group_orders.manage' in staff_caps and group.status != 'converted' and group.status != 'cancelled' %}
+      <div style="display:flex;gap:0.5rem;">
+        <form method="POST" style="margin:0;">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="toggle_lock">
+          <button type="submit" class="db-btn db-btn-primary">{% if group.is_locked %}إعادة فتح الدفعة{% else %}قفل الدفعة{% endif %}</button>
+        </form>
+        <form method="POST" style="margin:0;" onsubmit="return confirm('هل أنتِ متأكدة من إلغاء الدفعة؟')">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="cancel_group">
+          <button type="submit" class="db-btn db-btn-danger">إلغاء الدفعة</button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="db-kpi-grid">
+    <div class="db-card">
+      <div style="font-size:0.76rem;color:var(--db-text-muted);font-weight:700;">الأعضاء المسجلون</div>
+      <div class="tabular-nums" style="font-size:1.6rem;font-weight:900;margin-top:0.25rem;">{{ summary.total_members }} / {{ group.planned_count }}</div>
+    </div>
+    <div class="db-card">
+      <div style="font-size:0.76rem;color:var(--db-text-muted);font-weight:700;">مقاعد مؤكدة</div>
+      <div class="tabular-nums" style="font-size:1.6rem;font-weight:900;margin-top:0.25rem;color:var(--db-success);">{{ summary.completed_slots }}</div>
+    </div>
+    <div class="db-card">
+      <div style="font-size:0.76rem;color:var(--db-text-muted);font-weight:700;">سعر القطعة بعد الخصم</div>
+      <div class="tabular-nums" style="font-size:1.6rem;font-weight:900;margin-top:0.25rem;">{{ summary.unit_price|floatformat:0 }} ر.س</div>
+    </div>
+    <div class="db-card">
+      <div style="font-size:0.76rem;color:var(--db-text-muted);font-weight:700;">الإجمالي التقديري</div>
+      <div class="tabular-nums" style="font-size:1.6rem;font-weight:900;margin-top:0.25rem;color:var(--db-primary);">{{ summary.total_cost|floatformat:0 }} ر.س</div>
+    </div>
+  </div>
+
+  <div class="db-table-wrap">
+    <table class="db-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>الاسم</th>
+          <th>الجوال</th>
+          <th>المقاس</th>
+          <th>الاسم على الظهر</th>
+          <th>ملاحظات</th>
+          <th>الحالة</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for slot in slots %}
+          <tr>
+            <td class="tabular-nums">{{ slot.position }}</td>
+            <td style="font-weight:700;">{{ slot.student_name }} {% if slot.is_leader %}<span class="db-badge db-badge-primary">القائد</span>{% endif %}</td>
+            <td dir="ltr" style="text-align:right;" class="tabular-nums">{{ slot.student_phone|default:"-" }}</td>
+            <td><strong>{{ slot.size }}</strong></td>
+            <td>{{ slot.student_name_on_back|default:"-" }}</td>
+            <td style="font-size:0.78rem;color:var(--db-text-muted);">{{ slot.notes|default:"-" }}</td>
+            <td>
+              {% if slot.is_confirmed %}
+                <span class="db-badge db-badge-success">مؤكد</span>
+              {% else %}
+                <span class="db-badge db-badge-warning">بانتظار التحديد</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--db-text-muted);">لا يوجد أعضاء مسجلون بعد.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

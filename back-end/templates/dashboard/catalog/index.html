@@ -1,0 +1,187 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}الكتالوج والتقييمات — لوحة تحكم YARA{% endblock %}
+
+{% block content %}
+<div style="display:flex;flex-direction:column;gap:1.25rem;">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
+    <div>
+      <h1 style="margin:0;font-size:1.45rem;font-weight:800;">إدارة الكتالوج والتقييمات</h1>
+      <p style="margin:0.2rem 0 0;font-size:0.84rem;color:var(--db-text-muted);">إدارة المنتجات والفئات ومراجعة تقييمات العميلات.</p>
+    </div>
+    <div style="display:flex;gap:0.4rem;">
+      {% if can_catalog %}
+        <a href="?tab=products" class="db-btn {% if active_tab == 'products' %}db-btn-primary{% endif %}">المنتجات ({{ products|length }})</a>
+        <a href="?tab=categories" class="db-btn {% if active_tab == 'categories' %}db-btn-primary{% endif %}">الفئات ({{ categories|length }})</a>
+      {% endif %}
+      {% if can_reviews %}
+        <a href="?tab=reviews" class="db-btn {% if active_tab == 'reviews' %}db-btn-primary{% endif %}">التقييمات ({{ reviews|length }})</a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if active_tab == 'products' and can_catalog %}
+    {% if 'catalog.manage' in staff_caps %}
+      <form method="POST" class="db-card" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:0.75rem;align-items:end;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create_product">
+        <div>
+          <label style="display:block;font-size:0.74rem;font-weight:700;margin-bottom:0.3rem;">اسم المنتج *</label>
+          <input type="text" name="name" required class="db-input" placeholder="مثال: طقم تخرج فاخر">
+        </div>
+        <div>
+          <label style="display:block;font-size:0.74rem;font-weight:700;margin-bottom:0.3rem;">Slug (إنجليزي/عربي)</label>
+          <input type="text" name="slug" class="db-input" placeholder="auto-generated">
+        </div>
+        <div>
+          <label style="display:block;font-size:0.74rem;font-weight:700;margin-bottom:0.3rem;">الفئة *</label>
+          <select name="category_id" required class="db-select">
+            {% for cat in categories %}
+              <option value="{{ cat.id }}">{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:0.74rem;font-weight:700;margin-bottom:0.3rem;">السعر الأساسي (ر.س)</label>
+          <input type="number" step="0.01" name="base_price" value="0" class="db-input">
+        </div>
+        <div>
+          <label style="display:block;font-size:0.74rem;font-weight:700;margin-bottom:0.3rem;">الوصف</label>
+          <input type="text" name="description" class="db-input" placeholder="وصف مختصر...">
+        </div>
+        <div style="display:flex;gap:0.75rem;align-items:center;font-size:0.78rem;">
+          <label><input type="checkbox" name="is_customizable"> مخصص</label>
+          <label><input type="checkbox" name="is_featured"> مميز</label>
+        </div>
+        <button type="submit" class="db-btn db-btn-primary">+ إضافة منتج</button>
+      </form>
+    {% endif %}
+
+    <div class="db-table-wrap">
+      <table class="db-table">
+        <thead>
+          <tr><th>المنتج</th><th>الفئة</th><th>السعر</th><th>الحالة</th><th>إجراءات</th></tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+            <tr>
+              <td>
+                <div style="font-weight:800;">{{ p.name }}</div>
+                <div style="font-size:0.72rem;color:var(--db-text-muted);">{{ p.slug }}</div>
+              </td>
+              <td>{{ p.category.name }}</td>
+              <td class="tabular-nums">{{ p.base_price|floatformat:0 }} ر.س</td>
+              <td>
+                {% if p.is_published %}<span class="db-badge db-badge-success">منشور</span>{% else %}<span class="db-badge db-badge-danger">مخفي</span>{% endif %}
+                {% if p.is_featured %}<span class="db-badge db-badge-primary">مميز</span>{% endif %}
+              </td>
+              <td style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+                <a href="{% url 'store:product_detail' p.slug %}" target="_blank" class="db-btn" style="padding:0.3rem 0.65rem;font-size:0.74rem;">عرض</a>
+                {% if 'catalog.manage' in staff_caps %}
+                  <form method="POST" style="margin:0;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="toggle_product">
+                    <input type="hidden" name="product_id" value="{{ p.id }}">
+                    <button type="submit" class="db-btn" style="padding:0.3rem 0.65rem;font-size:0.74rem;">{% if p.is_published %}إخفاء{% else %}نشر{% endif %}</button>
+                  </form>
+                  <form method="POST" style="margin:0;" onsubmit="return confirm('حذف هذا المنتج؟')">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete_product">
+                    <input type="hidden" name="product_id" value="{{ p.id }}">
+                    <button type="submit" class="db-btn db-btn-danger" style="padding:0.3rem 0.65rem;font-size:0.74rem;">حذف</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--db-text-muted);">لا توجد منتجات.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+
+  {% if active_tab == 'categories' and can_catalog %}
+    {% if 'catalog.manage' in staff_caps %}
+      <form method="POST" class="db-card" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:0.75rem;align-items:end;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create_category">
+        <div>
+          <label style="display:block;font-size:0.74rem;font-weight:700;margin-bottom:0.3rem;">اسم الفئة *</label>
+          <input type="text" name="name" required class="db-input">
+        </div>
+        <div>
+          <label style="display:block;font-size:0.74rem;font-weight:700;margin-bottom:0.3rem;">Slug</label>
+          <input type="text" name="slug" class="db-input">
+        </div>
+        <div>
+          <label style="display:block;font-size:0.74rem;font-weight:700;margin-bottom:0.3rem;">الوصف</label>
+          <input type="text" name="description" class="db-input">
+        </div>
+        <button type="submit" class="db-btn db-btn-primary">+ إضافة فئة</button>
+      </form>
+    {% endif %}
+    <div class="db-table-wrap">
+      <table class="db-table">
+        <thead><tr><th>الفئة</th><th>Slug</th><th>عدد المنتجات</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+        <tbody>
+          {% for c in categories %}
+            <tr>
+              <td style="font-weight:800;">{{ c.name }}</td>
+              <td><code>{{ c.slug }}</code></td>
+              <td class="tabular-nums">{{ c.product_count }}</td>
+              <td>{% if c.is_active %}<span class="db-badge db-badge-success">مفعلة</span>{% else %}<span class="db-badge db-badge-danger">معطلة</span>{% endif %}</td>
+              <td style="display:flex;gap:0.4rem;">
+                {% if 'catalog.manage' in staff_caps %}
+                  <form method="POST" style="margin:0;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="toggle_category">
+                    <input type="hidden" name="category_id" value="{{ c.id }}">
+                    <button type="submit" class="db-btn" style="padding:0.3rem 0.65rem;font-size:0.74rem;">تبديل</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+
+  {% if active_tab == 'reviews' and can_reviews %}
+    <div class="db-table-wrap">
+      <table class="db-table">
+        <thead><tr><th>العميلة</th><th>المنتج</th><th>التقييم</th><th>التعليق</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+        <tbody>
+          {% for r in reviews %}
+            <tr>
+              <td style="font-weight:700;">{{ r.author_name }}</td>
+              <td>{{ r.product.name }}</td>
+              <td class="tabular-nums">{{ r.rating }}/5 ★</td>
+              <td style="max-width:320px;font-size:0.8rem;">{{ r.comment }}</td>
+              <td>{% if r.is_approved %}<span class="db-badge db-badge-success">معتمد</span>{% else %}<span class="db-badge db-badge-warning">معلق</span>{% endif %}</td>
+              <td style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+                {% if 'reviews.moderate' in staff_caps %}
+                  <form method="POST" style="margin:0;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="moderate_review">
+                    <input type="hidden" name="review_id" value="{{ r.id }}">
+                    {% if r.is_approved %}
+                      <button type="submit" name="decision" value="unapprove" class="db-btn" style="padding:0.3rem 0.65rem;font-size:0.74rem;">إخفاء</button>
+                    {% else %}
+                      <button type="submit" name="decision" value="approve" class="db-btn db-btn-success" style="padding:0.3rem 0.65rem;font-size:0.74rem;">اعتماد</button>
+                    {% endif %}
+                    <button type="submit" name="decision" value="delete" class="db-btn db-btn-danger" style="padding:0.3rem 0.65rem;font-size:0.74rem;">حذف</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--db-text-muted);">لا توجد تقييمات.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

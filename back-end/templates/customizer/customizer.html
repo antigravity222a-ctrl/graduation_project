@@ -438,6 +438,7 @@
 
 <!-- Pricing & Draft Metadata -->
 <script id="pricing-data" type="application/json">{{ pricing_json|safe }}</script>
+<script id="initial-draft-data" type="application/json">{{ initial_draft_json|safe }}</script>
 <input type="hidden" id="draft-id" value="">
 
 <div class="studio-shell font-maison">
@@ -466,6 +467,10 @@
           <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
           <span>طلب جماعي</span>
         </a>
+        <button type="button" id="my-drafts-btn"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-[#eadcf0] bg-white px-3.5 py-2 text-xs font-bold text-[#5E377B] shadow-sm hover:bg-[#f7ebfb] transition cursor-pointer">
+          <span>مسوداتي</span>
+        </button>
         <button type="button" id="save-draft-btn"
                 class="inline-flex items-center gap-1.5 rounded-xl border border-[#eadcf0] bg-white px-4 py-2 text-xs font-bold text-[#2A113D] shadow-sm hover:bg-[#f7ebfb] transition cursor-pointer">
           <svg class="h-4 w-4 text-[#5E377B]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
@@ -516,13 +521,15 @@
               </button>
             </div>
             <div class="flex flex-wrap items-center gap-2 pt-1">
-              <button type="button" data-color-btn data-color-target="body" data-hex="#5a1530" data-color-name="برغندي" title="برغندي" style="background-color:#5a1530;" class="studio-swatch"></button>
-              <button type="button" data-color-btn data-color-target="body" data-hex="#1a1a1a" data-color-name="أسود" title="أسود" style="background-color:#1a1a1a;" class="studio-swatch is-selected"></button>
-              <button type="button" data-color-btn data-color-target="body" data-hex="#1b3b2b" data-color-name="زيتي" title="زيتي" style="background-color:#1b3b2b;" class="studio-swatch"></button>
-              <button type="button" data-color-btn data-color-target="body" data-hex="#10223e" data-color-name="كحلي" title="كحلي" style="background-color:#10223e;" class="studio-swatch"></button>
-              <button type="button" data-color-btn data-color-target="body" data-hex="#f5f5f5" data-color-name="أبيض" title="أبيض" style="background-color:#f5f5f5;" class="studio-swatch"></button>
-              <button type="button" data-color-btn data-color-target="body" data-hex="#d6c5ae" data-color-name="بيج" title="بيج" style="background-color:#d6c5ae;" class="studio-swatch"></button>
-              <button type="button" data-color-btn data-color-target="body" data-hex="#b91c1c" data-color-name="أحمر" title="أحمر" style="background-color:#b91c1c;" class="studio-swatch"></button>
+              {% for c in colors %}
+                <button type="button" data-color-btn data-color-target="body" data-hex="{{ c.hex }}" data-color-name="{{ c.name }}" title="{{ c.name }}" style="background-color:{{ c.hex }};" class="studio-swatch {% if c.hex == '#1a1a1a' %}is-selected{% endif %}"></button>
+              {% empty %}
+                <button type="button" data-color-btn data-color-target="body" data-hex="#5a1530" data-color-name="برغندي" title="برغندي" style="background-color:#5a1530;" class="studio-swatch"></button>
+                <button type="button" data-color-btn data-color-target="body" data-hex="#1a1a1a" data-color-name="أسود" title="أسود" style="background-color:#1a1a1a;" class="studio-swatch is-selected"></button>
+                <button type="button" data-color-btn data-color-target="body" data-hex="#1b3b2b" data-color-name="زيتي" title="زيتي" style="background-color:#1b3b2b;" class="studio-swatch"></button>
+                <button type="button" data-color-btn data-color-target="body" data-hex="#10223e" data-color-name="كحلي" title="كحلي" style="background-color:#10223e;" class="studio-swatch"></button>
+                <button type="button" data-color-btn data-color-target="body" data-hex="#f5f5f5" data-color-name="أبيض" title="أبيض" style="background-color:#f5f5f5;" class="studio-swatch"></button>
+              {% endfor %}
             </div>
           </div>
 
@@ -538,13 +545,13 @@
               </button>
             </div>
             <div class="flex flex-wrap items-center gap-2 pt-1">
-              <button type="button" data-color-btn data-color-target="sleeves" data-hex="#5a1530" data-color-name="برغندي" title="برغندي" style="background-color:#5a1530;" class="studio-swatch"></button>
-              <button type="button" data-color-btn data-color-target="sleeves" data-hex="#1a1a1a" data-color-name="أسود" title="أسود" style="background-color:#1a1a1a;" class="studio-swatch"></button>
-              <button type="button" data-color-btn data-color-target="sleeves" data-hex="#1b3b2b" data-color-name="زيتي" title="زيتي" style="background-color:#1b3b2b;" class="studio-swatch"></button>
-              <button type="button" data-color-btn data-color-target="sleeves" data-hex="#10223e" data-color-name="كحلي" title="كحلي" style="background-color:#10223e;" class="studio-swatch"></button>
-              <button type="button" data-color-btn data-color-target="sleeves" data-hex="#f5f5f5" data-color-name="أبيض" title="أبيض" style="background-color:#f5f5f5;" class="studio-swatch is-selected"></button>
-              <button type="button" data-color-btn data-color-target="sleeves" data-hex="#d6c5ae" data-color-name="بيج" title="بيج" style="background-color:#d6c5ae;" class="studio-swatch"></button>
-              <button type="button" data-color-btn data-color-target="sleeves" data-hex="#b91c1c" data-color-name="أحمر" title="أحمر" style="background-color:#b91c1c;" class="studio-swatch"></button>
+              {% for c in colors %}
+                <button type="button" data-color-btn data-color-target="sleeves" data-hex="{{ c.hex }}" data-color-name="{{ c.name }}" title="{{ c.name }}" style="background-color:{{ c.hex }};" class="studio-swatch {% if c.hex == '#f5f5f5' %}is-selected{% endif %}"></button>
+              {% empty %}
+                <button type="button" data-color-btn data-color-target="sleeves" data-hex="#5a1530" data-color-name="برغندي" title="برغندي" style="background-color:#5a1530;" class="studio-swatch"></button>
+                <button type="button" data-color-btn data-color-target="sleeves" data-hex="#1a1a1a" data-color-name="أسود" title="أسود" style="background-color:#1a1a1a;" class="studio-swatch"></button>
+                <button type="button" data-color-btn data-color-target="sleeves" data-hex="#f5f5f5" data-color-name="أبيض" title="أبيض" style="background-color:#f5f5f5;" class="studio-swatch is-selected"></button>
+              {% endfor %}
             </div>
           </div>
 
@@ -553,33 +560,14 @@
             <h3 class="text-xs font-bold text-[#2A113D]">نقشة المطاط</h3>
             <p class="text-[11px] text-taupe mb-2.5">تلوين المطاط تلقائياً حسب النقشة</p>
             <div class="studio-ribbing-grid">
-              <!-- Striped / Solid Ribbing Swatches -->
-              <button type="button" data-ribbing-btn data-ribbing-id="r1" data-collar="#5a1530" data-cuffs="#ffffff" data-rib-name="برغندي بخط أبيض" title="برغندي بخط أبيض"
-                      class="rib-swatch-btn" style="background: repeating-linear-gradient(180deg, #5a1530 0 8px, #ffffff 8px 12px);"></button>
-              <button type="button" data-ribbing-btn data-ribbing-id="r2" data-collar="#6b7280" data-cuffs="#ffffff" data-rib-name="رمادي بخط أبيض" title="رمادي بخط أبيض"
-                      class="rib-swatch-btn" style="background: repeating-linear-gradient(180deg, #6b7280 0 8px, #ffffff 8px 12px);"></button>
-              <button type="button" data-ribbing-btn data-ribbing-id="r3" data-collar="#10223e" data-cuffs="#ffffff" data-rib-name="كحلي بخط أبيض" title="كحلي بخط أبيض"
-                      class="rib-swatch-btn" style="background: repeating-linear-gradient(180deg, #10223e 0 8px, #ffffff 8px 12px);"></button>
-              <button type="button" data-ribbing-btn data-ribbing-id="r4" data-collar="#1a1a1a" data-cuffs="#ffffff" data-rib-name="أسود بخط أبيض" title="أسود بخط أبيض"
-                      class="rib-swatch-btn" style="background: repeating-linear-gradient(180deg, #1a1a1a 0 8px, #ffffff 8px 12px);"></button>
-
-              <button type="button" data-ribbing-btn data-ribbing-id="r5" data-collar="#10223e" data-cuffs="#10223e" data-rib-name="كحلي سادة" title="كحلي سادة"
-                      class="rib-swatch-btn" style="background: #10223e;"></button>
-              <button type="button" data-ribbing-btn data-ribbing-id="r6" data-collar="#5a1530" data-cuffs="#5a1530" data-rib-name="برغندي سادة" title="برغندي سادة"
-                      class="rib-swatch-btn" style="background: #5a1530;"></button>
-              <button type="button" data-ribbing-btn data-ribbing-id="r7" data-collar="#1a1a1a" data-cuffs="#7f1d1d" data-rib-name="أسود بخط عنابي" title="أسود بخط عنابي"
-                      class="rib-swatch-btn" style="background: repeating-linear-gradient(180deg, #1a1a1a 0 10px, #7f1d1d 10px 13px);"></button>
-              <button type="button" data-ribbing-btn data-ribbing-id="r8" data-collar="#10223e" data-cuffs="#d6c5ae" data-rib-name="كحلي بخط بيج" title="كحلي بخط بيج"
-                      class="rib-swatch-btn" style="background: repeating-linear-gradient(180deg, #10223e 0 8px, #d6c5ae 8px 11px);"></button>
-
-              <button type="button" data-ribbing-btn data-ribbing-id="r9" data-collar="#1a1a1a" data-cuffs="#38bdf8" data-rib-name="أسود بخط سماوي" title="أسود بخط سماوي"
-                      class="rib-swatch-btn" style="background: repeating-linear-gradient(180deg, #1a1a1a 0 11px, #38bdf8 11px 13px);"></button>
-              <button type="button" data-ribbing-btn data-ribbing-id="r10" data-collar="#f5f5f5" data-cuffs="#d1d5db" data-rib-name="أبيض مقلم" title="أبيض مقلم"
-                      class="rib-swatch-btn" style="background: repeating-linear-gradient(90deg, #f5f5f5 0 6px, #e5e7eb 6px 8px);"></button>
-              <button type="button" data-ribbing-btn data-ribbing-id="r11" data-collar="#1a1a1a" data-cuffs="#1a1a1a" data-rib-name="أسود سادة" title="أسود سادة"
-                      class="rib-swatch-btn is-active" style="background: #1a1a1a;"></button>
-              <button type="button" data-ribbing-btn data-ribbing-id="r12" data-collar="#9ca3af" data-cuffs="#9ca3af" data-rib-name="رمادي سادة" title="رمادي سادة"
-                      class="rib-swatch-btn" style="background: #9ca3af;"></button>
+              {% for r in ribbings %}
+                <button type="button" data-ribbing-btn data-ribbing-id="{{ r.id }}" data-collar="{{ r.collar_hex }}" data-cuffs="{{ r.accent_hex }}" data-rib-name="{{ r.name }}" title="{{ r.name }}"
+                        class="rib-swatch-btn {% if forloop.first %}is-active{% endif %}"
+                        style="background: repeating-linear-gradient(180deg, {{ r.collar_hex }} 0 8px, {{ r.accent_hex }} 8px 12px);"></button>
+              {% empty %}
+                <button type="button" data-ribbing-btn data-ribbing-id="r11" data-collar="#1a1a1a" data-cuffs="#1a1a1a" data-rib-name="أسود سادة" title="أسود سادة"
+                        class="rib-swatch-btn is-active" style="background: #1a1a1a;"></button>
+              {% endfor %}
             </div>
           </div>
 
@@ -878,6 +866,17 @@
     </button>
   </div>
   <div id="zone-dialog-body" class="p-5"></div>
+</dialog>
+
+<!-- Saved Drafts Dialog -->
+<dialog id="my-drafts-dialog" class="rounded-2xl border border-[#eadcf0] bg-white p-0 shadow-2xl w-[92vw] max-w-md m-auto font-maison text-[#2A113D]">
+  <div class="flex items-center justify-between border-b border-[#f0e4f6] px-5 py-3.5">
+    <h3 class="text-sm font-bold text-[#2A113D]">مسوداتي المحفوظة</h3>
+    <button type="button" onclick="document.getElementById('my-drafts-dialog').close()" class="rounded-lg p-1 text-taupe hover:bg-[#f7ebfb] hover:text-[#2A113D] cursor-pointer" aria-label="إغلاق">
+      <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div id="my-drafts-list" class="p-5 space-y-2.5 max-h-80 overflow-y-auto"></div>
 </dialog>
 {% endblock %}
 

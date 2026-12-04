@@ -1,6 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
-from django.db.models import Q
+from django.db.models import Q, Avg
 from django.http import JsonResponse
 from .models import Category, Product, ProductReview
 
@@ -62,6 +62,8 @@ def product_detail_view(request, slug):
         related_products = list(related_products) + list(more_products)
         
     reviews = product.reviews.filter(is_approved=True)
+    avg_val = reviews.aggregate(avg=Avg('rating'))['avg']
+    reviews_avg = f"{avg_val:.1f}" if avg_val is not None else "5.0"
     
     # Route each product to its dedicated template file in store/products/
     if product.slug == 'royal-graduation-set' or (product.category and product.category.slug == 'graduation-set'):
@@ -81,6 +83,7 @@ def product_detail_view(request, slug):
         'product': product,
         'related_products': related_products,
         'reviews': reviews,
+        'reviews_avg': reviews_avg,
         'sizes': ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'],
     })
 

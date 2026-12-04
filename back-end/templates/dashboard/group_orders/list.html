@@ -1,0 +1,73 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}إدارة الدفعات الجماعية — لوحة تحكم YARA{% endblock %}
+
+{% block content %}
+<div style="display:flex;flex-direction:column;gap:1.25rem;">
+  <div>
+    <h1 style="margin:0;font-size:1.45rem;font-weight:800;">إدارة الدفعات الجماعية</h1>
+    <p style="margin:0.2rem 0 0;font-size:0.84rem;color:var(--db-text-muted);">
+      متابعة مجموعات التخرج، أكواد الدعوة، نسب اكتمال المقاعد، وحالة التحويل للسلة.
+    </p>
+  </div>
+
+  <form method="GET" class="db-card" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:0.75rem;align-items:end;">
+    <div>
+      <label for="g-q" style="display:block;font-size:0.75rem;font-weight:700;color:var(--db-text-muted);margin-bottom:0.35rem;">بحث</label>
+      <input id="g-q" type="text" name="q" value="{{ query }}" class="db-input" placeholder="اسم الدفعة، رمز الدعوة، القائد...">
+    </div>
+    <div>
+      <label for="g-status" style="display:block;font-size:0.75rem;font-weight:700;color:var(--db-text-muted);margin-bottom:0.35rem;">الحالة</label>
+      <select id="g-status" name="status" class="db-select">
+        <option value="">جميع الحالات</option>
+        {% for code, label in status_choices %}
+          <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="display:flex;gap:0.5rem;">
+      <button type="submit" class="db-btn db-btn-primary" style="flex:1;">تصفية</button>
+      <a href="{% url 'dashboard:group_orders_list' %}" class="db-btn">إعادة ضبط</a>
+    </div>
+  </form>
+
+  <div class="db-table-wrap">
+    <table class="db-table">
+      <thead>
+        <tr>
+          <th>اسم الدفعة</th>
+          <th>رمز الدعوة</th>
+          <th>القائد</th>
+          <th>المقاعد / المستهدف</th>
+          <th>الحالة</th>
+          <th>تاريخ الإنشاء</th>
+          <th>إجراء</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for g in page_obj %}
+          <tr>
+            <td style="font-weight:800;">
+              <a href="{% url 'dashboard:group_order_detail' g.id %}" style="color:var(--db-primary);text-decoration:none;">{{ g.title }}</a>
+            </td>
+            <td><code style="font-weight:800;">{{ g.invite_code }}</code></td>
+            <td>{{ g.leader.get_full_name|default:g.leader.username }}</td>
+            <td class="tabular-nums">{{ g.slots_count }} / {{ g.planned_count }}</td>
+            <td>
+              <span class="db-badge {% if g.status == 'converted' %}db-badge-success{% elif g.status == 'cancelled' %}db-badge-danger{% elif g.status == 'locked' %}db-badge-warning{% else %}db-badge-primary{% endif %}">
+                {{ g.get_status_display }}
+              </span>
+            </td>
+            <td class="tabular-nums" style="font-size:0.76rem;color:var(--db-text-muted);">{{ g.created_at|date:"Y-m-d" }}</td>
+            <td>
+              <a href="{% url 'dashboard:group_order_detail' g.id %}" class="db-btn" style="padding:0.35rem 0.75rem;font-size:0.76rem;">التفاصيل</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" style="text-align:center;padding:2.5rem;color:var(--db-text-muted);">لا توجد دفعات جماعية مطابقة.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

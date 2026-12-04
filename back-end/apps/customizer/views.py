@@ -25,13 +25,21 @@ def customizer_page_view(request):
     
     # تحويل مصفوفة الأسعار لقيم قابلة للتمثيل في JS
     pricing_json = {k: float(v) for k, v in pricing_matrix.items()}
-    
+
+    initial_draft = None
+    draft_id = request.GET.get('draft_id')
+    if draft_id and request.user.is_authenticated:
+        draft_obj = JacketDraft.objects.filter(id=draft_id, user=request.user).first()
+        if draft_obj:
+            initial_draft = {'id': draft_obj.id, 'name': draft_obj.name, 'config': draft_obj.config}
+
     context = {
         'colors': colors,
         'ribbings': ribbings,
         'fonts': fonts,
         'patches': patches,
         'pricing_json': json.dumps(pricing_json),
+        'initial_draft_json': json.dumps(initial_draft, ensure_ascii=False) if initial_draft else 'null',
     }
     return render(request, 'customizer/customizer.html', context)
 
