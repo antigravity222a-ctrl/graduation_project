@@ -35,15 +35,18 @@
     <!-- Category filter pills centered -->
     <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
       <a href="{% url 'store:shop' %}"
-        class="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition {% if not current_category %}bg-wine text-white shadow-sm{% else %}bg-white text-plum hover:bg-blush hover:text-wine border border-line/70{% endif %}">
+        class="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition {% if not current_category %}text-white shadow-sm{% else %}bg-white text-plum hover:bg-blush border border-line/70{% endif %}"
+        {% if not current_category %}style="background-color:#5E377B;color:#ffffff;"{% endif %}>
         <span>الكل</span>
-        <span class="rounded-full {% if not current_category %}bg-white/20 text-white{% else %}bg-blush text-wine{% endif %} px-1.5 py-0.2 text-[10px] font-bold">
+        <span class="rounded-full {% if not current_category %}bg-white/20 text-white{% else %}bg-blush{% endif %} px-1.5 py-0.2 text-[10px] font-bold"
+          {% if current_category %}style="color:#5E377B;"{% endif %}>
           {{ products.count }}
         </span>
       </a>
       {% for cat in categories %}
       <a href="{% url 'store:shop' %}?category={{ cat.slug }}"
-        class="inline-flex items-center rounded-full px-4 py-1.5 text-xs font-bold transition {% if current_category.slug == cat.slug %}bg-wine text-white shadow-sm{% else %}bg-white text-plum hover:bg-blush hover:text-wine border border-line/70{% endif %}">
+        class="inline-flex items-center rounded-full px-4 py-1.5 text-xs font-bold transition {% if current_category.slug == cat.slug %}text-white shadow-sm{% else %}bg-white text-plum hover:bg-blush border border-line/70{% endif %}"
+        {% if current_category.slug == cat.slug %}style="background-color:#5E377B;color:#ffffff;"{% endif %}>
         {{ cat.name }}
       </a>
       {% endfor %}
@@ -110,8 +113,8 @@
   <!-- Trust / Boutique Features Strip -->
   <div class="mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-12 border-t border-line/60">
     <div class="flex items-start gap-4 p-4 rounded-2xl bg-white border border-line/50 shadow-sm">
-      <div class="h-12 w-12 rounded-xl bg-blush text-wine flex items-center justify-center shrink-0">
-        <svg class="h-6 w-6 text-[#d99b26]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div class="h-12 w-12 rounded-xl flex items-center justify-center shrink-0" style="background-color:#fef8ee;color:#d99b26;">
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
             d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
         </svg>
@@ -123,8 +126,8 @@
     </div>
 
     <div class="flex items-start gap-4 p-4 rounded-2xl bg-white border border-line/50 shadow-sm">
-      <div class="h-12 w-12 rounded-xl bg-blush text-wine flex items-center justify-center shrink-0">
-        <svg class="h-6 w-6 text-wine" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div class="h-12 w-12 rounded-xl flex items-center justify-center shrink-0" style="background-color:#f3e4f8;color:#5E377B;">
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
             d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
         </svg>
@@ -137,8 +140,8 @@
     </div>
 
     <div class="flex items-start gap-4 p-4 rounded-2xl bg-white border border-line/50 shadow-sm">
-      <div class="h-12 w-12 rounded-xl bg-blush text-wine flex items-center justify-center shrink-0">
-        <svg class="h-6 w-6 text-rose-deep" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div class="h-12 w-12 rounded-xl flex items-center justify-center shrink-0" style="background-color:#fef3c7;color:#b45309;">
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
             d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
         </svg>
@@ -151,8 +154,8 @@
     </div>
 
     <div class="flex items-start gap-4 p-4 rounded-2xl bg-white border border-line/50 shadow-sm">
-      <div class="h-12 w-12 rounded-xl bg-blush text-wine flex items-center justify-center shrink-0">
-        <svg class="h-6 w-6 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div class="h-12 w-12 rounded-xl flex items-center justify-center shrink-0" style="background-color:#ecfdf5;color:#059669;">
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
             d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />

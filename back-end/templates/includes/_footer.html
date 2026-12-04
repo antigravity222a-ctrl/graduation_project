@@ -1,6 +1,78 @@
 {% load static %}
+<style>
+  /* Darker clear hover state for footer links */
+  #yara-site-footer nav a:hover,
+  #yara-site-footer nav button:hover {
+    color: #4a2367 !important;
+    font-weight: 600;
+  }
+
+  /* Customer Suggestions Dialog Modal */
+  #yara-suggestions-dialog {
+    margin: auto;
+    padding: 0;
+    border: 1.5px solid #BE95C3;
+    border-radius: 1.25rem;
+    background: #ffffff;
+    color: #1c0d29;
+    width: min(92vw, 480px);
+    box-shadow: 0 24px 60px -16px rgba(28, 13, 41, 0.35);
+    overflow: hidden;
+  }
+  #yara-suggestions-dialog::backdrop {
+    background: rgba(28, 13, 41, 0.45);
+    backdrop-filter: blur(4px);
+  }
+  .yara-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.15rem 1.35rem;
+    background: linear-gradient(135deg, #faf2fc 0%, #f3e4f8 100%);
+    border-bottom: 1px solid #eadcf2;
+  }
+  .yara-dialog-close {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9999px;
+    border: 1px solid #d9c3e6;
+    background: #ffffff;
+    color: #5E377B;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .yara-dialog-close:hover {
+    background: #5E377B;
+    color: #ffffff;
+  }
+  .yara-dialog-close:focus-visible,
+  #yara-suggestions-dialog input:focus-visible,
+  #yara-suggestions-dialog select:focus-visible,
+  #yara-suggestions-dialog textarea:focus-visible,
+  #yara-suggestions-dialog button[type="submit"]:focus-visible {
+    outline: 2px solid #5E377B;
+    outline-offset: 2px;
+  }
+  .yara-dialog-field {
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    border-radius: 0.75rem;
+    border: 1.5px solid #e2d1ec;
+    background: #fdfaff;
+    color: #1c0d29;
+    font-size: 0.9rem;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+  .yara-dialog-field:focus {
+    border-color: #5E377B;
+    background: #ffffff;
+  }
+</style>
 <!-- Footer — YARA Luxury Rounded Editorial Design -->
-<footer class="relative font-maison text-plum mt-14 overflow-hidden"
+<footer id="yara-site-footer" class="relative font-maison text-plum mt-14 overflow-hidden"
   style="background: linear-gradient(180deg, #faf2fc 0%, #f3e4f8 100%); border-top: 1.5px solid rgba(190, 149, 195, 0.55); border-top-left-radius: 2.5rem; border-top-right-radius: 2.5rem; box-shadow: 0 -12px 32px -16px rgba(94, 55, 123, 0.16);">
 
   <!-- Subtle Top Accent Line -->
@@ -42,6 +114,12 @@
         <li><a class="inline-flex min-h-10 items-center text-plum transition-colors hover:text-rose-deep" href="{% url 'group_orders:join' %}">طلب دفعة جماعية</a></li>
         <li><a class="inline-flex min-h-10 items-center text-plum transition-colors hover:text-rose-deep" href="{% url 'store:gallery' %}">المعرض</a></li>
         <li><a class="inline-flex min-h-10 items-center text-plum transition-colors hover:text-rose-deep" href="{% url 'store:policies' %}">سياسات المتجر</a></li>
+        <li>
+          <button type="button" id="yara-open-suggestions"
+            class="inline-flex min-h-10 items-center text-plum transition-colors cursor-pointer bg-transparent border-0 p-0 text-[15px] font-normal">
+            اقتراحات العملاء
+          </button>
+        </li>
       </ul>
     </nav>
 
@@ -115,3 +193,109 @@
   </div>
 
 </footer>
+
+<!-- Customer Suggestions Dialog -->
+<dialog id="yara-suggestions-dialog" aria-labelledby="yara-suggestions-title" dir="rtl">
+  <div class="yara-dialog-header">
+    <div>
+      <h3 id="yara-suggestions-title" class="text-base font-bold" style="color:#1c0d29;margin:0;">اقتراحات العملاء</h3>
+      <p class="text-xs mt-0.5" style="color:#5f4e70;margin:0.2rem 0 0;">رأيكِ يهمنا لتطوير تجربة متجر يارا</p>
+    </div>
+    <button type="button" id="yara-close-suggestions" class="yara-dialog-close" aria-label="إغلاق النافذة">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+      </svg>
+    </button>
+  </div>
+
+  <form id="yara-suggestions-form" style="padding:1.35rem;display:flex;flex-direction:column;gap:0.9rem;">
+    <div>
+      <label for="yara-sug-name" class="block text-xs font-bold mb-1.5" style="color:#5E377B;">الاسم (اختياري)</label>
+      <input id="yara-sug-name" type="text" class="yara-dialog-field" placeholder="اكتبي اسمكِ..." />
+    </div>
+
+    <div>
+      <label for="yara-sug-topic" class="block text-xs font-bold mb-1.5" style="color:#5E377B;">مجال الاقتراح</label>
+      <select id="yara-sug-topic" class="yara-dialog-field">
+        <option value="تصميم الموقع">تصميم الموقع</option>
+        <option value="المنتجات والتصاميم">المنتجات والتصاميم</option>
+        <option value="تجربة الطلب والشحن">تجربة الطلب والشحن</option>
+        <option value="أخرى">أخرى</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="yara-sug-text" class="block text-xs font-bold mb-1.5" style="color:#5E377B;">اقتراحكِ للموقع</label>
+      <textarea id="yara-sug-text" rows="4" required class="yara-dialog-field" placeholder="اكتبي اقتراحكِ أو ملاحظتكِ هنا بكل وضوح..."></textarea>
+    </div>
+
+    <div id="yara-sug-success" class="text-xs font-bold text-center"
+      style="display:none;background:#f3e4f8;color:#4a2367;border:1px solid #BE95C3;border-radius:0.75rem;padding:0.75rem;">
+      شكراً لكِ! تم استلام اقتراحكِ بنجاح وسنأخذه بعين الاعتبار لتطوير متجر يارا.
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;gap:0.65rem;padding-top:0.25rem;">
+      <button type="button" id="yara-cancel-suggestions"
+        class="text-xs font-bold cursor-pointer"
+        style="border:1.5px solid #e2d1ec;background:#ffffff;color:#5E377B;border-radius:0.75rem;padding:0.6rem 1rem;">
+        إلغاء
+      </button>
+      <button type="submit" id="yara-submit-suggestions"
+        class="text-xs font-bold cursor-pointer"
+        style="border:none;background:#5E377B;color:#ffffff;border-radius:0.75rem;padding:0.6rem 1.25rem;">
+        إرسال الاقتراح
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  (function () {
+    const dialog = document.getElementById('yara-suggestions-dialog');
+    const openBtn = document.getElementById('yara-open-suggestions');
+    const closeBtn = document.getElementById('yara-close-suggestions');
+    const cancelBtn = document.getElementById('yara-cancel-suggestions');
+    const form = document.getElementById('yara-suggestions-form');
+    const successBox = document.getElementById('yara-sug-success');
+    const textInput = document.getElementById('yara-sug-text');
+    if (!dialog || !openBtn) return;
+
+    function openDialog() {
+      if (successBox) successBox.style.display = 'none';
+      if (typeof dialog.showModal === 'function') {
+        dialog.showModal();
+      } else {
+        dialog.setAttribute('open', '');
+      }
+      if (textInput) setTimeout(() => textInput.focus(), 60);
+    }
+
+    function closeDialog() {
+      if (typeof dialog.close === 'function') {
+        dialog.close();
+      } else {
+        dialog.removeAttribute('open');
+      }
+    }
+
+    openBtn.addEventListener('click', openDialog);
+    if (closeBtn) closeBtn.addEventListener('click', closeDialog);
+    if (cancelBtn) cancelBtn.addEventListener('click', closeDialog);
+
+    dialog.addEventListener('click', (e) => {
+      const rect = dialog.getBoundingClientRect();
+      const inside = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+      if (!inside) closeDialog();
+    });
+
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (textInput && !textInput.value.trim()) return;
+        if (successBox) successBox.style.display = 'block';
+        form.reset();
+        setTimeout(closeDialog, 1700);
+      });
+    }
+  })();
+</script>

@@ -5,15 +5,426 @@
 
 {% block extra_css %}
 <style>
-  .active-step {
-    border-color: var(--wine) !important;
-    background-color: var(--wine) !important;
-    color: var(--paper) !important;
+  .studio-shell {
+    background-color: #fdf9ff;
+    color: #2A113D;
+    min-height: calc(100vh - 80px);
   }
-  .active-view-tab {
-    border-color: var(--wine);
-    color: var(--wine);
+  .studio-container {
+    max-width: 1420px;
+    margin: 0 auto;
+    padding: 1.25rem 1rem 2.5rem;
+  }
+  @media (min-width: 1024px) {
+    .studio-container {
+      padding: 1.5rem 2rem 3rem;
+    }
+  }
+
+  /* 3-Column Studio Layout */
+  .studio-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+  @media (min-width: 1024px) {
+    .studio-grid {
+      grid-template-columns: 350px minmax(0, 1fr) 300px;
+      gap: 1.5rem;
+    }
+  }
+  @media (min-width: 1280px) {
+    .studio-grid {
+      grid-template-columns: 365px minmax(0, 1fr) 315px;
+    }
+  }
+
+  .studio-card {
+    background: #ffffff;
+    border: 1px solid #eadcf0;
+    border-radius: 1.15rem;
+    box-shadow: 0 2px 14px rgba(42, 17, 61, 0.045);
+    padding: 1.1rem;
+    min-width: 0;
+  }
+  .studio-summary-sticky {
+    position: static;
+  }
+  @media (min-width: 1024px) {
+    .studio-summary-sticky {
+      position: sticky;
+      top: 5.5rem;
+    }
+  }
+
+  /* Grids inside panels (independent of compiled Tailwind) */
+  .studio-step-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    border-bottom: 1px solid #f0e4f6;
+    padding-bottom: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  .studio-combos-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .studio-ribbing-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .studio-thumbs-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.65rem;
+    width: 100%;
+    max-width: 520px;
+    margin-top: 0.75rem;
+  }
+  .studio-3col-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  /* Primary Dark Plum Buttons */
+  .studio-primary-btn {
+    width: 100%;
+    border-radius: 0.85rem;
+    background-color: #23112d;
+    color: #ffffff;
+    padding: 0.78rem 1rem;
+    font-size: 0.82rem;
     font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(35, 17, 45, 0.16);
+    transition: background-color 0.18s ease, transform 0.12s ease;
+  }
+  .studio-primary-btn:hover {
+    background-color: #5E377B;
+  }
+  .studio-primary-btn:active {
+    transform: scale(0.99);
+  }
+
+  /* Step Tabs */
+  .studio-step-tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.6rem 0.65rem;
+    border-radius: 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #6b5a78;
+    background: transparent;
+    border: none;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .studio-step-tab .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 9999px;
+    font-size: 0.72rem;
+    background: #f3e8f8;
+    color: #5E377B;
+    flex-shrink: 0;
+  }
+  .studio-step-tab.is-active {
+    background: #23112d;
+    color: #ffffff;
+  }
+  .studio-step-tab.is-active .step-num {
+    background: #ffffff;
+    color: #23112d;
+  }
+
+  /* Segmented Material Toggle */
+  .studio-seg-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 9999px;
+    border: 1px solid #eadcf0;
+    background: #fdf9ff;
+  }
+  .studio-seg-btn {
+    padding: 0.45rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #5b4b66;
+    background: transparent;
+    border: none;
+    transition: all 0.18s ease;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+  }
+  .studio-seg-btn.is-active {
+    background: #23112d;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(35, 17, 45, 0.2);
+  }
+  .studio-seg-badge {
+    font-size: 0.65rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: 9999px;
+    background: #f3e8f8;
+    color: #5E377B;
+  }
+  .studio-seg-btn.is-active .studio-seg-badge {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+  }
+
+  /* Color Swatches */
+  .studio-swatch {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(42, 17, 61, 0.18);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    flex-shrink: 0;
+  }
+  .studio-swatch:hover {
+    transform: scale(1.1);
+  }
+  .studio-swatch.is-selected {
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #23112d;
+  }
+
+  /* Combo Cards */
+  .combo-card {
+    border: 1px solid #eadcf0;
+    border-radius: 0.75rem;
+    background: #fdf9ff;
+    padding: 0.45rem 0.35rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .combo-card:hover {
+    border-color: #5E377B;
+  }
+  .combo-card.is-active {
+    border-color: #23112d !important;
+    box-shadow: 0 0 0 1px #23112d;
+    background: #f7ebfb !important;
+  }
+
+  /* Ribbing Pattern Swatches */
+  .rib-swatch-btn {
+    height: 2.35rem;
+    border-radius: 0.5rem;
+    border: 1px solid #dfd0e8;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .rib-swatch-btn:hover {
+    transform: translateY(-1px);
+  }
+  .rib-swatch-btn.is-active {
+    border-color: #23112d;
+    box-shadow: 0 0 0 2px #23112d;
+  }
+
+  /* Size Pills */
+  .size-pill-btn {
+    padding: 0.42rem 0.8rem;
+    border-radius: 9999px;
+    border: 1px solid #dfd0e8;
+    background: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #2A113D;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .size-pill-btn:hover {
+    border-color: #5E377B;
+  }
+  .size-pill-btn.is-active {
+    background: #23112d;
+    border-color: #23112d;
+    color: #ffffff;
+  }
+
+  /* Interactive Hotspots on Canvas */
+  .studio-hotspot {
+    position: absolute;
+    border: 1.5px dashed rgba(155, 130, 170, 0.85);
+    border-radius: 0.65rem;
+    background: rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .studio-hotspot:hover {
+    border-color: #5E377B;
+    background: rgba(190, 149, 195, 0.18);
+  }
+  .studio-hotspot.has-content {
+    border-color: rgba(190, 149, 195, 0.45);
+    background: transparent;
+  }
+  .studio-hotspot .hotspot-plus {
+    width: 1.85rem;
+    height: 1.85rem;
+    border-radius: 9999px;
+    background: #ffffff;
+    color: #23112d;
+    border: 1px solid #e5d8ee;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    font-weight: 700;
+    transition: transform 0.15s ease;
+  }
+  .studio-hotspot.has-content .hotspot-plus {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  .studio-hotspot.has-content:hover .hotspot-plus {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* Floating Toolbar */
+  .studio-toolbar-btn {
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 0.6rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #2A113D;
+    background: transparent;
+    border: none;
+    transition: background 0.15s ease;
+    cursor: pointer;
+  }
+  .studio-toolbar-btn:hover:not(:disabled) {
+    background: #f7ebfb;
+  }
+  .studio-toolbar-btn.is-active {
+    background: #f3e5f8;
+    color: #5E377B;
+  }
+
+  /* View Thumbnails */
+  .view-thumb-btn {
+    border: 1px solid #eadcf0;
+    border-radius: 0.85rem;
+    background: #ffffff;
+    padding: 0.55rem 0.45rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .view-thumb-btn:hover {
+    border-color: #BE95C3;
+  }
+  .view-thumb-btn.is-active {
+    border: 2px solid #23112d;
+    box-shadow: 0 3px 10px rgba(35, 17, 45, 0.08);
+  }
+
+  /* Toggle Switch */
+  .studio-switch {
+    position: relative;
+    display: inline-block;
+    width: 2.65rem;
+    height: 1.45rem;
+    flex-shrink: 0;
+  }
+  .studio-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  .studio-switch-slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: #dfd0e6;
+    transition: 0.2s;
+    border-radius: 9999px;
+  }
+  .studio-switch-slider:before {
+    position: absolute;
+    content: "";
+    height: 1.05rem;
+    width: 1.05rem;
+    left: 0.2rem;
+    bottom: 0.2rem;
+    background-color: #ffffff;
+    transition: 0.2s;
+    border-radius: 9999px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  .studio-switch input:checked + .studio-switch-slider {
+    background-color: #23112d;
+  }
+  .studio-switch input:checked + .studio-switch-slider:before {
+    transform: translateX(1.2rem);
+  }
+
+  /* Modal backdrop & helpers */
+  dialog#zone-editor-dialog::backdrop {
+    background: rgba(35, 17, 45, 0.45);
+    backdrop-filter: blur(3px);
+  }
+  .ztab-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+    border-radius: 0.75rem;
+    background: #f7ebfb;
+    padding: 0.25rem;
+  }
+  .ztab-bar.has-letters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .ztab-btn {
+    border-radius: 0.55rem;
+    padding: 0.45rem 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #6b5a78;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+  }
+  .ztab-btn.is-active {
+    background: #ffffff;
+    color: #23112d;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
   }
 </style>
 {% endblock %}
@@ -25,425 +436,493 @@
 <div data-svg-view="right" class="hidden" id="raw-svg-right"></div>
 <div data-svg-view="left" class="hidden" id="raw-svg-left"></div>
 
-<!-- Hidden pricing data script -->
+<!-- Pricing & Draft Metadata -->
 <script id="pricing-data" type="application/json">{{ pricing_json|safe }}</script>
 <input type="hidden" id="draft-id" value="">
 
-<div class="mx-auto max-w-[1440px] px-4 py-8 lg:px-8 font-maison text-plum">
+<div class="studio-shell font-maison">
+  <div class="studio-container">
 
-  <!-- Header & Title -->
-  <div class="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-5">
-    <div>
-      <span class="inline-block rounded-full bg-blush px-3 py-1 text-xs font-bold text-wine mb-2">YARA Customizer Studio</span>
-      <h1 class="font-headline text-2xl lg:text-3xl font-bold text-plum">صممي جاكيت تخرجكِ بنفسكِ</h1>
-      <p class="text-xs text-taupe mt-1">اختاري الألوان والأقمشة والحروف والرقع مع معاينة مباشرة لجميع الجهات</p>
-    </div>
-    <div class="flex items-center gap-3">
-      <a href="{% url 'group_orders:create' %}" class="inline-flex items-center gap-1.5 rounded-xl border border-wine px-4 py-2 text-xs font-bold text-wine hover:bg-blush transition">
-        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        <span>تحويل إلى طلب دفعة جماعية</span>
-      </a>
-      <button type="button" id="save-draft-btn" class="inline-flex items-center gap-1.5 rounded-xl bg-blush px-4 py-2 text-xs font-bold text-plum hover:bg-petal/60 transition">
-        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
-        <span>حفظ كمسودة</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- Customizer Workspace Layout -->
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-
-    <!-- Left / Center: Interactive SVG Jacket Previews (7 cols) -->
-    <div class="lg:col-span-7 space-y-4">
-      <div class="rounded-2xl border border-line bg-paper p-4 shadow-sm">
-        <div class="flex items-center justify-between mb-3 px-2">
-          <span class="text-xs font-bold text-plum">معاينة الجوانب الأربعة للجاكيت:</span>
-          <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-            <span class="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
-            تحديث فوري للألوان والرقع
-          </span>
+    <!-- Top Workspace Bar -->
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Right side (Title & Mode) -->
+      <div class="flex flex-col gap-1">
+        <div class="flex items-center gap-2">
+          <input type="text" id="draft-name" value="تصميم جديد" aria-label="اسم التصميم"
+                 class="rounded-xl border border-[#eadcf0] bg-white px-4 py-1.5 text-sm font-bold text-[#2A113D] shadow-sm outline-none focus:border-[#5E377B] w-56">
         </div>
-
-        <!-- 4-Angle SVG Views Grid Container rendered by customizer.js -->
-        <div id="jacket-preview-container" class="grid grid-cols-2 gap-3 min-h-[460px] bg-blush/40 rounded-xl p-3 border border-line/40">
-          <!-- Populated by renderAllViews(STATE, container) -->
-          <div class="col-span-full flex items-center justify-center text-sm text-taupe py-20">جاري تحميل المعاينة...</div>
+        <div class="flex items-center gap-2 text-[11px] text-taupe px-1">
+          <span id="autosave-status">جاري الحفظ تلقائياً...</span>
+          <span>·</span>
+          <span>تصميم فردي</span>
+          <span>·</span>
+          <a href="{% url 'customizer:choose_type' %}" class="font-bold text-[#2A113D] underline hover:text-[#5E377B]">تغيير</a>
         </div>
       </div>
 
-      <!-- Pricing Summary Bar -->
-      <div class="rounded-2xl border border-wine/20 bg-blush p-5 shadow-sm">
-        <div class="flex items-center justify-between">
+      <!-- Left side (Save Draft Button) -->
+      <div class="flex items-center gap-2">
+        <a href="{% url 'group_orders:create' %}" class="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-[#eadcf0] bg-white px-3.5 py-2 text-xs font-bold text-[#5E377B] hover:bg-[#f7ebfb] transition">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>طلب جماعي</span>
+        </a>
+        <button type="button" id="save-draft-btn"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-[#eadcf0] bg-white px-4 py-2 text-xs font-bold text-[#2A113D] shadow-sm hover:bg-[#f7ebfb] transition cursor-pointer">
+          <svg class="h-4 w-4 text-[#5E377B]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+          <span>حفظ كمسودة</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3-Column Studio Grid (RTL: Right Controls | Center Stage | Left Summary) -->
+    <div class="studio-grid">
+
+      <!-- ================= COLUMN 1 (RIGHT): CONTROLS PANEL ================= -->
+      <div class="studio-card">
+
+        <!-- 2-Step Tabs -->
+        <div class="studio-step-tabs">
+          <button type="button" data-step-btn="1" class="studio-step-tab is-active">
+            <span class="step-num">١</span>
+            <span>تفاصيل الجاكيت</span>
+          </button>
+          <button type="button" data-step-btn="2" class="studio-step-tab">
+            <span class="step-num">٢</span>
+            <span>اختيار الباتشات</span>
+          </button>
+        </div>
+
+        <!-- ========== STEP 1: JACKET DETAILS ========== -->
+        <div data-step-panel="1" class="space-y-5">
+
+          <!-- Ready Color Combos -->
           <div>
-            <span class="text-xs text-taupe block">إجمالي السعر التقديري:</span>
-            <div id="price-display" class="text-2xl font-black text-wine">190 ر.س</div>
-          </div>
-          <div class="flex items-center gap-3">
-            <div class="flex items-center gap-1 border border-line rounded-xl px-2.5 bg-paper">
-              <span class="text-xs text-taupe font-bold">العدد:</span>
-              <input type="number" id="order-quantity" value="1" min="1" max="500" class="w-12 py-1.5 text-center text-sm font-bold bg-transparent text-plum border-none outline-none">
+            <h3 class="text-xs font-bold text-[#2A113D] mb-2.5">مجموعات ألوان جاهزة</h3>
+            <div id="color-combos-grid" class="studio-combos-grid">
+              <!-- Populated by customizer.js -->
             </div>
-            <button type="button" id="add-to-cart-btn" class="rounded-[var(--sf-btn-radius)] bg-wine px-6 py-3 text-sm font-bold text-paper shadow-md hover:bg-wine-ink active:scale-95 transition flex items-center gap-2">
-              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-              <span>إضافة الجاكيت للسلة</span>
+          </div>
+
+          <!-- Body Material & Color -->
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-bold text-[#2A113D]">خامة الجسم ولونه</h3>
+            <div class="studio-seg-wrap">
+              <button type="button" data-material-btn data-material-target="body" data-material="cotton" class="studio-seg-btn is-active">
+                <span>قطن</span>
+              </button>
+              <button type="button" data-material-btn data-material-target="body" data-material="leather" class="studio-seg-btn">
+                <span>جلد</span>
+                <span class="studio-seg-badge">+30</span>
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" data-color-btn data-color-target="body" data-hex="#5a1530" data-color-name="برغندي" title="برغندي" style="background-color:#5a1530;" class="studio-swatch"></button>
+              <button type="button" data-color-btn data-color-target="body" data-hex="#1a1a1a" data-color-name="أسود" title="أسود" style="background-color:#1a1a1a;" class="studio-swatch is-selected"></button>
+              <button type="button" data-color-btn data-color-target="body" data-hex="#1b3b2b" data-color-name="زيتي" title="زيتي" style="background-color:#1b3b2b;" class="studio-swatch"></button>
+              <button type="button" data-color-btn data-color-target="body" data-hex="#10223e" data-color-name="كحلي" title="كحلي" style="background-color:#10223e;" class="studio-swatch"></button>
+              <button type="button" data-color-btn data-color-target="body" data-hex="#f5f5f5" data-color-name="أبيض" title="أبيض" style="background-color:#f5f5f5;" class="studio-swatch"></button>
+              <button type="button" data-color-btn data-color-target="body" data-hex="#d6c5ae" data-color-name="بيج" title="بيج" style="background-color:#d6c5ae;" class="studio-swatch"></button>
+              <button type="button" data-color-btn data-color-target="body" data-hex="#b91c1c" data-color-name="أحمر" title="أحمر" style="background-color:#b91c1c;" class="studio-swatch"></button>
+            </div>
+          </div>
+
+          <!-- Sleeves Material & Color -->
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-bold text-[#2A113D]">خامة الأكمام ولونها</h3>
+            <div class="studio-seg-wrap">
+              <button type="button" data-material-btn data-material-target="sleeves" data-material="cotton" class="studio-seg-btn is-active">
+                <span>قطن</span>
+              </button>
+              <button type="button" data-material-btn data-material-target="sleeves" data-material="leather" class="studio-seg-btn">
+                <span>جلد</span>
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" data-color-btn data-color-target="sleeves" data-hex="#5a1530" data-color-name="برغندي" title="برغندي" style="background-color:#5a1530;" class="studio-swatch"></button>
+              <button type="button" data-color-btn data-color-target="sleeves" data-hex="#1a1a1a" data-color-name="أسود" title="أسود" style="background-color:#1a1a1a;" class="studio-swatch"></button>
+              <button type="button" data-color-btn data-color-target="sleeves" data-hex="#1b3b2b" data-color-name="زيتي" title="زيتي" style="background-color:#1b3b2b;" class="studio-swatch"></button>
+              <button type="button" data-color-btn data-color-target="sleeves" data-hex="#10223e" data-color-name="كحلي" title="كحلي" style="background-color:#10223e;" class="studio-swatch"></button>
+              <button type="button" data-color-btn data-color-target="sleeves" data-hex="#f5f5f5" data-color-name="أبيض" title="أبيض" style="background-color:#f5f5f5;" class="studio-swatch is-selected"></button>
+              <button type="button" data-color-btn data-color-target="sleeves" data-hex="#d6c5ae" data-color-name="بيج" title="بيج" style="background-color:#d6c5ae;" class="studio-swatch"></button>
+              <button type="button" data-color-btn data-color-target="sleeves" data-hex="#b91c1c" data-color-name="أحمر" title="أحمر" style="background-color:#b91c1c;" class="studio-swatch"></button>
+            </div>
+          </div>
+
+          <!-- Ribbing Patterns -->
+          <div>
+            <h3 class="text-xs font-bold text-[#2A113D]">نقشة المطاط</h3>
+            <p class="text-[11px] text-taupe mb-2.5">تلوين المطاط تلقائياً حسب النقشة</p>
+            <div class="studio-ribbing-grid">
+              <!-- Striped / Solid Ribbing Swatches -->
+              <button type="button" data-ribbing-btn data-ribbing-id="r1" data-collar="#5a1530" data-cuffs="#ffffff" data-rib-name="برغندي بخط أبيض" title="برغندي بخط أبيض"
+                      class="rib-swatch-btn" style="background: repeating-linear-gradient(180deg, #5a1530 0 8px, #ffffff 8px 12px);"></button>
+              <button type="button" data-ribbing-btn data-ribbing-id="r2" data-collar="#6b7280" data-cuffs="#ffffff" data-rib-name="رمادي بخط أبيض" title="رمادي بخط أبيض"
+                      class="rib-swatch-btn" style="background: repeating-linear-gradient(180deg, #6b7280 0 8px, #ffffff 8px 12px);"></button>
+              <button type="button" data-ribbing-btn data-ribbing-id="r3" data-collar="#10223e" data-cuffs="#ffffff" data-rib-name="كحلي بخط أبيض" title="كحلي بخط أبيض"
+                      class="rib-swatch-btn" style="background: repeating-linear-gradient(180deg, #10223e 0 8px, #ffffff 8px 12px);"></button>
+              <button type="button" data-ribbing-btn data-ribbing-id="r4" data-collar="#1a1a1a" data-cuffs="#ffffff" data-rib-name="أسود بخط أبيض" title="أسود بخط أبيض"
+                      class="rib-swatch-btn" style="background: repeating-linear-gradient(180deg, #1a1a1a 0 8px, #ffffff 8px 12px);"></button>
+
+              <button type="button" data-ribbing-btn data-ribbing-id="r5" data-collar="#10223e" data-cuffs="#10223e" data-rib-name="كحلي سادة" title="كحلي سادة"
+                      class="rib-swatch-btn" style="background: #10223e;"></button>
+              <button type="button" data-ribbing-btn data-ribbing-id="r6" data-collar="#5a1530" data-cuffs="#5a1530" data-rib-name="برغندي سادة" title="برغندي سادة"
+                      class="rib-swatch-btn" style="background: #5a1530;"></button>
+              <button type="button" data-ribbing-btn data-ribbing-id="r7" data-collar="#1a1a1a" data-cuffs="#7f1d1d" data-rib-name="أسود بخط عنابي" title="أسود بخط عنابي"
+                      class="rib-swatch-btn" style="background: repeating-linear-gradient(180deg, #1a1a1a 0 10px, #7f1d1d 10px 13px);"></button>
+              <button type="button" data-ribbing-btn data-ribbing-id="r8" data-collar="#10223e" data-cuffs="#d6c5ae" data-rib-name="كحلي بخط بيج" title="كحلي بخط بيج"
+                      class="rib-swatch-btn" style="background: repeating-linear-gradient(180deg, #10223e 0 8px, #d6c5ae 8px 11px);"></button>
+
+              <button type="button" data-ribbing-btn data-ribbing-id="r9" data-collar="#1a1a1a" data-cuffs="#38bdf8" data-rib-name="أسود بخط سماوي" title="أسود بخط سماوي"
+                      class="rib-swatch-btn" style="background: repeating-linear-gradient(180deg, #1a1a1a 0 11px, #38bdf8 11px 13px);"></button>
+              <button type="button" data-ribbing-btn data-ribbing-id="r10" data-collar="#f5f5f5" data-cuffs="#d1d5db" data-rib-name="أبيض مقلم" title="أبيض مقلم"
+                      class="rib-swatch-btn" style="background: repeating-linear-gradient(90deg, #f5f5f5 0 6px, #e5e7eb 6px 8px);"></button>
+              <button type="button" data-ribbing-btn data-ribbing-id="r11" data-collar="#1a1a1a" data-cuffs="#1a1a1a" data-rib-name="أسود سادة" title="أسود سادة"
+                      class="rib-swatch-btn is-active" style="background: #1a1a1a;"></button>
+              <button type="button" data-ribbing-btn data-ribbing-id="r12" data-collar="#9ca3af" data-cuffs="#9ca3af" data-rib-name="رمادي سادة" title="رمادي سادة"
+                      class="rib-swatch-btn" style="background: #9ca3af;"></button>
+            </div>
+          </div>
+
+          <!-- Size Selector -->
+          <div id="size-selector-group">
+            <h3 class="text-xs font-bold text-[#2A113D] mb-2.5">المقاس</h3>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-size-btn data-size="XS" class="size-pill-btn">XS</button>
+              <button type="button" data-size-btn data-size="S" class="size-pill-btn">S</button>
+              <button type="button" data-size-btn data-size="M" class="size-pill-btn">M</button>
+              <button type="button" data-size-btn data-size="L" class="size-pill-btn">L</button>
+              <button type="button" data-size-btn data-size="XL" class="size-pill-btn">XL</button>
+              <button type="button" data-size-btn data-size="XXL" class="size-pill-btn">XXL</button>
+              <button type="button" data-size-btn data-size="XXXL" class="size-pill-btn">XXXL</button>
+            </div>
+          </div>
+
+          <!-- Save Step 1 CTA -->
+          <div class="pt-1">
+            <button type="button" data-step-nav="2" class="studio-primary-btn">
+              حفظ المرحلة &larr;
             </button>
           </div>
         </div>
 
-        <div id="price-breakdown" class="mt-3 pt-3 border-t border-line/60 text-xs text-taupe space-y-1">
-          <!-- Breakdown rows populated by JS -->
-        </div>
+        <!-- ========== STEP 2: PATCHES & ADDONS ========== -->
+        <div data-step-panel="2" class="space-y-4 hidden">
 
-        <!-- Volume Discounts Notice -->
-        <div class="mt-3 rounded-xl bg-paper p-3 border border-line/80 text-xs text-taupe">
-          <span class="font-bold text-wine">💡 خصومات الكميات التلقائية:</span>
-          7-14 قطعة (180 ر.س) • 15-29 قطعة (170 ر.س) • 30+ قطعة (165 ر.س للقطعة)
-        </div>
-      </div>
-    </div>
-
-    <!-- Right: Step Wizard Controls (5 cols) -->
-    <div class="lg:col-span-5 bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
-
-      <!-- Step Navigation Tabs -->
-      <div class="grid grid-cols-5 gap-1 border-b border-gray-200 pb-4 mb-6">
-        <button type="button" data-step-btn="1" class="active-step rounded-lg py-2 text-center text-xs font-bold transition border border-gray-200">
-          1. الألوان
-        </button>
-        <button type="button" data-step-btn="2" class="rounded-lg py-2 text-center text-xs font-bold transition border border-gray-200 text-gray-600 hover:bg-gray-50">
-          2. الظهر
-        </button>
-        <button type="button" data-step-btn="3" class="rounded-lg py-2 text-center text-xs font-bold transition border border-gray-200 text-gray-600 hover:bg-gray-50">
-          3. الصدر
-        </button>
-        <button type="button" data-step-btn="4" class="rounded-lg py-2 text-center text-xs font-bold transition border border-gray-200 text-gray-600 hover:bg-gray-50">
-          4. الأكمام
-        </button>
-        <button type="button" data-step-btn="5" class="rounded-lg py-2 text-center text-xs font-bold transition border border-gray-200 text-gray-600 hover:bg-gray-50">
-          5. الإنهاء
-        </button>
-      </div>
-
-      <!-- ================= STEP 1: FABRICS & COLORS ================= -->
-      <div data-step-panel="1" class="space-y-6">
-        <div>
-          <h3 class="text-sm font-bold text-[#1c1418] mb-3">1. خامات الجاكيت</h3>
-          <div class="space-y-3">
-            <div>
-              <span class="text-xs text-gray-500 block mb-1">خامة جسم الجاكيت (Body):</span>
-              <div class="grid grid-cols-2 gap-2">
-                <button type="button" data-material-btn data-material-target="body" data-material="cotton" class="bg-plum text-paper py-2 rounded-lg text-xs font-bold border border-gray-300">صوف قطني (الأساسي)</button>
-                <button type="button" data-material-btn data-material-target="body" data-material="leather" class="py-2 rounded-lg text-xs font-bold border border-gray-300 text-gray-700 hover:bg-gray-50">جلد فاخر (+30 ر.س)</button>
-              </div>
+          <!-- Instructions Box -->
+          <div class="rounded-2xl border border-[#eadcf0] bg-[#fdf9ff] p-4 space-y-2.5">
+            <div class="flex items-center gap-2 text-xs font-bold text-[#2A113D]">
+              <svg class="h-4 w-4 text-[#5E377B]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
+              <span>طريقة اختيار الباتشات</span>
             </div>
-            <div>
-              <span class="text-xs text-gray-500 block mb-1">خامة الأكمام (Sleeves):</span>
-              <div class="grid grid-cols-2 gap-2">
-                <button type="button" data-material-btn data-material-target="sleeves" data-material="cotton" class="py-2 rounded-lg text-xs font-bold border border-gray-300 text-gray-700 hover:bg-gray-50">صوف قطني</button>
-                <button type="button" data-material-btn data-material-target="sleeves" data-material="leather" class="bg-plum text-paper py-2 rounded-lg text-xs font-bold border border-gray-300">جلد فاخر</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Colors Selection -->
-        <div class="space-y-4 pt-4 border-t border-gray-100">
-          <div>
-            <label class="text-xs font-bold text-gray-700 block mb-2">لون جسم الجاكيت (Body Color):</label>
-            <div class="flex flex-wrap gap-2">
-              {% for color in colors %}
-                <button type="button" data-color-btn data-color-target="body" data-hex="{{ color.hex }}" title="{{ color.name }}" style="background-color: {{ color.hex }};" class="h-8 w-8 rounded-full border border-gray-300 shadow-sm transition hover:scale-110 {% if color.hex == '#1a1a1a' %}ring-2 ring-wine{% endif %}"></button>
-              {% endfor %}
-            </div>
+            <ol class="space-y-2 text-[11px] leading-relaxed text-[#4b3c57]">
+              <li class="flex items-start gap-2">
+                <span class="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#23112d] text-[10px] font-bold text-white">1</span>
+                <span>اختاري جهة الجاكيت من الصور تحت المعاينة: الأمام، الخلف، الكم الأيمن أو الكم الأيسر.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#23112d] text-[10px] font-bold text-white">2</span>
+                <span>اضغطي على المربع ذي الخطوط المتقطعة <span class="inline-block rounded border border-dashed border-[#5E377B] px-1 text-[10px] font-bold">+</span> في المكان الذي تريدين الباتش فيه.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#23112d] text-[10px] font-bold text-white">3</span>
+                <span>تظهر خيارات الباتش: رفع صورة، المكتبة، الحروف (لباتشات الصدر والأكمام) أو تعليمة للمصمم.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#23112d] text-[10px] font-bold text-white">4</span>
+                <span>لتغيير باتش أو حذفه اضغطي عليه في المعاينة مرة أخرى.</span>
+              </li>
+            </ol>
+            <p class="pt-2 border-t border-[#eadcf0] text-[10.5px] leading-relaxed text-taupe">
+              باتشات الصدر والأكمام +10 ر.س لكل باتش (بعد 3 مجانية)، والتصميم الخلفي والاسم على الظهر مجاناً. المربعات دليل لمكان الطباعة فقط ولا تُطبع.
+            </p>
           </div>
 
-          <div>
-            <label class="text-xs font-bold text-gray-700 block mb-2">لون الأكمام (Sleeves Color):</label>
-            <div class="flex flex-wrap gap-2">
-              {% for color in colors %}
-                <button type="button" data-color-btn data-color-target="sleeves" data-hex="{{ color.hex }}" title="{{ color.name }}" style="background-color: {{ color.hex }};" class="h-8 w-8 rounded-full border border-gray-300 shadow-sm transition hover:scale-110 {% if color.hex == '#f5f5f5' %}ring-2 ring-wine{% endif %}"></button>
-              {% endfor %}
-            </div>
-          </div>
+          <!-- Addons Section -->
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-bold text-[#2A113D]">إضافات</h3>
 
-          <div>
-            <label class="text-xs font-bold text-gray-700 block mb-2">نقش وألوان الأطراف والياقة (Ribbing):</label>
-            <div class="grid grid-cols-2 gap-2">
-              {% for rib in ribbings %}
-                <button type="button" data-ribbing-btn data-ribbing-id="{{ rib.id }}" data-collar="{{ rib.primary_color }}" data-cuffs="{{ rib.secondary_color }}" class="flex items-center gap-2 p-2 rounded-lg border border-gray-200 text-start text-xs font-semibold hover:border-[#5a1530]">
-                  <span class="h-4 w-4 rounded-full border" style="background-color: {{ rib.primary_color }};"></span>
-                  <span>{{ rib.name }}</span>
-                </button>
-              {% empty %}
-                <button type="button" data-color-btn data-color-target="collar" data-hex="#1a1a1a" class="p-2 border rounded text-xs">ياقة سادة سوداء</button>
-                <button type="button" data-color-btn data-color-target="collar" data-hex="#5a1530" class="p-2 border rounded text-xs">ياقة سادة خمرية</button>
-              {% endfor %}
-            </div>
-          </div>
-        </div>
-
-        <div class="pt-4 flex justify-end">
-          <button type="button" data-step-nav="2" class="rounded-lg bg-[#5a1530] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#40101f]">التالي: تصميم الظهر &larr;</button>
-        </div>
-      </div>
-
-      <!-- ================= STEP 2: BACK EMBROIDERY ================= -->
-      <div data-step-panel="2" class="space-y-6 hidden">
-        <div>
-          <h3 class="text-sm font-bold text-[#1c1418] mb-3">2. الاسم والخط على الظهر</h3>
-          <div class="space-y-4">
-            <div>
-              <label class="block text-xs font-bold text-gray-700 mb-1">الاسم أو العبارة (عربي أو إنجليزي):</label>
-              <input type="text" id="back-name-text" maxlength="30" placeholder="مثال: YARA 2026" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-[#5a1530]">
-              <span class="text-[10px] text-gray-400 mt-0.5 block">الحد الأقصى 30 حرفاً</span>
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-gray-700 mb-1">نوع الخط المعتمد:</label>
-              <select id="back-name-font" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-[#5a1530]">
-                {% for f in fonts %}
-                  <option value="{{ f.font_family }}">{{ f.name }} ({% if f.is_arabic %}عربي{% else %}English{% endif %})</option>
-                {% empty %}
-                  <option value="Tajawal">خط تجوال - Tajawal</option>
-                  <option value="Playfair Display">Playfair Display (Varsity)</option>
-                {% endfor %}
-              </select>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
+            <!-- Glitter Toggle -->
+            <div class="rounded-2xl border border-[#eadcf0] bg-white p-3.5 flex items-center justify-between gap-3">
               <div>
-                <label class="block text-xs font-bold text-gray-700 mb-1">لون خيط التطريز:</label>
-                <input type="color" id="back-name-color" value="#f5d6c6" class="h-9 w-full rounded border border-gray-300 cursor-pointer">
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-gray-700 mb-1">حجم الخط:</label>
-                <input type="range" id="back-name-size" min="32" max="64" value="48" class="w-full mt-2">
-              </div>
-            </div>
-
-            <div class="rounded-xl border border-amber-200 bg-amber-50/50 p-4">
-              <label class="flex items-center gap-3 cursor-pointer">
-                <input type="checkbox" id="glitter-toggle" class="h-4 w-4 rounded text-[#5a1530] focus:ring-[#5a1530]">
-                <div>
-                  <span class="text-xs font-bold text-[#1c1418]">إضافة خيوط تطريز لامعة (Glitter) ✨</span>
-                  <span class="block text-[11px] text-gray-500">خيوط برّاقة ذهبية أو فضية تمنح الاسم فخامة إضافية (+30 ر.س)</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-[#2A113D]">القليتر</span>
+                  <span class="rounded-full bg-[#f7ebfb] px-2 py-0.5 text-[10px] font-bold text-[#5E377B]">+30 ر.س</span>
                 </div>
+                <p class="text-[11px] text-taupe mt-0.5">لمسة لامعة على التصميم الخلفي</p>
+              </div>
+              <label class="studio-switch">
+                <input type="checkbox" id="glitter-toggle">
+                <span class="studio-switch-slider"></span>
               </label>
             </div>
 
-            <!-- Custom Logo / Graphic Upload for Back -->
-            <div data-upload-zone="back_logo" class="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center cursor-pointer hover:border-[#5a1530]">
-              <input type="file" accept="image/*" class="hidden" id="back-file-input">
-              <label for="back-file-input" class="cursor-pointer block">
-                <svg class="mx-auto h-8 w-8 text-gray-400 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                <span class="text-xs font-bold text-[#5a1530] block">رفع رسمة أو شعار خاص للظهر</span>
-                <span class="text-[10px] text-gray-400">PNG, JPG بحد أقصى 10MB</span>
-              </label>
-              <div data-upload-preview class="mt-2"></div>
+            <!-- Inner Print Toggle + Expandable Card -->
+            <div class="rounded-2xl border border-[#eadcf0] bg-white p-3.5 space-y-3">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-[#2A113D]">الطباعة الداخلية</span>
+                    <span class="rounded-full bg-[#f7ebfb] px-2 py-0.5 text-[10px] font-bold text-[#5E377B]">+30 ر.س</span>
+                  </div>
+                  <p class="text-[11px] text-taupe mt-0.5">تصميم يُطبع داخل الجاكيت — يُحتسب عند رفع الصورة</p>
+                </div>
+                <label class="studio-switch">
+                  <input type="checkbox" id="inner-print-toggle">
+                  <span class="studio-switch-slider"></span>
+                </label>
+              </div>
+
+              <!-- Expanded Inner Print Panel -->
+              <div id="inner-print-panel" class="hidden rounded-xl border border-[#eadcf0] bg-[#fdf9ff] p-3 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-[#2A113D]">تصميم الطباعة الداخلية</span>
+                  <span class="rounded-full bg-[#f0e4f6] px-2 py-0.5 text-[10px] font-bold text-[#5E377B]">+30 ر.س عند الرفع</span>
+                </div>
+                <div id="inner-print-preview-box" class="rounded-xl border border-dashed border-[#BE95C3] bg-white py-5 px-3 text-center">
+                  <span class="text-xs text-taupe">لم يتم الاختيار بعد</span>
+                </div>
+                <div class="studio-3col-grid">
+                  <button type="button" onclick="openZonePopover('innerPrint', 'تصميم الطباعة الداخلية', 'upload')"
+                          class="flex items-center justify-center gap-1 rounded-xl border border-[#eadcf0] bg-white py-2 text-[11px] font-bold text-[#2A113D] hover:border-[#5E377B] cursor-pointer">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                    <span>رفع</span>
+                  </button>
+                  <button type="button" onclick="openZonePopover('innerPrint', 'تصميم الطباعة الداخلية', 'library')"
+                          class="flex items-center justify-center gap-1 rounded-xl border border-[#eadcf0] bg-[#f7ebfb] py-2 text-[11px] font-bold text-[#5E377B] hover:border-[#5E377B] cursor-pointer">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/></svg>
+                    <span>المكتبة</span>
+                  </button>
+                  <button type="button" onclick="openZonePopover('innerPrint', 'تصميم الطباعة الداخلية', 'note')"
+                          class="flex items-center justify-center gap-1 rounded-xl border border-[#eadcf0] bg-white py-2 text-[11px] font-bold text-[#2A113D] hover:border-[#5E377B] cursor-pointer">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/></svg>
+                    <span>تعليمة</span>
+                  </button>
+                </div>
+              </div>
             </div>
+
+            <!-- Special Idea Accordion -->
+            <div class="rounded-2xl border border-[#eadcf0] bg-white overflow-hidden">
+              <button type="button" id="idea-accordion-btn" class="w-full p-3.5 flex items-center justify-between gap-2 text-start cursor-pointer hover:bg-[#fdf9ff]">
+                <div class="flex items-center gap-2.5">
+                  <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f7ebfb] text-[#5E377B]">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                  </span>
+                  <div>
+                    <span class="block text-xs font-bold text-[#2A113D]">لديكِ فكرة مميزة؟</span>
+                    <span class="block text-[10.5px] text-taupe">ارفعي صوراً أو ملفات توضيحية ويحولها فريق YARA إلى تصميم</span>
+                  </div>
+                </div>
+                <svg id="idea-chevron" class="h-4 w-4 text-taupe transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div id="idea-accordion-panel" class="hidden border-t border-[#f0e4f6] p-3.5 bg-[#fdf9ff] space-y-2">
+                <label for="idea-file-input" class="block rounded-xl border border-dashed border-[#BE95C3] bg-white p-3 text-center text-xs font-bold text-[#5E377B] cursor-pointer hover:border-[#23112d]">
+                  <input type="file" id="idea-file-input" accept="image/*" class="hidden">
+                  + رفع صورة توضيحية أو سكتش
+                </label>
+                <div id="idea-upload-preview" class="space-y-1.5"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Back to Step 1 -->
+          <div class="pt-1 flex justify-start">
+            <button type="button" data-step-nav="1"
+                    class="inline-flex items-center gap-1.5 rounded-xl border border-[#eadcf0] bg-white px-4 py-2 text-xs font-bold text-[#2A113D] hover:bg-[#f7ebfb] transition cursor-pointer">
+              <span>&rarr;</span>
+              <span>السابق</span>
+            </button>
           </div>
         </div>
 
-        <div class="pt-4 flex justify-between">
-          <button type="button" data-step-nav="1" class="rounded-lg border border-gray-300 px-4 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50">&rarr; السابق</button>
-          <button type="button" data-step-nav="3" class="rounded-lg bg-[#5a1530] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#40101f]">التالي: الصدر &larr;</button>
-        </div>
       </div>
 
-      <!-- ================= STEP 3: CHEST PATCHES & CHENILLE ================= -->
-      <div data-step-panel="3" class="space-y-6 hidden">
-        <div>
-          <h3 class="text-sm font-bold text-[#1c1418] mb-2">3. تطريز الصدر (اليمين واليسار)</h3>
-          <p class="text-xs text-gray-500 mb-4">اختاري رقعة أو حرف شنيل للصدر، أو ارفعي شعار جامعتكِ الخاص.</p>
+      <!-- ================= COLUMN 2 (CENTER): INTERACTIVE STAGE ================= -->
+      <div id="canvas-stage-wrapper" class="flex flex-col items-center min-w-0">
+        <div class="relative w-full flex items-center justify-center py-2">
 
-          <!-- Left Chest Selection -->
-          <div class="mb-5 p-3 rounded-xl border border-gray-200">
-            <span class="text-xs font-bold text-[#1c1418] block mb-2">الصدر الأيسر (Left Chest):</span>
-            <div class="flex flex-wrap gap-2 mb-3">
-              <button type="button" data-patch-btn data-zone="leftChest" data-image-url="" class="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-bold hover:bg-gray-50">بدون رقعة</button>
-              {% for p in patches %}
-                <button type="button" data-patch-btn data-zone="leftChest" data-image-url="{{ p.image.url }}" data-patch-id="{{ p.id }}" class="h-10 w-10 p-1 rounded-lg border border-gray-200 hover:border-[#5a1530] overflow-hidden">
-                  <img src="{{ p.image.url }}" alt="{{ p.name }}" class="h-full w-full object-contain">
-                </button>
-              {% endfor %}
-            </div>
-            <div data-upload-zone="chest_logo_left" class="border border-dashed border-gray-300 rounded-lg p-2 text-center text-xs text-gray-500">
-              <input type="file" accept="image/*" class="hidden" id="left-chest-upload">
-              <label for="left-chest-upload" class="cursor-pointer text-[#5a1530] font-bold">رفع شعار مخصص للصدر الأيسر</label>
-              <div data-upload-preview class="mt-1"></div>
-            </div>
+          <!-- Floating Vertical Toolbar (Right side of canvas) -->
+          <div class="absolute right-0 top-4 z-10 flex flex-col gap-1 rounded-2xl border border-[#eadcf0] bg-white p-1.5 shadow-sm">
+            <button type="button" id="btn-undo" title="تراجع" class="studio-toolbar-btn opacity-35" disabled>
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 015 5v2M3 10l5-5m-5 5l5 5"/></svg>
+            </button>
+            <button type="button" id="btn-redo" title="إعادة" class="studio-toolbar-btn opacity-35" disabled>
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 10H11a5 5 0 00-5 5v2m15-7l-5-5m5 5l-5 5"/></svg>
+            </button>
+            <button type="button" id="btn-toggle-grid" title="إظهار / إخفاء مربعات التخصيص" class="studio-toolbar-btn is-active">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+            </button>
+            <button type="button" id="btn-fullscreen" title="ملء الشاشة" class="studio-toolbar-btn">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+            </button>
           </div>
 
-          <!-- Right Chest Selection -->
-          <div class="p-3 rounded-xl border border-gray-200">
-            <span class="text-xs font-bold text-[#1c1418] block mb-2">الصدر الأيمن (Right Chest):</span>
-            <div class="flex flex-wrap gap-2 mb-3">
-              <button type="button" data-patch-btn data-zone="rightChest" data-image-url="" class="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-bold hover:bg-gray-50">بدون رقعة</button>
-              {% for p in patches %}
-                <button type="button" data-patch-btn data-zone="rightChest" data-image-url="{{ p.image.url }}" data-patch-id="{{ p.id }}" class="h-10 w-10 p-1 rounded-lg border border-gray-200 hover:border-[#5a1530] overflow-hidden">
-                  <img src="{{ p.image.url }}" alt="{{ p.name }}" class="h-full w-full object-contain">
-                </button>
-              {% endfor %}
-            </div>
-            <div data-upload-zone="chest_logo_right" class="border border-dashed border-gray-300 rounded-lg p-2 text-center text-xs text-gray-500">
-              <input type="file" accept="image/*" class="hidden" id="right-chest-upload">
-              <label for="right-chest-upload" class="cursor-pointer text-[#5a1530] font-bold">رفع شعار مخصص للصدر الأيمن</label>
-              <div data-upload-preview class="mt-1"></div>
-            </div>
+          <!-- Single Active Jacket SVG + Interactive Hotspots -->
+          <div id="main-jacket-stage" class="w-full px-8">
+            <div class="py-32 text-center text-sm text-taupe">جاري تحميل المعاينة...</div>
           </div>
         </div>
 
-        <div class="pt-4 flex justify-between">
-          <button type="button" data-step-nav="2" class="rounded-lg border border-gray-300 px-4 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50">&rarr; السابق</button>
-          <button type="button" data-step-nav="4" class="rounded-lg bg-[#5a1530] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#40101f]">التالي: الأكمام &larr;</button>
+        <!-- 4 Thumbnail View Switchers -->
+        <div class="studio-thumbs-grid">
+          <button type="button" id="thumb-btn-front" class="view-thumb-btn is-active">
+            <div id="thumb-svg-front" class="h-14 flex items-center justify-center mb-1"></div>
+            <span class="block text-[11px] font-bold text-[#2A113D]">الأمام</span>
+          </button>
+          <button type="button" id="thumb-btn-back" class="view-thumb-btn">
+            <div id="thumb-svg-back" class="h-14 flex items-center justify-center mb-1"></div>
+            <span class="block text-[11px] font-bold text-[#2A113D]">الخلف</span>
+          </button>
+          <button type="button" id="thumb-btn-right" class="view-thumb-btn">
+            <div id="thumb-svg-right" class="h-14 flex items-center justify-center mb-1"></div>
+            <span class="block text-[11px] font-bold text-[#2A113D]">الكم الأيمن</span>
+          </button>
+          <button type="button" id="thumb-btn-left" class="view-thumb-btn">
+            <div id="thumb-svg-left" class="h-14 flex items-center justify-center mb-1"></div>
+            <span class="block text-[11px] font-bold text-[#2A113D]">الكم الأيسر</span>
+          </button>
         </div>
+
+        <p class="mt-2.5 text-center text-[11px] text-taupe">
+          اضغطي على المربع المتقطع «+» لتظهر خيارات الباتش في مكانه. المربعات دليل لمكان الطباعة فقط.
+        </p>
       </div>
 
-      <!-- ================= STEP 4: SLEEVE PATCHES ================= -->
-      <div data-step-panel="4" class="space-y-6 hidden">
-        <div>
-          <h3 class="text-sm font-bold text-[#1c1418] mb-1">4. رقع وتطريزات الأكمام</h3>
-          <p class="text-xs text-gray-500 mb-4">لكل جاكيت 3 رقع مجانية، وكل رقعة إضافية بقيمة 10 ر.س فقط.</p>
+      <!-- ================= COLUMN 3 (LEFT): ORDER SUMMARY ================= -->
+      <div class="studio-card studio-summary-sticky space-y-4">
+        <div class="border-b border-[#f0e4f6] pb-3">
+          <h2 class="text-sm font-bold text-[#2A113D]">تفاصيل الطلب</h2>
+        </div>
 
-          <!-- Right Sleeve slots -->
-          <div class="mb-4 p-3 rounded-xl border border-gray-200 space-y-2">
-            <span class="text-xs font-bold text-[#1c1418] block">الكم الأيمن:</span>
-            <div class="grid grid-cols-3 gap-2 text-center">
-              <div>
-                <span class="text-[10px] text-gray-500 block mb-1">أعلى الكم</span>
-                <button type="button" onclick="selectSleeveSlot('right', 'top')" class="w-full py-1.5 rounded border border-gray-300 text-xs hover:border-[#5a1530]">تحديد</button>
-              </div>
-              <div>
-                <span class="text-[10px] text-gray-500 block mb-1">وسط الكم</span>
-                <button type="button" onclick="selectSleeveSlot('right', 'middle')" class="w-full py-1.5 rounded border border-gray-300 text-xs hover:border-[#5a1530]">تحديد</button>
-              </div>
-              <div>
-                <span class="text-[10px] text-gray-500 block mb-1">أسفل الكم</span>
-                <button type="button" onclick="selectSleeveSlot('right', 'bottom')" class="w-full py-1.5 rounded border border-gray-300 text-xs hover:border-[#5a1530]">تحديد</button>
-              </div>
+        <!-- Selected Jacket Mini Card -->
+        <div class="rounded-xl border border-[#eadcf0] bg-[#fdf9ff] p-2.5 flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5">
+            <div id="summary-jacket-thumb" class="h-11 w-11 rounded-lg bg-white border border-[#eadcf0] p-1 shrink-0 flex items-center justify-center"></div>
+            <div>
+              <span class="block text-xs font-bold text-[#2A113D]">جاكيت فردي</span>
+              <span id="summary-card-size-hint" class="block text-[11px] text-taupe">اختاري المقاس</span>
             </div>
           </div>
+          <span id="summary-unit-price" class="text-xs font-bold text-[#2A113D] shrink-0">190 ر.س</span>
+        </div>
 
-          <!-- Left Sleeve slots -->
-          <div class="mb-4 p-3 rounded-xl border border-gray-200 space-y-2">
-            <span class="text-xs font-bold text-[#1c1418] block">الكم الأيسر:</span>
-            <div class="grid grid-cols-3 gap-2 text-center">
-              <div>
-                <span class="text-[10px] text-gray-500 block mb-1">أعلى الكم</span>
-                <button type="button" onclick="selectSleeveSlot('left', 'top')" class="w-full py-1.5 rounded border border-gray-300 text-xs hover:border-[#5a1530]">تحديد</button>
-              </div>
-              <div>
-                <span class="text-[10px] text-gray-500 block mb-1">وسط الكم</span>
-                <button type="button" onclick="selectSleeveSlot('left', 'middle')" class="w-full py-1.5 rounded border border-gray-300 text-xs hover:border-[#5a1530]">تحديد</button>
-              </div>
-              <div>
-                <span class="text-[10px] text-gray-500 block mb-1">أسفل الكم</span>
-                <button type="button" onclick="selectSleeveSlot('left', 'bottom')" class="w-full py-1.5 rounded border border-gray-300 text-xs hover:border-[#5a1530]">تحديد</button>
-              </div>
-            </div>
+        <!-- Live Specifications List -->
+        <div class="space-y-2 text-xs border-b border-[#f0e4f6] pb-3">
+          <div class="flex items-center justify-between">
+            <span class="text-taupe">المقاس</span>
+            <span id="summary-size" class="font-bold text-rose-600">لم يُحدّد</span>
           </div>
-
-          <!-- Patch Library Palette -->
-          <div class="pt-2">
-            <span class="text-xs font-bold text-gray-700 block mb-2">مكتبة الرقع والشعارات:</span>
-            <div class="flex flex-wrap gap-2 max-h-48 overflow-y-auto p-1 border rounded-lg bg-gray-50">
-              {% for p in patches %}
-                <button type="button" id="lib-patch-{{ p.id }}" onclick="applyPatchToSelectedSlot('{{ p.image.url }}', '{{ p.id }}')" class="h-12 w-12 p-1 rounded-lg border border-gray-200 bg-white hover:border-[#5a1530] overflow-hidden shadow-sm" title="{{ p.name }}">
-                  <img src="{{ p.image.url }}" alt="{{ p.name }}" class="h-full w-full object-contain">
-                </button>
-              {% empty %}
-                <p class="text-xs text-gray-500 p-3">لا توجد رقع في المكتبة حالياً.</p>
-              {% endfor %}
-            </div>
+          <div class="flex items-center justify-between">
+            <span class="text-taupe">الجسم</span>
+            <span id="summary-body" class="font-bold text-[#2A113D]">قطن - أسود</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-taupe">الأكمام</span>
+            <span id="summary-sleeves" class="font-bold text-[#2A113D]">قطن - أبيض</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-taupe">نقشة المطاط</span>
+            <span id="summary-ribbing" class="font-bold text-[#2A113D]">أسود</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-taupe">الاسم على الظهر</span>
+            <span id="summary-back-name" class="font-bold text-[#2A113D]">—</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-taupe">الباتشات</span>
+            <span id="summary-patches" class="font-bold text-[#2A113D]">لا يوجد</span>
           </div>
         </div>
 
-        <div class="pt-4 flex justify-between">
-          <button type="button" data-step-nav="3" class="rounded-lg border border-gray-300 px-4 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50">&rarr; السابق</button>
-          <button type="button" data-step-nav="5" class="rounded-lg bg-[#5a1530] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#40101f]">التالي: المقاس والإنهاء &larr;</button>
-        </div>
-      </div>
-
-      <!-- ================= STEP 5: SIZING & FINISHING ================= -->
-      <div data-step-panel="5" class="space-y-6 hidden">
-        <div>
-          <h3 class="text-sm font-bold text-[#1c1418] mb-3">5. المقاس وتفاصيل الإنهاء</h3>
-
-          <!-- Size buttons -->
-          <div class="mb-5">
-            <label class="text-xs font-bold text-gray-700 block mb-2">حددي مقاس الجاكيت:</label>
-            <div class="grid grid-cols-6 gap-2">
-              {% for s in "XS,S,M,L,XL,2XL"|make_list %}
-                <button type="button" data-size-btn data-size="{{ s }}" class="py-2.5 rounded-lg border border-gray-300 text-xs font-bold text-gray-700 {% if s == 'M' %}bg-plum text-paper{% endif %}">
-                  {{ s }}
-                </button>
-              {% endfor %}
-            </div>
-          </div>
-
-          <!-- Inner print option -->
-          <div class="rounded-xl border border-gray-200 p-4 mb-4">
-            <label class="flex items-center gap-3 cursor-pointer">
-              <input type="checkbox" id="inner-print-toggle" class="h-4 w-4 rounded text-[#5a1530] focus:ring-[#5a1530]">
-              <div>
-                <span class="text-xs font-bold text-[#1c1418]">طباعة عبارة أو ذكرى داخل البطانة (+30 ر.س)</span>
-                <span class="block text-[11px] text-gray-500">طباعة حريرية أنيقة ومخفية داخل الجاكيت</span>
-              </div>
-            </label>
-            <div data-inner-print-panel class="hidden mt-3 pt-3 border-t border-gray-100">
-              <input type="text" id="inner-print-text" placeholder="اكتبي العبارة للبطانة الداخلية..." class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-[#5a1530]">
-            </div>
-          </div>
-
-          <!-- Additional Notes -->
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">ملاحظات لفريق الخياطة والتطريز:</label>
-            <textarea id="customizer-notes" rows="3" placeholder="أي تعليمات أو مقاسات خاصة..." class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-[#5a1530]"></textarea>
+        <!-- Price Breakdown -->
+        <div class="rounded-xl bg-[#fdf9ff] p-3 space-y-1.5 border border-[#f0e4f6]">
+          <span class="block text-[11px] font-bold text-[#2A113D] mb-1">تفصيل السعر</span>
+          <div id="price-breakdown" class="space-y-1">
+            <!-- Populated by JS -->
           </div>
         </div>
 
-        <div class="pt-4 flex justify-between">
-          <button type="button" data-step-nav="4" class="rounded-lg border border-gray-300 px-4 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50">&rarr; السابق</button>
-          <button type="button" id="final-add-to-cart-btn" onclick="addToCart()" class="rounded-lg bg-[#5a1530] px-8 py-3 text-sm font-bold text-white shadow-lg hover:bg-[#40101f] active:scale-95 transition">
-            اعتماد وإضافة للسلة 🛍️
+        <!-- Grand Total -->
+        <div class="pt-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-[#2A113D]">إجمالي الطلب</span>
+            <span id="price-display" class="text-lg font-black text-[#2A113D]">190 ر.س</span>
+          </div>
+          <p class="text-[10.5px] text-taupe mt-1">الشحن يُحسب مرة واحدة عند إتمام الطلب في السلة</p>
+        </div>
+
+        <!-- Quantity & Add to Cart -->
+        <div class="space-y-2.5 pt-1">
+          <div class="flex items-center justify-between rounded-xl border border-[#eadcf0] px-3 py-1.5 bg-[#fdf9ff]">
+            <span class="text-xs font-bold text-taupe">الكمية:</span>
+            <input type="number" id="order-quantity" value="1" min="1" max="500"
+                   class="w-16 text-center text-xs font-bold text-[#2A113D] bg-transparent outline-none">
+          </div>
+          <button type="button" id="add-to-cart-btn" class="studio-primary-btn">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            <span>إضافة إلى السلة</span>
           </button>
         </div>
       </div>
 
     </div>
-
   </div>
 </div>
+
+<!-- Zone Editor Dialog (opens when clicking any dashed + hotspot) -->
+<dialog id="zone-editor-dialog" class="rounded-2xl border border-[#eadcf0] bg-white p-0 shadow-2xl w-[92vw] max-w-md m-auto font-maison text-[#2A113D]">
+  <div class="flex items-center justify-between border-b border-[#f0e4f6] px-5 py-3.5">
+    <h3 id="zone-dialog-title" class="text-sm font-bold text-[#2A113D]">تخصيص الموضع</h3>
+    <button type="button" onclick="closeZoneDialog()" class="rounded-lg p-1 text-taupe hover:bg-[#f7ebfb] hover:text-[#2A113D] cursor-pointer" aria-label="إغلاق">
+      <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div id="zone-dialog-body" class="p-5"></div>
+</dialog>
 {% endblock %}
 
 {% block extra_js %}
-<!-- 1. Load raw SVG strings -->
+<!-- 1. Load raw SVG strings & metadata -->
+<div id="yara-fonts-store" class="hidden">
+  {% for f in fonts %}
+    <span data-font-item data-name="{{ f.name }}" data-family="{{ f.font_family }}" data-arabic="{{ f.is_arabic|yesno:'true,false' }}"></span>
+  {% empty %}
+    <span data-font-item data-name="Tajawal" data-family="Tajawal" data-arabic="true"></span>
+    <span data-font-item data-name="Playfair Display" data-family="Playfair Display" data-arabic="false"></span>
+  {% endfor %}
+</div>
+<div id="yara-patches-store" class="hidden">
+  {% for p in patches %}
+    <span data-patch-item data-id="{{ p.id }}" data-name="{{ p.name }}" data-category="{{ p.category }}" data-url="{{ p.image.url }}"></span>
+  {% endfor %}
+</div>
+
 <script src="{% static 'js/jacket-svgs.js' %}"></script>
 <script>
-  // Populate the hidden template elements so customizer.js loads them cleanly
-  document.getElementById('raw-svg-front').innerHTML = JACKET_SVG_FRONT;
-  document.getElementById('raw-svg-back').innerHTML = JACKET_SVG_BACK;
+  // Note: in jacket-svgs.js, JACKET_SVG_BACK contains the front buttons & pockets, while JACKET_SVG_FRONT is the smooth back view.
+  document.getElementById('raw-svg-front').innerHTML = JACKET_SVG_BACK;
+  document.getElementById('raw-svg-back').innerHTML = JACKET_SVG_FRONT;
   document.getElementById('raw-svg-right').innerHTML = JACKET_SVG_RIGHT;
   document.getElementById('raw-svg-left').innerHTML = JACKET_SVG_LEFT;
+
+  window.YARA_FONTS = Array.from(document.querySelectorAll('#yara-fonts-store [data-font-item]')).map(function (el) {
+    return {
+      name: el.dataset.name,
+      family: el.dataset.family,
+      is_arabic: el.dataset.arabic === 'true'
+    };
+  });
+
+  window.YARA_PATCHES = Array.from(document.querySelectorAll('#yara-patches-store [data-patch-item]')).map(function (el) {
+    return {
+      id: el.dataset.id,
+      name: el.dataset.name,
+      category: el.dataset.category,
+      image_url: el.dataset.url
+    };
+  });
 </script>
 
-<!-- 2. Load customizer engine script -->
+<!-- 2. Load customizer studio engine -->
 <script src="{% static 'js/customizer.js' %}"></script>
-
-<script>
-  let activeSleeveTarget = { view: 'right', zone: 'top' };
-
-  function selectSleeveSlot(view, zone) {
-    activeSleeveTarget = { view, zone };
-    showToast(`تم اختيار ${view === 'right' ? 'الكم الأيمن' : 'الكم الأيسر'} (${zone})، اختاري رقعة من الأسفل`);
-  }
-
-  function applyPatchToSelectedSlot(url, id) {
-    if (!activeSleeveTarget.view || !activeSleeveTarget.zone) return;
-    STATE.sleeves[activeSleeveTarget.view] = STATE.sleeves[activeSleeveTarget.view] || {};
-    STATE.sleeves[activeSleeveTarget.view][activeSleeveTarget.zone] = { url, id };
-    refreshPreview();
-    showToast('تمت إضافة الرقعة بنجاح!');
-  }
-</script>
 {% endblock %}
