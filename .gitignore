@@ -16,7 +16,8 @@ env/
 *.log
 *.pot
 db.sqlite3
-media/
+**/media/receipts/
+**/media/customizer_uploads/
 
 # Static collected files
 staticfiles/
