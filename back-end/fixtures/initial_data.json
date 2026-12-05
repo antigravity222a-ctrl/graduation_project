@@ -66,7 +66,7 @@
     "name": "جاكيت التخرج المخصص (سينيور)",
     "slug": "senior-jacket",
     "category": 2,
-    "description": "جاكيت التخرج الأيقوني (Varsity Jacket) من يارا. يمكنكِ اختيار الخامات والألوان والتطريزات الخاصة بكِ عبر مصممنا التفاعلي أو الانضمام لدفعتكِ.",
+    "description": "جاكيت التخرج الأيقوني (Varsity Jacket) من أسيل. يمكنكِ اختيار الخامات والألوان والتطريزات الخاصة بكِ عبر مصممنا التفاعلي أو الانضمام لدفعتكِ.",
     "base_price": "190.00",
     "is_customizable": true,
     "is_featured": true,
@@ -103,10 +103,10 @@
   "model": "store.product",
   "pk": 3,
   "fields": {
-    "name": "هودي التخرج بتطريز الاسم",
+    "name": "هودي السينيور",
     "slug": "senior-hoodie",
     "category": 3,
-    "description": "هودي سينيور ناعم ودافئ مصنوع من القطن العالي الجودة، مطرز بعبارة السينيور والاسم وسنة 2026.",
+    "description": "هودي السينيور بألوان متعددة، مع إمكانية تخصيص الهودي الخاص بكِ وإضافة الباتشات التي تحبينها.",
     "base_price": "150.00",
     "is_customizable": false,
     "is_featured": true,
@@ -116,7 +116,7 @@
     "care_instructions": [],
     "features": [],
     "created_at": "2026-11-19T22:23:23.799Z",
-    "updated_at": "2026-11-19T22:23:23.799Z"
+    "updated_at": "2026-11-28T18:42:06.785Z"
   }
 },
 {
@@ -157,6 +157,426 @@
     "features": [],
     "created_at": "2026-11-19T22:23:23.823Z",
     "updated_at": "2026-11-27T19:22:00.129Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 27,
+  "fields": {
+    "name": "طقم تخرج ملكي أسود فاخر",
+    "slug": "graduation-set-black",
+    "category": 1,
+    "description": "طقم تخرج متكامل باللون الأسود الملكي مع وشاح مطرز بالذهبي وقبعة تخرج أنيقة.",
+    "base_price": "280.00",
+    "is_customizable": false,
+    "is_featured": true,
+    "is_published": true,
+    "sort_order": 2,
+    "size_chart_data": {},
+    "care_instructions": [],
+    "features": [],
+    "created_at": "2026-12-03T15:22:21.332Z",
+    "updated_at": "2026-12-03T15:22:21.332Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 28,
+  "fields": {
+    "name": "طقم تخرج ملكي برغندي",
+    "slug": "graduation-set-burgundy",
+    "category": 1,
+    "description": "طقم تخرج باللون البرغندي الفاخر مع تطريز الاسم وسنة التخرج بخيوط لامعة.",
+    "base_price": "280.00",
+    "is_customizable": false,
+    "is_featured": true,
+    "is_published": true,
+    "sort_order": 3,
+    "size_chart_data": {},
+    "care_instructions": [],
+    "features": [],
+    "created_at": "2026-12-03T15:22:21.356Z",
+    "updated_at": "2026-12-03T15:22:21.356Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 29,
+  "fields": {
+    "name": "طقم تخرج باللون الليلكي الغامق",
+    "slug": "graduation-set-plum",
+    "category": 1,
+    "description": "طقم تخرج أنيق بدرجة الليلكي الملكي، يشمل العباية والوشاح والقبعة بتطريز حسب الطلب.",
+    "base_price": "290.00",
+    "is_customizable": false,
+    "is_featured": true,
+    "is_published": true,
+    "sort_order": 4,
+    "size_chart_data": {},
+    "care_instructions": [],
+    "features": [],
+    "created_at": "2026-12-03T15:22:21.377Z",
+    "updated_at": "2026-12-03T15:22:21.377Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 30,
+  "fields": {
+    "name": "طقم تخرج عاجي مطرز بالذهبي",
+    "slug": "graduation-set-ivory",
+    "category": 1,
+    "description": "طقم تخرج راقٍ باللون العاجي الناعم مع تفاصيل تطريز ذهبية وقبعة متناسقة.",
+    "base_price": "300.00",
+    "is_customizable": false,
+    "is_featured": true,
+    "is_published": true,
+    "sort_order": 5,
+    "size_chart_data": {},
+    "care_instructions": [],
+    "features": [],
+    "created_at": "2026-12-03T15:22:21.398Z",
+    "updated_at": "2026-12-03T15:22:21.398Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 31,
+  "fields": {
+    "name": "طقم تخرج كحلي ملكي",
+    "slug": "graduation-set-navy",
+    "category": 1,
+    "description": "طقم تخرج متكامل باللون الكحلي الكلاسيكي مع وشاح مطرز بالاسم وسنة التخرج.",
+    "base_price": "280.00",
+    "is_customizable": false,
+    "is_featured": true,
+    "is_published": true,
+    "sort_order": 6,
+    "size_chart_data": {},
+    "care_instructions": [],
+    "features": [],
+    "created_at": "2026-12-03T15:22:21.421Z",
+    "updated_at": "2026-12-03T15:22:21.421Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 32,
+  "fields": {
+    "name": "طقم تخرج بيج أنيق",
+    "slug": "graduation-set-beige",
+    "category": 1,
+    "description": "طقم تخرج عصري بدرجة البيج الهادئة مع خامات عالية الجودة وتطريز مخصص.",
+    "base_price": "280.00",
+    "is_customizable": false,
+    "is_featured": true,
+    "is_published": true,
+    "sort_order": 7,
+    "size_chart_data": {},
+    "care_instructions": [],
+    "features": [],
+    "created_at": "2026-12-03T15:22:21.443Z",
+    "updated_at": "2026-12-03T15:22:21.443Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 33,
+  "fields": {
+    "name": "جاكيت سينيور العودي 2027",
+    "slug": "senior-jacket-rose",
+    "category": 2,
+    "description": "جاكيت سينيور فخم بتفاصيل عودي ووردي مع إمكانية تخصيص الاسم والباتشات.",
+    "base_price": "220.00",
+    "is_customizable": true,
+    "is_featured": true,
+    "is_published": true,
+    "sort_order": 2,
+    "size_chart_data": {},
+    "care_instructions": [],
+    "features": [],
+    "created_at": "2026-12-03T15:22:21.463Z",
+    "updated_at": "2026-12-03T15:22:21.463Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 34,
+  "fields": {
+    "name": "جاكيت سينيور بيبي بينك 2027",
+    "slug": "senior-jacket-pink",
+    "category": 2,
+    "description": "جاكيت سينيور بتصميم بيبي بينك جذاب وتطريز بارز للاسم وسنة التخرج.",
+    "base_price": "220.00",
+    "is_customizable": true,
+    "is_featured": true,
+    "is_published": true,
+    "sort_order": 3,
+    "size_chart_data": {},
+    "care_instructions": [],
+    "features": [],
+    "created_at": "2026-12-03T15:22:21.485Z",
+    "updated_at": "2026-12-03T15:22:21.485Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 35,
+  "fields": {
+    "name": "جاكيت سينيور رصاصي 2027",
+    "slug": "senior-jacket-grey",
+    "category": 2,
+    "description": "جاكيت سينيور عملي باللون الأسود والرصاصي مع أكمام جلد وتطريز مخصص.",
+    "base_price": "220.00",
+    "is_customizable": true,
+    "is_featured": true,
+    "is_published": true,
+    "sort_order": 4,
+    "size_chart_data": {},
+    "care_instructions": [],
+    "features": [],
+    "created_at": "2026-12-03T15:22:21.505Z",
+    "updated_at": "2026-12-03T15:22:21.505Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 36,
+  "fields": {
+    "name": "جاكيت سينيور الكحلي 2027",
+    "slug": "senior-jacket-navy",
+    "category": 2,
+    "description": "جاكيت سينيور كحلي بأكمام فاخرة وتفاصيل تطريز دقيقة تدوم طويلاً.",
+    "base_price": "220.00",
+    "is_customizable": true,
+    "is_featured": true,
+    "is_published": true,
+    "sort_order": 5,
+    "size_chart_data": {},
+    "care_instructions": [],
+    "features": [],
+    "created_at": "2026-12-03T15:22:21.526Z",
+    "updated_at": "2026-12-03T15:22:21.526Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 37,
+  "fields": {
+    "name": "جاكيت سينيور مطرز بالاسم",
+    "slug": "senior-jacket-script",
+    "category": 2,
+    "description": "جاكيت سينيور بخطوط تطريز فنية في الخلف والأكمام مع اختيار الباتشات.",
+    "base_price": "230.00",
+    "is_customizable": true,
+    "is_featured": true,
+    "is_published": true,
+    "sort_order": 6,
+    "size_chart_data": {},
+    "care_instructions": [],
+    "features": [],
+    "created_at": "2026-12-03T15:22:21.548Z",
+    "updated_at": "2026-12-03T15:22:21.548Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 38,
+  "fields": {
+    "name": "هودي السينيور ألوان محايدة",
+    "slug": "senior-hoodie-neutrals",
+    "category": 3,
+    "description": "هودي قطن 100% دافئ بألوان محايدة أنيقة وتطريز مخصص للدفعة.",
+    "base_price": "150.00",
+    "is_customizable": false,
+    "is_featured": true,
+    "is_published": true,
+    "sort_order": 2,
+    "size_chart_data": {},
+    "care_instructions": [],
+    "features": [],
+    "created_at": "2026-12-03T15:22:21.569Z",
+    "updated_at": "2026-12-03T15:22:21.569Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 39,
+  "fields": {
+    "name": "هودي السينيور متعدد الألوان",
+    "slug": "senior-hoodie-colors",
+    "category": 3,
+    "description": "هودي سينيور بخيارات ألوان متنوعة وتطريز اسم الخريجة على الصدر أو الظهر.",
+    "base_price": "150.00",
+    "is_customizable": false,
+    "is_featured": true,
+    "is_published": true,
+    "sort_order": 3,
+    "size_chart_data": {},
+    "care_instructions": [],
+    "features": [],
+    "created_at": "2026-12-03T15:22:21.591Z",
+    "updated_at": "2026-12-03T15:22:21.591Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 40,
+  "fields": {
+    "name": "هودي السينيور بتطريز الاسم",
+    "slug": "senior-hoodie-embroidery",
+    "category": 3,
+    "description": "هودي تخرج مبطن وناعم مع تطريز عالي الجودة للاسم والشعار.",
+    "base_price": "165.00",
+    "is_customizable": false,
+    "is_featured": true,
+    "is_published": true,
+    "sort_order": 4,
+    "size_chart_data": {},
+    "care_instructions": [],
+    "features": [],
+    "created_at": "2026-12-03T15:22:21.613Z",
+    "updated_at": "2026-12-03T15:22:21.613Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 41,
+  "fields": {
+    "name": "هودي السينيور الكلاسيكي 2026",
+    "slug": "senior-hoodie-classic",
+    "category": 3,
+    "description": "تصميم كلاسيكي مريح من القطن الفاخر لإطلالة تخرج يومية أنيقة.",
+    "base_price": "155.00",
+    "is_customizable": false,
+    "is_featured": true,
+    "is_published": true,
+    "sort_order": 5,
+    "size_chart_data": {},
+    "care_instructions": [],
+    "features": [],
+    "created_at": "2026-12-03T15:22:21.635Z",
+    "updated_at": "2026-12-03T15:22:21.635Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 42,
+  "fields": {
+    "name": "قبعة ووشاح تخرج أسود مطرز",
+    "slug": "cap-sash-black",
+    "category": 4,
+    "description": "قبعة تخرج ووشاح مخمل أسود مطرز بالاسم وسنة التخرج بخيوط ذهبية.",
+    "base_price": "95.00",
+    "is_customizable": false,
+    "is_featured": true,
+    "is_published": true,
+    "sort_order": 2,
+    "size_chart_data": {},
+    "care_instructions": [],
+    "features": [],
+    "created_at": "2026-12-03T15:22:21.661Z",
+    "updated_at": "2026-12-03T15:22:21.661Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 43,
+  "fields": {
+    "name": "قبعة ووشاح تخرج برغندي",
+    "slug": "cap-sash-burgundy",
+    "category": 4,
+    "description": "وشاح وقبعة تخرج باللون البرغندي الفخم مع تطريز خاص بالخريجة.",
+    "base_price": "95.00",
+    "is_customizable": false,
+    "is_featured": true,
+    "is_published": true,
+    "sort_order": 3,
+    "size_chart_data": {},
+    "care_instructions": [],
+    "features": [],
+    "created_at": "2026-12-03T15:22:21.684Z",
+    "updated_at": "2026-12-03T15:22:21.684Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 44,
+  "fields": {
+    "name": "قبعة ووشاح تخرج كحلي",
+    "slug": "cap-sash-navy",
+    "category": 4,
+    "description": "طقم قبعة ووشاح كحلي بتصميم أنيق وثبات مريح يوم التخرج.",
+    "base_price": "95.00",
+    "is_customizable": false,
+    "is_featured": true,
+    "is_published": true,
+    "sort_order": 4,
+    "size_chart_data": {},
+    "care_instructions": [],
+    "features": [],
+    "created_at": "2026-12-03T15:22:21.706Z",
+    "updated_at": "2026-12-03T15:22:21.706Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 45,
+  "fields": {
+    "name": "بروش النجمة البنفسجية",
+    "slug": "brooch-purple-star",
+    "category": 5,
+    "description": "بروش تخرج بتصميم نجمة بنفسجية أنيقة مع اسم الخريجة وسنة التخرج.",
+    "base_price": "25.00",
+    "is_customizable": false,
+    "is_featured": true,
+    "is_published": true,
+    "sort_order": 2,
+    "size_chart_data": {},
+    "care_instructions": [],
+    "features": [],
+    "created_at": "2026-12-03T15:22:21.727Z",
+    "updated_at": "2026-12-03T15:22:21.727Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 46,
+  "fields": {
+    "name": "بروش المستطيل المخصص",
+    "slug": "brooch-rectangle",
+    "category": 5,
+    "description": "بروش أكريليك فاخر بشكل مستطيل مزين بقبعة التخرج والاسم.",
+    "base_price": "25.00",
+    "is_customizable": false,
+    "is_featured": true,
+    "is_published": true,
+    "sort_order": 3,
+    "size_chart_data": {},
+    "care_instructions": [],
+    "features": [],
+    "created_at": "2026-12-03T15:22:21.751Z",
+    "updated_at": "2026-12-03T15:22:21.751Z"
+  }
+},
+{
+  "model": "store.product",
+  "pk": 47,
+  "fields": {
+    "name": "بروش تخرج اللؤلؤة",
+    "slug": "brooch-pearl",
+    "category": 5,
+    "description": "بروش تخرج فاخر بلمسات لؤلؤية ناعمة يناسب الروب والوشاح والجاكيت.",
+    "base_price": "30.00",
+    "is_customizable": false,
+    "is_featured": true,
+    "is_published": true,
+    "sort_order": 4,
+    "size_chart_data": {},
+    "care_instructions": [],
+    "features": [],
+    "created_at": "2026-12-03T15:22:21.772Z",
+    "updated_at": "2026-12-03T15:22:21.772Z"
   }
 },
 {
@@ -322,6 +742,565 @@
     "alt_text": "هودي التخرج الفاخر",
     "is_main": true,
     "sort_order": 0
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 37,
+  "fields": {
+    "product": 27,
+    "image": "products/set-black-CHgE9y5l.jpg",
+    "alt_text": "طقم تخرج ملكي أسود فاخر",
+    "is_main": true,
+    "sort_order": 1
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 38,
+  "fields": {
+    "product": 28,
+    "image": "products/set-burgundy-B7xHAYPP.jpg",
+    "alt_text": "طقم تخرج ملكي برغندي",
+    "is_main": true,
+    "sort_order": 1
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 39,
+  "fields": {
+    "product": 29,
+    "image": "products/set-plum-Db8miqDc.jpg",
+    "alt_text": "طقم تخرج باللون الليلكي الغامق",
+    "is_main": true,
+    "sort_order": 1
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 40,
+  "fields": {
+    "product": 30,
+    "image": "products/set-ivory-DaCVOhLC.jpg",
+    "alt_text": "طقم تخرج عاجي مطرز بالذهبي",
+    "is_main": true,
+    "sort_order": 1
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 41,
+  "fields": {
+    "product": 31,
+    "image": "products/set-navy-BNxC4F6e.jpg",
+    "alt_text": "طقم تخرج كحلي ملكي",
+    "is_main": true,
+    "sort_order": 1
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 42,
+  "fields": {
+    "product": 32,
+    "image": "products/set-beige-Ca18rppW.jpg",
+    "alt_text": "طقم تخرج بيج أنيق",
+    "is_main": true,
+    "sort_order": 1
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 43,
+  "fields": {
+    "product": 33,
+    "image": "products/jacket-rose-BpKq2t-Q.jpg",
+    "alt_text": "جاكيت سينيور العودي 2027",
+    "is_main": true,
+    "sort_order": 1
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 44,
+  "fields": {
+    "product": 34,
+    "image": "products/jacket-pink-X3Ncas7a.jpg",
+    "alt_text": "جاكيت سينيور بيبي بينك 2027",
+    "is_main": true,
+    "sort_order": 1
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 45,
+  "fields": {
+    "product": 35,
+    "image": "products/jacket-grey-DSHEnBWQ.jpg",
+    "alt_text": "جاكيت سينيور رصاصي 2027",
+    "is_main": true,
+    "sort_order": 1
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 46,
+  "fields": {
+    "product": 36,
+    "image": "products/jacket-navy-6noKTexC.jpg",
+    "alt_text": "جاكيت سينيور الكحلي 2027",
+    "is_main": true,
+    "sort_order": 1
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 47,
+  "fields": {
+    "product": 37,
+    "image": "products/jacket-script-D_oxgz7C.jpg",
+    "alt_text": "جاكيت سينيور مطرز بالاسم",
+    "is_main": true,
+    "sort_order": 1
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 48,
+  "fields": {
+    "product": 38,
+    "image": "products/hoodie-neutrals-DvDgdixo.jpg",
+    "alt_text": "هودي السينيور ألوان محايدة",
+    "is_main": true,
+    "sort_order": 1
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 49,
+  "fields": {
+    "product": 39,
+    "image": "products/hoodie-colors-CHJUAiQV.jpg",
+    "alt_text": "هودي السينيور متعدد الألوان",
+    "is_main": true,
+    "sort_order": 1
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 50,
+  "fields": {
+    "product": 40,
+    "image": "products/hoodie-embroidery-CKayWVXJ.jpg",
+    "alt_text": "هودي السينيور بتطريز الاسم",
+    "is_main": true,
+    "sort_order": 1
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 51,
+  "fields": {
+    "product": 41,
+    "image": "products/hero-hoodie-ChVnCev6.jpg",
+    "alt_text": "هودي السينيور الكلاسيكي 2026",
+    "is_main": true,
+    "sort_order": 1
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 52,
+  "fields": {
+    "product": 42,
+    "image": "products/cap-sash-black-BCLxICRV.jpg",
+    "alt_text": "قبعة ووشاح تخرج أسود مطرز",
+    "is_main": true,
+    "sort_order": 1
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 53,
+  "fields": {
+    "product": 43,
+    "image": "products/cap-sash-burgundy-DlONvQY1.jpg",
+    "alt_text": "قبعة ووشاح تخرج برغندي",
+    "is_main": true,
+    "sort_order": 1
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 54,
+  "fields": {
+    "product": 44,
+    "image": "products/cap-sash-navy-iJ-YOGt1.jpg",
+    "alt_text": "قبعة ووشاح تخرج كحلي",
+    "is_main": true,
+    "sort_order": 1
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 55,
+  "fields": {
+    "product": 45,
+    "image": "products/brooches-tray-DEMguCql.jpg",
+    "alt_text": "بروش النجمة البنفسجية",
+    "is_main": true,
+    "sort_order": 1
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 56,
+  "fields": {
+    "product": 46,
+    "image": "products/cat-accessories.jpg",
+    "alt_text": "بروش المستطيل المخصص",
+    "is_main": true,
+    "sort_order": 1
+  }
+},
+{
+  "model": "store.productimage",
+  "pk": 57,
+  "fields": {
+    "product": 47,
+    "image": "products/yara-card-accessories.webp",
+    "alt_text": "بروش تخرج اللؤلؤة",
+    "is_main": true,
+    "sort_order": 1
+  }
+},
+{
+  "model": "customizer.pricingconfig",
+  "pk": "base_per_jacket",
+  "fields": {
+    "value": "190.00",
+    "description": "سعر الجاكيت الأساسي للقطعة الفردية"
+  }
+},
+{
+  "model": "customizer.pricingconfig",
+  "pk": "custom_patch_price",
+  "fields": {
+    "value": "10.00",
+    "description": "سعر رفع الشعار المخصص الإضافي"
+  }
+},
+{
+  "model": "customizer.pricingconfig",
+  "pk": "glitter_extra",
+  "fields": {
+    "value": "30.00",
+    "description": "تطريز بخيوط الجليتر اللامعة"
+  }
+},
+{
+  "model": "customizer.pricingconfig",
+  "pk": "inner_print",
+  "fields": {
+    "value": "30.00",
+    "description": "طباعة البطانة الداخلية"
+  }
+},
+{
+  "model": "customizer.pricingconfig",
+  "pk": "leather_body",
+  "fields": {
+    "value": "0.00",
+    "description": "إضافة خامة الجلد لجسم الجاكيت"
+  }
+},
+{
+  "model": "customizer.pricingconfig",
+  "pk": "library_free_count",
+  "fields": {
+    "value": "3.00",
+    "description": "عدد الرقع المجانية لكل جاكيت"
+  }
+},
+{
+  "model": "customizer.pricingconfig",
+  "pk": "library_patch_price",
+  "fields": {
+    "value": "10.00",
+    "description": "سعر الرقعة الإضافية من المكتبة"
+  }
+},
+{
+  "model": "customizer.pricingconfig",
+  "pk": "member_custom_shared",
+  "fields": {
+    "value": "20.00",
+    "description": "تخصيص رقعة فردية في طلب الدفعة"
+  }
+},
+{
+  "model": "customizer.pricingconfig",
+  "pk": "shipping_local",
+  "fields": {
+    "value": "30.00",
+    "description": "تكلفة الشحن المحلي القياسي"
+  }
+},
+{
+  "model": "customizer.pricingconfig",
+  "pk": "tier_15_29",
+  "fields": {
+    "value": "170.00",
+    "description": "شريحة 15 - 29 قطعة"
+  }
+},
+{
+  "model": "customizer.pricingconfig",
+  "pk": "tier_2_6",
+  "fields": {
+    "value": "190.00",
+    "description": "شريحة 1 - 6 قطع"
+  }
+},
+{
+  "model": "customizer.pricingconfig",
+  "pk": "tier_30_60",
+  "fields": {
+    "value": "165.00",
+    "description": "شريحة 30 فأكثر للطلبات الجماعية"
+  }
+},
+{
+  "model": "customizer.pricingconfig",
+  "pk": "tier_7_14",
+  "fields": {
+    "value": "180.00",
+    "description": "شريحة 7 - 14 قطعة"
+  }
+},
+{
+  "model": "customizer.jacketcolor",
+  "pk": 1,
+  "fields": {
+    "material": "cotton",
+    "name": "أسود كلاسيكي",
+    "hex": "#1a1a1a",
+    "sort_order": 1,
+    "is_active": true
+  }
+},
+{
+  "model": "customizer.jacketcolor",
+  "pk": 2,
+  "fields": {
+    "material": "cotton",
+    "name": "خمري ملكي",
+    "hex": "#5a1530",
+    "sort_order": 2,
+    "is_active": true
+  }
+},
+{
+  "model": "customizer.jacketcolor",
+  "pk": 3,
+  "fields": {
+    "material": "cotton",
+    "name": "أوف وايت كريمي",
+    "hex": "#f5f5f5",
+    "sort_order": 3,
+    "is_active": true
+  }
+},
+{
+  "model": "customizer.jacketcolor",
+  "pk": 4,
+  "fields": {
+    "material": "cotton",
+    "name": "كحلي داكن",
+    "hex": "#10223e",
+    "sort_order": 4,
+    "is_active": true
+  }
+},
+{
+  "model": "customizer.jacketcolor",
+  "pk": 5,
+  "fields": {
+    "material": "cotton",
+    "name": "أخضر غامق",
+    "hex": "#1b3b2b",
+    "sort_order": 5,
+    "is_active": true
+  }
+},
+{
+  "model": "customizer.jacketcolor",
+  "pk": 6,
+  "fields": {
+    "material": "cotton",
+    "name": "وردي ناعم",
+    "hex": "#e8a5a5",
+    "sort_order": 6,
+    "is_active": true
+  }
+},
+{
+  "model": "customizer.jacketcolor",
+  "pk": 7,
+  "fields": {
+    "material": "leather",
+    "name": "أسود جلد فاخر",
+    "hex": "#1a1a1a",
+    "sort_order": 7,
+    "is_active": true
+  }
+},
+{
+  "model": "customizer.jacketcolor",
+  "pk": 8,
+  "fields": {
+    "material": "leather",
+    "name": "أوف وايت جلد فاخر",
+    "hex": "#f5f5f5",
+    "sort_order": 8,
+    "is_active": true
+  }
+},
+{
+  "model": "customizer.jacketcolor",
+  "pk": 9,
+  "fields": {
+    "material": "leather",
+    "name": "خمري جلد فاخر",
+    "hex": "#5a1530",
+    "sort_order": 9,
+    "is_active": true
+  }
+},
+{
+  "model": "customizer.jacketcolor",
+  "pk": 10,
+  "fields": {
+    "material": "leather",
+    "name": "كحلي جلد فاخر",
+    "hex": "#10223e",
+    "sort_order": 10,
+    "is_active": true
+  }
+},
+{
+  "model": "customizer.ribbingpattern",
+  "pk": 1,
+  "fields": {
+    "name": "خمري مع خطوط بيضاء",
+    "collar_hex": "#5a1530",
+    "cuffs_hex": "#5a1530",
+    "accent_hex": "#ffffff",
+    "preview_image": "",
+    "is_active": true
+  }
+},
+{
+  "model": "customizer.ribbingpattern",
+  "pk": 2,
+  "fields": {
+    "name": "أسود مع خطوط بيضاء",
+    "collar_hex": "#1a1a1a",
+    "cuffs_hex": "#1a1a1a",
+    "accent_hex": "#ffffff",
+    "preview_image": "",
+    "is_active": true
+  }
+},
+{
+  "model": "customizer.ribbingpattern",
+  "pk": 3,
+  "fields": {
+    "name": "كحلي مع خطوط كريمية",
+    "collar_hex": "#10223e",
+    "cuffs_hex": "#10223e",
+    "accent_hex": "#f5f5f5",
+    "preview_image": "",
+    "is_active": true
+  }
+},
+{
+  "model": "customizer.ribbingpattern",
+  "pk": 4,
+  "fields": {
+    "name": "خمري سادة",
+    "collar_hex": "#5a1530",
+    "cuffs_hex": "#5a1530",
+    "accent_hex": "#5a1530",
+    "preview_image": "",
+    "is_active": true
+  }
+},
+{
+  "model": "customizer.ribbingpattern",
+  "pk": 5,
+  "fields": {
+    "name": "أسود سادة",
+    "collar_hex": "#1a1a1a",
+    "cuffs_hex": "#1a1a1a",
+    "accent_hex": "#1a1a1a",
+    "preview_image": "",
+    "is_active": true
+  }
+},
+{
+  "model": "customizer.jacketfont",
+  "pk": 1,
+  "fields": {
+    "name": "خط تجوال العربي",
+    "font_family": "Tajawal",
+    "font_file": "",
+    "is_arabic": true,
+    "is_active": true
+  }
+},
+{
+  "model": "customizer.jacketfont",
+  "pk": 2,
+  "fields": {
+    "name": "خط الخط العربي الحديث (IBM Plex)",
+    "font_family": "IBM Plex Sans Arabic",
+    "font_file": "",
+    "is_arabic": true,
+    "is_active": true
+  }
+},
+{
+  "model": "customizer.jacketfont",
+  "pk": 3,
+  "fields": {
+    "name": "خط الثلث الكلاسيكي",
+    "font_family": "Amiri",
+    "font_file": "",
+    "is_arabic": true,
+    "is_active": true
+  }
+},
+{
+  "model": "customizer.jacketfont",
+  "pk": 4,
+  "fields": {
+    "name": "Playfair Varsity English",
+    "font_family": "Playfair Display",
+    "font_file": "",
+    "is_arabic": false,
+    "is_active": true
+  }
+},
+{
+  "model": "customizer.patchlibrary",
+  "pk": 1,
+  "fields": {
+    "name": "kdjs",
+    "category": "crests",
+    "image": "patches/library/Gemini_Generated_Image_fhtgjdfhtgjdfhtg_1.png",
+    "is_active": true
   }
 }
 ]
