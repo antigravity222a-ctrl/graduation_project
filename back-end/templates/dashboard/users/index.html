@@ -1,0 +1,94 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}المستخدمون والصلاحيات — لوحة تحكم YARA{% endblock %}
+
+{% block content %}
+<div style="display:flex;flex-direction:column;gap:1.25rem;">
+  <div>
+    <h1 style="margin:0;font-size:1.45rem;font-weight:800;">إدارة المستخدمين وفريق العمل</h1>
+    <p style="margin:0.2rem 0 0;font-size:0.84rem;color:var(--db-text-muted);">
+      استعراض حسابات العميلات وتعيين أدوار فريق العمل (`StaffAccount` RBAC).
+    </p>
+  </div>
+
+  <form method="GET" class="db-card" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:0.75rem;align-items:end;">
+    <div>
+      <label for="u-q" style="display:block;font-size:0.75rem;font-weight:700;color:var(--db-text-muted);margin-bottom:0.35rem;">بحث</label>
+      <input id="u-q" type="text" name="q" value="{{ query }}" class="db-input" placeholder="الاسم، البريد، اسم المستخدم...">
+    </div>
+    <div>
+      <label for="u-filter" style="display:block;font-size:0.75rem;font-weight:700;color:var(--db-text-muted);margin-bottom:0.35rem;">الفئة</label>
+      <select id="u-filter" name="filter" class="db-select">
+        <option value="all" {% if filter_type == 'all' %}selected{% endif %}>جميع الحسابات</option>
+        <option value="staff" {% if filter_type == 'staff' %}selected{% endif %}>فريق العمل فقط</option>
+        <option value="customers" {% if filter_type == 'customers' %}selected{% endif %}>العميلات فقط</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:0.5rem;">
+      <button type="submit" class="db-btn db-btn-primary" style="flex:1;">تصفية</button>
+      <a href="{% url 'dashboard:users_list' %}" class="db-btn">إعادة ضبط</a>
+    </div>
+  </form>
+
+  <div class="db-table-wrap">
+    <table class="db-table">
+      <thead>
+        <tr>
+          <th>المستخدم</th>
+          <th>الطلبات</th>
+          <th>الحالة</th>
+          <th>الدور الوظيفي (RBAC)</th>
+          <th>إدارة الحساب</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in page_obj %}
+          <tr>
+            <td>
+              <div style="font-weight:800;">{{ u.get_full_name|default:u.username }}</div>
+              <div style="font-size:0.74rem;color:var(--db-text-muted);">{{ u.email|default:u.username }}</div>
+            </td>
+            <td class="tabular-nums">{{ u.orders_count }}</td>
+            <td>
+              {% if u.is_active %}<span class="db-badge db-badge-success">نشط</span>{% else %}<span class="db-badge db-badge-danger">معطل</span>{% endif %}
+            </td>
+            <td>
+              {% if u.is_superuser %}
+                <span class="db-badge db-badge-primary">Superuser</span>
+              {% elif 'staff.manage' in staff_caps %}
+                <form method="POST" style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;margin:0;">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="set_staff_role">
+                  <input type="hidden" name="user_id" value="{{ u.id }}">
+                  <select name="role" class="db-select" style="width:auto;padding:0.3rem 0.5rem;font-size:0.76rem;">
+                    <option value="none">عميل (بدون صلاحية)</option>
+                    {% for rcode, rlabel in role_choices %}
+                      <option value="{{ rcode }}" {% if u.staff_account and u.staff_account.role == rcode and u.staff_account.active %}selected{% endif %}>{{ rlabel }}</option>
+                    {% endfor %}
+                  </select>
+                  <label style="font-size:0.72rem;"><input type="checkbox" name="staff_active" {% if not u.staff_account or u.staff_account.active %}checked{% endif %}> نشط</label>
+                  <button type="submit" class="db-btn" style="padding:0.25rem 0.6rem;font-size:0.74rem;">حفظ</button>
+                </form>
+              {% endif %}
+            </td>
+            <td>
+              {% if 'users.manage' in staff_caps and u != request.user %}
+                <form method="POST" style="margin:0;">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="toggle_active">
+                  <input type="hidden" name="user_id" value="{{ u.id }}">
+                  <button type="submit" class="db-btn {% if u.is_active %}db-btn-danger{% else %}db-btn-success{% endif %}" style="padding:0.3rem 0.65rem;font-size:0.74rem;">
+                    {% if u.is_active %}تعطيل{% else %}تفعيل{% endif %}
+                  </button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--db-text-muted);">لا يوجد مستخدمون مطابقون.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

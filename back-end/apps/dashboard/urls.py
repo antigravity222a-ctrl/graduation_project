@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views, views_phase_d
+from . import views, views_phase_d, views_phase_e
 
 app_name = 'dashboard'
 
@@ -11,6 +11,9 @@ urlpatterns = [
     path('group-orders/<int:group_id>/', views_phase_d.group_order_detail_view, name='group_order_detail'),
     path('catalog/', views_phase_d.catalog_view, name='catalog'),
     path('customizer/', views_phase_d.customizer_manage_view, name='customizer_manage'),
+    path('activity/', views_phase_e.activity_view, name='activity'),
+    path('users/', views_phase_e.users_list_view, name='users_list'),
+    path('settings/', views_phase_e.settings_view, name='settings'),
     path('api/search/', views.api_global_search, name='api_search'),
     path('api/notifications/', views.api_notifications, name='api_notifications'),
 ]

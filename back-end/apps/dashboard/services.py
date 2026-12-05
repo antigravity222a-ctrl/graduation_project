@@ -73,7 +73,7 @@ class DashboardService:
                     'type_label': 'مستخدم',
                     'title': u.get_full_name() or u.username,
                     'subtitle': u.email or u.username,
-                    'url': reverse('dashboard:overview'),
+                    'url': reverse('dashboard:users_list') + f'?q={u.username}',
                 })
 
         return results[:15]

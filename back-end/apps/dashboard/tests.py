@@ -276,3 +276,77 @@ class DashboardPhaseDTest(TestCase):
         resp = self.client.get(reverse('customizer:jacket_customizer'), {'draft_id': draft.id})
         self.assertEqual(resp.status_code, 200)
         self.assertIn('مسودة 1', resp.context['initial_draft_json'])
+
+
+class DashboardPhaseETest(TestCase):
+    def setUp(self):
+        self.client = Client()
+        self.admin_user = User.objects.create_user(username='admin_e', password='pass123456')
+        StaffAccount.objects.create(user=self.admin_user, role='admin', active=True)
+
+        self.reviewer_user = User.objects.create_user(username='rev_e', password='pass123456')
+        StaffAccount.objects.create(user=self.reviewer_user, role='reviewer', active=True)
+
+        self.customer = User.objects.create_user(username='cust_e', password='pass123456')
+
+    def test_activity_log_and_export_rbac(self):
+        AdminAuditLog.objects.create(actor=self.admin_user, action='test.act', summary='Test entry')
+
+        # Reviewer can view activity, cannot export CSV (403)
+        self.client.force_login(self.reviewer_user)
+        self.assertEqual(self.client.get(reverse('dashboard:activity')).status_code, 200)
+        self.assertEqual(self.client.get(reverse('dashboard:activity'), {'export': 'csv'}).status_code, 403)
+
+        # Admin can export CSV
+        self.client.force_login(self.admin_user)
+        csv_resp = self.client.get(reverse('dashboard:activity'), {'export': 'csv'})
+        self.assertEqual(csv_resp.status_code, 200)
+        self.assertIn('test.act', csv_resp.content.decode('utf-8-sig'))
+
+    def test_users_and_staff_role_management(self):
+        # Reviewer blocked from /dashboard/users/ (403)
+        self.client.force_login(self.reviewer_user)
+        self.assertEqual(self.client.get(reverse('dashboard:users_list')).status_code, 403)
+
+        # Admin assigns designer role to customer and toggles active
+        self.client.force_login(self.admin_user)
+        self.client.post(reverse('dashboard:users_list'), {
+            'action': 'set_staff_role',
+            'user_id': self.customer.id,
+            'role': 'designer',
+            'staff_active': 'on',
+        })
+        self.customer.refresh_from_db()
+        self.assertEqual(self.customer.staff_account.role, 'designer')
+        self.assertTrue(self.customer.staff_account.active)
+
+        # Cannot deactivate self
+        self.client.post(reverse('dashboard:users_list'), {'action': 'toggle_active', 'user_id': self.admin_user.id})
+        self.admin_user.refresh_from_db()
+        self.assertTrue(self.admin_user.is_active)
+
+    def test_dynamic_site_settings_and_customer_suggestions(self):
+        import json
+        from apps.store.models import SiteSetting, CustomerSuggestion
+
+        # Customer submits suggestion via storefront endpoint
+        sug_resp = self.client.post(
+            reverse('store:submit_suggestion'),
+            data=json.dumps({'name': 'رهف', 'topic': 'تصميم الموقع', 'message': 'موقع رائع'}),
+            content_type='application/json'
+        )
+        self.assertEqual(sug_resp.status_code, 200)
+        self.assertEqual(CustomerSuggestion.objects.count(), 1)
+
+        # Admin updates SiteSetting and marks suggestion reviewed
+        self.client.force_login(self.admin_user)
+        self.client.post(reverse('dashboard:settings'), {
+            'action': 'save_settings',
+            'setting_commercial_reg': '9988776655',
+            'setting_store_whatsapp': 'https://wa.me/966500000000',
+            'setting_store_tiktok': 'https://www.tiktok.com/@yara',
+            'setting_store_instagram': 'https://www.instagram.com/yara',
+        })
+        self.assertEqual(SiteSetting.objects.get(key='commercial_reg').value, '9988776655')
+        home_resp = self.client.get(reverse('store:index'))
+        self.assertContains(home_resp, '9988776655')

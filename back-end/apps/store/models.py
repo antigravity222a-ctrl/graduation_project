@@ -110,3 +110,19 @@ class SiteSetting(models.Model):
     def __str__(self):
         return f"{self.key}: {self.value[:30]}"
 
+
+class CustomerSuggestion(models.Model):
+    name = models.CharField(max_length=120, blank=True, verbose_name='الاسم')
+    topic = models.CharField(max_length=100, default='أخرى', verbose_name='مجال الاقتراح')
+    message = models.TextField(verbose_name='نص الاقتراح')
+    is_reviewed = models.BooleanField(default=False, verbose_name='تمت المراجعة')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإرسال')
+
+    class Meta:
+        verbose_name = 'اقتراح عميل'
+        verbose_name_plural = 'اقتراحات العملاء'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.name or 'زائرة'} ({self.topic})"
+

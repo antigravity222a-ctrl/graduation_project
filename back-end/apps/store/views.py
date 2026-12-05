@@ -1,8 +1,10 @@
+import json
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from django.db.models import Q, Avg
 from django.http import JsonResponse
-from .models import Category, Product, ProductReview
+from django.views.decorators.http import require_http_methods
+from .models import Category, Product, ProductReview, CustomerSuggestion
 
 def index_view(request):
     categories = Category.objects.filter(is_active=True).order_by('sort_order')
@@ -119,4 +121,26 @@ def submit_review_view(request, slug):
             messages.error(request, 'يرجى كتابة نص التقييم.')
             
     return redirect('store:product_detail', slug=slug)
+
+
+@require_http_methods(["POST"])
+def submit_suggestion_view(request):
+    try:
+        if request.content_type == 'application/json':
+            data = json.loads(request.body or '{}')
+        else:
+            data = request.POST
+        name = (data.get('name') or '').strip()[:120]
+        topic = (data.get('topic') or 'أخرى').strip()[:100]
+        message_text = (data.get('message') or '').strip()
+        if not message_text:
+            return JsonResponse({'success': False, 'error': 'يرجى كتابة نص الاقتراح.'}, status=400)
+        suggestion = CustomerSuggestion.objects.create(
+            name=name,
+            topic=topic,
+            message=message_text,
+        )
+        return JsonResponse({'success': True, 'id': suggestion.id, 'message': 'شكراً لكِ! تم استلام اقتراحكِ وحفظه بنجاح.'})
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=400)
 

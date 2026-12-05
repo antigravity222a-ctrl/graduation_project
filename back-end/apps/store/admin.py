@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Category, Product, ProductImage, ProductReview, SiteSetting
+from .models import Category, Product, ProductImage, ProductReview, SiteSetting, CustomerSuggestion
 
 class ProductImageInline(admin.TabularInline):
     model = ProductImage
@@ -35,4 +35,11 @@ class ProductReviewAdmin(admin.ModelAdmin):
 class SiteSettingAdmin(admin.ModelAdmin):
     list_display = ('key', 'description')
     search_fields = ('key', 'value', 'description')
+
+
+@admin.register(CustomerSuggestion)
+class CustomerSuggestionAdmin(admin.ModelAdmin):
+    list_display = ('name', 'topic', 'is_reviewed', 'created_at')
+    list_filter = ('topic', 'is_reviewed', 'created_at')
+    search_fields = ('name', 'message')
 

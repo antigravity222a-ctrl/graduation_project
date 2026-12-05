@@ -1,0 +1,83 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}سجل النشاط والتدقيق — لوحة تحكم YARA{% endblock %}
+
+{% block content %}
+<div style="display:flex;flex-direction:column;gap:1.25rem;">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
+    <div>
+      <h1 style="margin:0;font-size:1.45rem;font-weight:800;">سجل النشاط والتدقيق الموحد</h1>
+      <p style="margin:0.2rem 0 0;font-size:0.84rem;color:var(--db-text-muted);">
+        تتبع كامل لانتقالات الطلبات والعمليات الإدارية الحساسة.
+      </p>
+    </div>
+    {% if 'activity.export' in staff_caps %}
+      <a href="?q={{ query|urlencode }}&type={{ log_type|urlencode }}&export=csv" class="db-btn">تصدير CSV</a>
+    {% endif %}
+  </div>
+
+  <form method="GET" class="db-card" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:0.75rem;align-items:end;">
+    <div>
+      <label for="act-q" style="display:block;font-size:0.75rem;font-weight:700;color:var(--db-text-muted);margin-bottom:0.35rem;">بحث</label>
+      <input id="act-q" type="text" name="q" value="{{ query }}" class="db-input" placeholder="رقم الطلب، اسم الموظف، الإجراء...">
+    </div>
+    <div>
+      <label for="act-type" style="display:block;font-size:0.75rem;font-weight:700;color:var(--db-text-muted);margin-bottom:0.35rem;">نوع السجل</label>
+      <select id="act-type" name="type" class="db-select">
+        <option value="all" {% if log_type == 'all' %}selected{% endif %}>الكل</option>
+        <option value="orders" {% if log_type == 'orders' %}selected{% endif %}>انتقالات الطلبات</option>
+        <option value="admin" {% if log_type == 'admin' %}selected{% endif %}>العمليات الإدارية</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:0.5rem;">
+      <button type="submit" class="db-btn db-btn-primary" style="flex:1;">تصفية</button>
+      <a href="{% url 'dashboard:activity' %}" class="db-btn">إعادة ضبط</a>
+    </div>
+  </form>
+
+  <div class="db-grid-2">
+    {% if log_type in 'all,orders' %}
+    <div class="db-card">
+      <h2 style="margin:0 0 1rem;font-size:1rem;font-weight:800;">سجل حالات الطلبات</h2>
+      <div style="display:flex;flex-direction:column;gap:0.7rem;">
+        {% for h in order_logs %}
+          <div style="padding-bottom:0.65rem;border-bottom:1px solid var(--db-border);display:flex;justify-content:space-between;gap:0.75rem;">
+            <div>
+              <a href="{% url 'dashboard:order_detail' h.order.order_number %}" style="font-weight:800;color:var(--db-primary);text-decoration:none;">#{{ h.order.order_number }}</a>
+              <span style="font-size:0.8rem;">{{ h.from_status|default:"-" }} &rarr; <strong>{{ h.to_status }}</strong></span>
+              {% if h.notes %}<div style="font-size:0.75rem;color:var(--db-text-muted);margin-top:0.15rem;">{{ h.notes }}</div>{% endif %}
+              <div style="font-size:0.7rem;color:var(--db-text-muted);">{{ h.changed_by.username|default:"النظام" }}</div>
+            </div>
+            <span class="tabular-nums" style="font-size:0.72rem;color:var(--db-text-muted);white-space:nowrap;">{{ h.created_at|date:"Y-m-d H:i" }}</span>
+          </div>
+        {% empty %}
+          <p style="margin:0;font-size:0.82rem;color:var(--db-text-muted);">لا توجد سجلات.</p>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if log_type in 'all,admin' %}
+    <div class="db-card">
+      <h2 style="margin:0 0 1rem;font-size:1rem;font-weight:800;">سجل التدقيق الإداري (AdminAuditLog)</h2>
+      <div style="display:flex;flex-direction:column;gap:0.7rem;">
+        {% for a in admin_logs %}
+          <div style="padding-bottom:0.65rem;border-bottom:1px solid var(--db-border);display:flex;justify-content:space-between;gap:0.75rem;">
+            <div>
+              <div style="font-size:0.82rem;font-weight:700;">{{ a.summary }}</div>
+              <div style="font-size:0.72rem;color:var(--db-text-muted);margin-top:0.15rem;">
+                <code>{{ a.action }}</code> · {{ a.actor.username|default:"النظام" }}
+                {% if a.ip_address %}· <span class="tabular-nums">{{ a.ip_address }}</span>{% endif %}
+              </div>
+            </div>
+            <span class="tabular-nums" style="font-size:0.72rem;color:var(--db-text-muted);white-space:nowrap;">{{ a.created_at|date:"Y-m-d H:i" }}</span>
+          </div>
+        {% empty %}
+          <p style="margin:0;font-size:0.82rem;color:var(--db-text-muted);">لا توجد عمليات إدارية مسجلة.</p>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
