@@ -181,12 +181,33 @@
               </span>
             </div>
 
+            {% if cart.discount_amount > 0 %}
+            <div style="display: flex; justify-content: space-between; align-items: center; color: #047857;">
+              <span>الخصم ({{ cart.applied_coupon.code }})</span>
+              <span style="font-weight: 800;">-{{ cart.discount_amount|floatformat:0 }} ﷼</span>
+            </div>
+            {% endif %}
+
             <!-- Shipping -->
             <div style="display: flex; justify-content: space-between; align-items: center;">
               <span style="color: var(--taupe);">الشحن</span>
-              <span style="color: var(--taupe); font-weight: 500; font-size: 0.85rem;">يُحسب في الخطوة التالية</span>
+              <span style="color: var(--taupe); font-weight: 600; font-size: 0.85rem;">
+                {% if cart.shipping > 0 %}{{ cart.shipping|floatformat:0 }} ﷼{% else %}مجاني ✦{% endif %}
+              </span>
             </div>
           </div>
+
+          <!-- Coupon Form -->
+          <form action="{% url 'orders:apply_coupon' %}" method="POST" style="margin-top: 1.15rem; display: flex; gap: 0.5rem;">
+            {% csrf_token %}
+            {% if cart.applied_coupon %}
+              <input type="text" value="{{ cart.applied_coupon.code }}" readonly style="flex:1;padding:0.5rem 0.75rem;border-radius:0.65rem;border:1px solid var(--line);font-size:0.82rem;background:var(--blush);">
+              <button type="submit" name="remove" value="1" style="padding:0.5rem 0.85rem;border-radius:0.65rem;border:1px solid #fca5a5;background:#fef2f2;color:#b91c1c;font-size:0.78rem;font-weight:700;cursor:pointer;">إزالة</button>
+            {% else %}
+              <input type="text" name="coupon_code" placeholder="كود الخصم..." dir="ltr" style="flex:1;padding:0.5rem 0.75rem;border-radius:0.65rem;border:1px solid var(--line);font-size:0.82rem;">
+              <button type="submit" style="padding:0.5rem 0.9rem;border-radius:0.65rem;border:none;background:#5E377B;color:#fff;font-size:0.78rem;font-weight:700;cursor:pointer;">تطبيق</button>
+            {% endif %}
+          </form>
 
           <!-- Checkout Button -->
           <a href="{% url 'orders:checkout' %}" class="hover:opacity-95 active:scale-[0.99] transition-all"

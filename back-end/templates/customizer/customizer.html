@@ -508,31 +508,6 @@
             </div>
           </div>
 
-          <!-- Body Material & Color -->
-          <div class="space-y-2.5">
-            <h3 class="text-xs font-bold text-[#2A113D]">خامة الجسم ولونه</h3>
-            <div class="studio-seg-wrap">
-              <button type="button" data-material-btn data-material-target="body" data-material="cotton" class="studio-seg-btn is-active">
-                <span>قطن</span>
-              </button>
-              <button type="button" data-material-btn data-material-target="body" data-material="leather" class="studio-seg-btn">
-                <span>جلد</span>
-                <span class="studio-seg-badge">+30</span>
-              </button>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 pt-1">
-              {% for c in colors %}
-                <button type="button" data-color-btn data-color-target="body" data-hex="{{ c.hex }}" data-color-name="{{ c.name }}" title="{{ c.name }}" style="background-color:{{ c.hex }};" class="studio-swatch {% if c.hex == '#1a1a1a' %}is-selected{% endif %}"></button>
-              {% empty %}
-                <button type="button" data-color-btn data-color-target="body" data-hex="#5a1530" data-color-name="برغندي" title="برغندي" style="background-color:#5a1530;" class="studio-swatch"></button>
-                <button type="button" data-color-btn data-color-target="body" data-hex="#1a1a1a" data-color-name="أسود" title="أسود" style="background-color:#1a1a1a;" class="studio-swatch is-selected"></button>
-                <button type="button" data-color-btn data-color-target="body" data-hex="#1b3b2b" data-color-name="زيتي" title="زيتي" style="background-color:#1b3b2b;" class="studio-swatch"></button>
-                <button type="button" data-color-btn data-color-target="body" data-hex="#10223e" data-color-name="كحلي" title="كحلي" style="background-color:#10223e;" class="studio-swatch"></button>
-                <button type="button" data-color-btn data-color-target="body" data-hex="#f5f5f5" data-color-name="أبيض" title="أبيض" style="background-color:#f5f5f5;" class="studio-swatch"></button>
-              {% endfor %}
-            </div>
-          </div>
-
           <!-- Sleeves Material & Color -->
           <div class="space-y-2.5">
             <h3 class="text-xs font-bold text-[#2A113D]">خامة الأكمام ولونها</h3>
@@ -551,6 +526,30 @@
                 <button type="button" data-color-btn data-color-target="sleeves" data-hex="#5a1530" data-color-name="برغندي" title="برغندي" style="background-color:#5a1530;" class="studio-swatch"></button>
                 <button type="button" data-color-btn data-color-target="sleeves" data-hex="#1a1a1a" data-color-name="أسود" title="أسود" style="background-color:#1a1a1a;" class="studio-swatch"></button>
                 <button type="button" data-color-btn data-color-target="sleeves" data-hex="#f5f5f5" data-color-name="أبيض" title="أبيض" style="background-color:#f5f5f5;" class="studio-swatch is-selected"></button>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Body Material & Color -->
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-bold text-[#2A113D]">خامة الجسم ولونه</h3>
+            <div class="studio-seg-wrap">
+              <button type="button" data-material-btn data-material-target="body" data-material="cotton" class="studio-seg-btn is-active">
+                <span>قطن</span>
+              </button>
+              <button type="button" data-material-btn data-material-target="body" data-material="leather" class="studio-seg-btn">
+                <span>جلد</span>
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              {% for c in colors %}
+                <button type="button" data-color-btn data-color-target="body" data-hex="{{ c.hex }}" data-color-name="{{ c.name }}" title="{{ c.name }}" style="background-color:{{ c.hex }};" class="studio-swatch {% if c.hex == '#1a1a1a' %}is-selected{% endif %}"></button>
+              {% empty %}
+                <button type="button" data-color-btn data-color-target="body" data-hex="#5a1530" data-color-name="برغندي" title="برغندي" style="background-color:#5a1530;" class="studio-swatch"></button>
+                <button type="button" data-color-btn data-color-target="body" data-hex="#1a1a1a" data-color-name="أسود" title="أسود" style="background-color:#1a1a1a;" class="studio-swatch is-selected"></button>
+                <button type="button" data-color-btn data-color-target="body" data-hex="#1b3b2b" data-color-name="زيتي" title="زيتي" style="background-color:#1b3b2b;" class="studio-swatch"></button>
+                <button type="button" data-color-btn data-color-target="body" data-hex="#10223e" data-color-name="كحلي" title="كحلي" style="background-color:#10223e;" class="studio-swatch"></button>
+                <button type="button" data-color-btn data-color-target="body" data-hex="#f5f5f5" data-color-name="أبيض" title="أبيض" style="background-color:#f5f5f5;" class="studio-swatch"></button>
               {% endfor %}
             </div>
           </div>

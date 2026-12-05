@@ -22,7 +22,20 @@
         <!-- Scrollable Slides Container -->
         <div class="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" id="gallery-slider">
           <div class="flex gap-4 pb-4">
-            
+            {% if gallery_items %}
+              {% for item in gallery_items %}
+                <div class="min-w-[78%] sm:min-w-[48%] lg:min-w-[38%] shrink-0">
+                  <div onclick="openLightbox('{{ item.image.url }}')"
+                    class="group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-paper cursor-pointer shadow-sm transition duration-300 hover:shadow-lg">
+                    <img src="{{ item.image.url }}" alt="{{ item.title }}" loading="lazy"
+                      class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+                    <span class="absolute inset-0 bg-gradient-to-t from-plum/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-end p-4 text-paper text-sm font-semibold">
+                      {{ item.title }}
+                    </span>
+                  </div>
+                </div>
+              {% endfor %}
+            {% else %}
             <!-- Slide 1 -->
             <div class="min-w-[78%] sm:min-w-[48%] lg:min-w-[38%] shrink-0">
               <div onclick="openLightbox('{% static 'assets/jacket-6.png' %}')"
@@ -94,6 +107,7 @@
                 </span>
               </div>
             </div>
+            {% endif %}
 
           </div>
         </div>

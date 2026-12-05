@@ -163,5 +163,51 @@
       </div>
     </div>
   </div>
+
+  <!-- Customer Custom Uploads & Saved Drafts -->
+  <div class="db-grid-2">
+    <div class="db-card" style="display:flex;flex-direction:column;gap:0.85rem;">
+      <h2 style="margin:0;font-size:1rem;font-weight:800;">الملفات المرفوعة من العملاء ({{ custom_uploads|length }})</h2>
+      <div style="display:flex;flex-direction:column;gap:0.45rem;max-height:260px;overflow-y:auto;">
+        {% for u in custom_uploads %}
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:0.45rem 0.65rem;border:1px solid var(--db-border);border-radius:0.5rem;">
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <img src="{{ u.file.url }}" alt="{{ u.get_upload_type_display }}" style="width:28px;height:28px;object-fit:contain;border-radius:0.25rem;">
+              <div>
+                <div style="font-size:0.8rem;font-weight:700;">{{ u.get_upload_type_display }}</div>
+                <div style="font-size:0.7rem;color:var(--db-text-muted);">{{ u.user.username|default:"زائر" }} · {{ u.created_at|date:"Y-m-d" }}</div>
+              </div>
+            </div>
+            {% if 'customizer.assets' in staff_caps %}
+              <form method="POST" style="margin:0;">
+                {% csrf_token %}
+                <input type="hidden" name="upload_id" value="{{ u.id }}">
+                <button type="submit" name="action" value="delete_upload" class="db-btn db-btn-danger" style="padding:0.2rem 0.55rem;font-size:0.72rem;">حذف</button>
+              </form>
+            {% endif %}
+          </div>
+        {% empty %}
+          <div style="color:var(--db-text-muted);font-size:0.82rem;">لا توجد ملفات مرفوعة حالياً.</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="db-card" style="display:flex;flex-direction:column;gap:0.85rem;">
+      <h2 style="margin:0;font-size:1rem;font-weight:800;">أحدث مسودات التصاميم ({{ jacket_drafts|length }})</h2>
+      <div style="display:flex;flex-direction:column;gap:0.45rem;max-height:260px;overflow-y:auto;">
+        {% for d in jacket_drafts %}
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:0.45rem 0.65rem;border:1px solid var(--db-border);border-radius:0.5rem;">
+            <div>
+              <div style="font-size:0.82rem;font-weight:700;">{{ d.name }}</div>
+              <div style="font-size:0.7rem;color:var(--db-text-muted);">{{ d.user.username }} · {{ d.updated_at|date:"Y-m-d H:i" }}</div>
+            </div>
+            <span class="db-badge db-badge-primary">مسودة #{{ d.id }}</span>
+          </div>
+        {% empty %}
+          <div style="color:var(--db-text-muted);font-size:0.82rem;">لا توجد مسودات محفوظة بعد.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %}

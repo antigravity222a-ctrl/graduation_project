@@ -166,9 +166,11 @@ function calculatePriceClient(state, pricingMatrix) {
   let addonsTotal = 0;
 
   if (state.materials?.body === 'leather') {
-    const cost = pricingMatrix.leather_body || 30;
-    addons.push({ name: 'خامة الجسم جلد فاخر', price: cost });
-    addonsTotal += cost;
+    const cost = Number(pricingMatrix.leather_body ?? 0);
+    if (cost > 0) {
+      addons.push({ name: 'خامة الجسم جلد فاخر', price: cost });
+      addonsTotal += cost;
+    }
   }
   if (state.finishing?.innerPrintEnabled && (state.finishing?.innerPrintAsset || state.finishing?.innerPrint)) {
     const cost = pricingMatrix.inner_print || 30;

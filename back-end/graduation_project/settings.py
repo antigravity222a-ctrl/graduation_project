@@ -56,6 +56,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'apps.orders.context_processors.cart_processor',
                 'apps.store.context_processors.store_settings_processor',
+                'apps.dashboard.context_processors.dashboard_access_processor',
             ],
         },
     },

@@ -12,7 +12,7 @@ class PricingEngine:
         'tier_7_14': Decimal('180.00'),
         'tier_15_29': Decimal('170.00'),
         'tier_30_60': Decimal('165.00'),
-        'leather_body': Decimal('30.00'),
+        'leather_body': Decimal('0.00'),
         'inner_print': Decimal('30.00'),
         'glitter_extra': Decimal('30.00'),
         'library_free_count': Decimal('3'),
@@ -58,12 +58,13 @@ class PricingEngine:
         addons = []
         addons_total = Decimal('0.00')
 
-        # 1. فحص خامة الجسم (جلد = +30 ريال)
+        # 1. فحص خامة الجسم (الجلد مجاني افتراضياً)
         materials = config.get('materials', {})
         if materials.get('body') == 'leather':
-            cost = matrix.get('leather_body', Decimal('30.00'))
-            addons.append({'name': 'خامة الجسم من الجلد الفاخر', 'price': cost})
-            addons_total += cost
+            cost = matrix.get('leather_body', Decimal('0.00'))
+            if cost > 0:
+                addons.append({'name': 'خامة الجسم من الجلد الفاخر', 'price': cost})
+                addons_total += cost
 
         # 2. فحص الطباعة الداخلية على البطانة (+30 ريال)
         finishing = config.get('finishing', {})

@@ -5,8 +5,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}متجر يارا | YARA Senior — منتجات التخرج{% endblock %}</title>
-  <meta name="description" content="طقم التخرج، القبعة والوشاح، جاكيت وهودي السينيور، وبروشات مخصصة — إطلالتك في التخرج تبدأ من يارا YARA.">
+  <title>{% block title %}{{ seo_title|default:"متجر يارا | YARA Senior — منتجات التخرج" }}{% endblock %}</title>
+  <meta name="description" content="{{ seo_description|default:'طقم التخرج، القبعة والوشاح، جاكيت وهودي السينيور، وبروشات مخصصة — إطلالتك في التخرج تبدأ من يارا YARA.' }}">
   <meta name="author" content="YARA Senior">
   <meta name="csrf-token" content="{{ csrf_token }}">
 

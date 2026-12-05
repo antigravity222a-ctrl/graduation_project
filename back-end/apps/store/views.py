@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.db.models import Q, Avg
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
-from .models import Category, Product, ProductReview, CustomerSuggestion
+from .models import Category, Product, ProductReview, CustomerSuggestion, GalleryItem
 
 def index_view(request):
     categories = Category.objects.filter(is_active=True).order_by('sort_order')
@@ -91,7 +91,8 @@ def product_detail_view(request, slug):
 
 
 def gallery_view(request):
-    return render(request, 'store/gallery.html')
+    gallery_items = GalleryItem.objects.filter(is_active=True)
+    return render(request, 'store/gallery.html', {'gallery_items': gallery_items})
 
 
 def policies_view(request):

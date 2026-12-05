@@ -2,7 +2,7 @@ import json
 from django.contrib import admin
 from django.utils.html import format_html
 from django.urls import reverse
-from .models import Order, OrderItem, Cart, CartItem, OrderStatusHistory
+from .models import Order, OrderItem, Cart, CartItem, OrderStatusHistory, Coupon
 from .services import OrderService
 
 class OrderItemInline(admin.StackedInline):
@@ -24,6 +24,13 @@ class OrderStatusHistoryInline(admin.TabularInline):
     extra = 0
     readonly_fields = ('from_status', 'to_status', 'changed_by', 'notes', 'created_at')
     can_delete = False
+
+
+@admin.register(Coupon)
+class CouponAdmin(admin.ModelAdmin):
+    list_display = ('code', 'discount_type', 'discount_value', 'used_count', 'max_uses', 'is_active', 'expires_at')
+    list_filter = ('discount_type', 'is_active')
+    search_fields = ('code',)
 
 
 @admin.register(Order)

@@ -350,3 +350,145 @@ class DashboardPhaseETest(TestCase):
         self.assertEqual(SiteSetting.objects.get(key='commercial_reg').value, '9988776655')
         home_resp = self.client.get(reverse('store:index'))
         self.assertContains(home_resp, '9988776655')
+
+
+class DashboardPhaseGTest(TestCase):
+    PNG_BYTES = (
+        b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01'
+        b'\x08\x06\x00\x00\x00\x1f\x15c4\x00\x00\x00\rIDATx\x9cc`\x00\x00\x00\x02'
+        b'\x00\x01H\xaf\xa4q\x00\x00\x00\x00IEND\xaeB`\x82'
+    )
+
+    def setUp(self):
+        self.client = Client()
+        self.customer = User.objects.create_user(username='g_cust', password='pass123456')
+        self.admin_user = User.objects.create_user(username='g_admin', password='pass123456')
+        StaffAccount.objects.create(user=self.admin_user, role='admin', active=True)
+
+        self.designer_user = User.objects.create_user(username='g_designer', password='pass123456')
+        StaffAccount.objects.create(user=self.designer_user, role='designer', active=True)
+
+        self.production_user = User.objects.create_user(username='g_prod', password='pass123456')
+        StaffAccount.objects.create(user=self.production_user, role='production', active=True)
+
+    def test_product_images_management_and_rbac(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from apps.store.models import Category, Product, ProductImage
+
+        cat = Category.objects.create(name='جواكيت', slug='jackets-g')
+        prod = Product.objects.create(category=cat, name='جاكيت يارا', slug='yara-g', base_price=Decimal('250.00'))
+
+        url = reverse('dashboard:product_images', args=[prod.id])
+        self.client.force_login(self.designer_user)
+        self.assertEqual(self.client.get(url).status_code, 403)
+
+        self.client.force_login(self.admin_user)
+        self.assertEqual(self.client.get(url).status_code, 200)
+
+        img = SimpleUploadedFile('test.png', self.PNG_BYTES, content_type='image/png')
+        resp = self.client.post(url, {'action': 'upload', 'image': img, 'alt_text': 'صورة أمامية', 'is_main': 'on'})
+        self.assertEqual(resp.status_code, 302)
+        self.assertEqual(ProductImage.objects.filter(product=prod, is_main=True).count(), 1)
+
+        pi = ProductImage.objects.get(product=prod)
+        self.client.post(url, {'action': 'delete', 'image_id': pi.id})
+        self.assertEqual(ProductImage.objects.filter(product=prod).count(), 0)
+
+    def test_cms_seo_marquee_and_gallery(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from apps.store.models import GalleryItem
+
+        url = reverse('dashboard:cms')
+        self.client.force_login(self.designer_user)
+        self.assertEqual(self.client.get(url).status_code, 200)
+        self.assertEqual(self.client.post(url, {'action': 'save_cms', 'cms_seo_title': 'Hack'}).status_code, 403)
+
+        self.client.force_login(self.admin_user)
+        self.client.post(url, {
+            'action': 'save_cms',
+            'cms_seo_title': 'متجر YARA الرسمي 2026',
+            'cms_seo_description': 'أفخم جاكيتات التخرج من يارا 2026',
+            'cms_marquee_text_1': 'عرض التخرج الحصري',
+        })
+        home = self.client.get(reverse('store:index'))
+        self.assertEqual(home.context['seo_title'], 'متجر YARA الرسمي 2026')
+        self.assertContains(home, 'أفخم جاكيتات التخرج من يارا 2026')
+        self.assertContains(home, 'عرض التخرج الحصري')
+
+        img = SimpleUploadedFile('gal.png', self.PNG_BYTES, content_type='image/png')
+        self.client.post(url, {'action': 'create_gallery_item', 'title': 'تصميم دفعة 2026', 'image': img})
+        self.assertEqual(GalleryItem.objects.filter(title='تصميم دفعة 2026').count(), 1)
+        gal_resp = self.client.get(reverse('store:gallery'))
+        self.assertContains(gal_resp, 'تصميم دفعة 2026')
+
+    def test_promotions_coupon_and_dynamic_shipping_flow(self):
+        from apps.store.models import Category, Product
+        from apps.orders.models import Cart, CartItem, Coupon
+        from apps.orders.services import OrderService
+
+        url = reverse('dashboard:promotions')
+        self.client.force_login(self.admin_user)
+        self.client.post(url, {
+            'action': 'save_shipping',
+            'shipping_local': '45.00',
+            'free_shipping_threshold': '500.00',
+        })
+        self.client.post(url, {
+            'action': 'create_coupon',
+            'code': 'YARA20',
+            'discount_type': 'percent',
+            'discount_value': '20',
+            'min_order_amount': '100',
+            'max_uses': '5',
+        })
+        coupon = Coupon.objects.get(code='YARA20')
+
+        cat = Category.objects.create(name='تخرج', slug='grad-g')
+        prod = Product.objects.create(category=cat, name='جاكيت كلاسيك', slug='classic-g', base_price=Decimal('200.00'))
+
+        self.client.force_login(self.customer)
+        cart = Cart.objects.create(user=self.customer)
+        CartItem.objects.create(cart=cart, product=prod, quantity=1, unit_price=Decimal('200.00'), total_price=Decimal('200.00'))
+        self.assertEqual(cart.shipping, Decimal('45.00'))
+
+        self.client.post(reverse('orders:apply_coupon'), {'coupon_code': 'YARA20'})
+        cart.refresh_from_db()
+        self.assertEqual(cart.applied_coupon, coupon)
+        self.assertEqual(cart.discount_amount, Decimal('40.00'))
+        self.assertEqual(cart.grand_total, Decimal('205.00'))
+
+        order = OrderService.convert_cart_to_order(
+            cart=cart,
+            shipping_address={'name': 'نورة', 'phone': '0551112233', 'city': 'الرياض', 'street': 'العليا'},
+            user=self.customer,
+        )
+        coupon.refresh_from_db()
+        self.assertEqual(order.discount_amount, Decimal('40.00'))
+        self.assertEqual(coupon.used_count, 1)
+
+    def test_reports_and_group_csv_export_rbac(self):
+        from apps.group_orders.models import GroupOrder, GroupOrderSlot
+
+        reports_url = reverse('dashboard:reports')
+        self.client.force_login(self.designer_user)
+        self.assertEqual(self.client.get(reports_url).status_code, 403)
+
+        self.client.force_login(self.admin_user)
+        self.assertEqual(self.client.get(reports_url).status_code, 200)
+        csv_resp = self.client.get(reports_url + '?export=csv')
+        self.assertEqual(csv_resp.status_code, 200)
+        self.assertIn('text/csv', csv_resp['Content-Type'])
+
+        group = GroupOrder.objects.create(
+            leader=self.customer, title='دفعة الهندسة', planned_count=5, invite_code='ENG2026', shared_config={}
+        )
+        GroupOrderSlot.objects.create(group=group, position=1, student_name='أمل', size='M', is_confirmed=True)
+        group_url = reverse('dashboard:group_order_detail', args=[group.id])
+
+        self.client.force_login(self.designer_user)
+        self.assertEqual(self.client.get(group_url + '?export=csv').status_code, 403)
+
+        self.client.force_login(self.production_user)
+        prod_csv = self.client.get(group_url + '?export=csv')
+        self.assertEqual(prod_csv.status_code, 200)
+        self.assertIn('ENG2026', prod_csv['Content-Disposition'])

@@ -1,0 +1,80 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}المحتوى والـ SEO ومعلومات البنك — لوحة تحكم YARA{% endblock %}
+
+{% block content %}
+<div style="display:flex;flex-direction:column;gap:1.5rem;">
+  <div>
+    <h1 style="margin:0;font-size:1.45rem;font-weight:800;">إدارة المحتوى والـ SEO ومعرض الأعمال</h1>
+    <p style="margin:0.2rem 0 0;font-size:0.84rem;color:var(--db-text-muted);">
+      تعديل نصوص الشريط العلوي، عنوان ووصف محركات البحث (SEO)، معلومات التحويل البنكي، وصور معرض YARA.
+    </p>
+  </div>
+
+  <!-- CMS & SEO & Bank Form -->
+  <form method="POST" class="db-card" style="display:flex;flex-direction:column;gap:1rem;">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="save_cms">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+      <h2 style="margin:0;font-size:1rem;font-weight:800;">إعدادات المحتوى والـ SEO والتحويل البنكي</h2>
+      {% if 'cms.manage' in staff_caps %}
+        <button type="submit" class="db-btn db-btn-primary">حفظ التعديلات</button>
+      {% endif %}
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:0.85rem;">
+      {% for row in cms_rows %}
+        <div>
+          <label style="display:block;font-size:0.76rem;font-weight:700;margin-bottom:0.35rem;">{{ row.label }}</label>
+          <input type="text" name="cms_{{ row.key }}" value="{{ row.value }}" class="db-input" {% if 'cms.manage' not in staff_caps %}readonly{% endif %}>
+        </div>
+      {% endfor %}
+    </div>
+  </form>
+
+  <!-- Gallery Manager -->
+  <div class="db-card" style="display:flex;flex-direction:column;gap:1rem;">
+    <h2 style="margin:0;font-size:1rem;font-weight:800;">معرض الأعمال (/gallery/) — ({{ gallery_items.count }})</h2>
+    {% if 'cms.manage' in staff_caps %}
+      <form method="POST" enctype="multipart/form-data" style="display:grid;grid-template-columns:1fr 1fr auto;gap:0.65rem;align-items:center;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create_gallery_item">
+        <input type="text" name="title" required class="db-input" placeholder="عنوان الصورة في المعرض">
+        <input type="file" name="image" required accept=".jpg,.jpeg,.png,.webp" class="db-input" style="padding:0.35rem;">
+        <button type="submit" class="db-btn db-btn-primary">إضافة للمعرض</button>
+      </form>
+    {% endif %}
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(210px, 1fr));gap:1rem;">
+      {% for item in gallery_items %}
+        <div style="border:1px solid var(--db-border);border-radius:0.75rem;overflow:hidden;background:var(--db-surface-muted);display:flex;flex-direction:column;">
+          <div style="aspect-ratio:4/3;background:#fff;overflow:hidden;">
+            <img src="{{ item.image.url }}" alt="{{ item.title }}" style="width:100%;height:100%;object-fit:cover;">
+          </div>
+          <div style="padding:0.7rem;display:flex;flex-direction:column;gap:0.45rem;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;">
+              <span style="font-size:0.8rem;font-weight:700;">{{ item.title }}</span>
+              {% if item.is_active %}
+                <span class="db-badge db-badge-success">نشط</span>
+              {% else %}
+                <span class="db-badge db-badge-danger">مخفي</span>
+              {% endif %}
+            </div>
+            {% if 'cms.manage' in staff_caps %}
+              <form method="POST" style="display:flex;gap:0.4rem;margin:0;">
+                {% csrf_token %}
+                <input type="hidden" name="item_id" value="{{ item.id }}">
+                <button type="submit" name="action" value="toggle_gallery_item" class="db-btn" style="flex:1;padding:0.25rem;font-size:0.72rem;">{% if item.is_active %}إخفاء{% else %}إظهار{% endif %}</button>
+                <button type="submit" name="action" value="delete_gallery_item" class="db-btn db-btn-danger" style="padding:0.25rem 0.6rem;font-size:0.72rem;">حذف</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      {% empty %}
+        <div style="grid-column:1/-1;color:var(--db-text-muted);font-size:0.84rem;text-align:center;padding:1.5rem;">
+          لا توجد صور مضافة في قاعدة البيانات حالياً (يتم عرض صور المعرض الافتراضية).
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

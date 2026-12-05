@@ -1,8 +1,9 @@
+import csv
 from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Q, Count
-from django.http import HttpResponseForbidden
+from django.http import HttpResponse, HttpResponseForbidden
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils.text import slugify
 from django.views.decorators.http import require_http_methods
@@ -10,7 +11,7 @@ from django.views.decorators.http import require_http_methods
 from apps.group_orders.models import GroupOrder
 from apps.group_orders.services import GroupOrderService
 from apps.store.models import Category, Product, ProductReview
-from apps.customizer.models import PricingConfig, JacketColor, RibbingPattern, JacketFont, PatchLibrary
+from apps.customizer.models import PricingConfig, JacketColor, RibbingPattern, JacketFont, PatchLibrary, CustomUpload, JacketDraft
 from apps.customizer.services import PricingEngine
 from .permissions import (
     staff_required,
@@ -80,6 +81,30 @@ def group_order_detail_view(request, group_id):
 
     summary = GroupOrderService.calculate_group_summary(group)
     slots = group.slots.select_related('user').all()
+
+    if request.GET.get('export') == 'csv':
+        if not has_capability(request.user, 'group_orders.export'):
+            return HttpResponseForbidden('صلاحيات دورك الوظيفي لا تسمح بتصدير جدول الإنتاج.')
+        response = HttpResponse(content_type='text/csv; charset=utf-8-sig')
+        response['Content-Disposition'] = f'attachment; filename="group-{group.invite_code}-production.csv"'
+        writer = csv.writer(response)
+        writer.writerow(['#', 'الاسم', 'الجوال', 'المقاس', 'الاسم على الظهر', 'ملاحظات', 'الحالة'])
+        for slot in slots:
+            writer.writerow([
+                slot.position,
+                slot.student_name,
+                slot.student_phone or '',
+                slot.size,
+                slot.student_name_on_back or '',
+                slot.notes or '',
+                'مؤكد' if slot.is_confirmed else 'بانتظار التحديد',
+            ])
+        record_admin_audit(
+            request, action='group_order.export_csv', target_model='GroupOrder',
+            target_id=group.id, summary=f'تصدير جدول إنتاج الدفعة {group.title}'
+        )
+        return response
+
     context = _base_context(request)
     context.update({
         'group': group,
@@ -249,7 +274,7 @@ def customizer_manage_view(request):
             )
             messages.success(request, 'تم تحديث مصفوفة الأسعار بنجاح.')
 
-        elif action in {'create_color', 'toggle_color', 'delete_color', 'create_ribbing', 'toggle_ribbing', 'delete_ribbing', 'create_font', 'toggle_font', 'create_patch', 'toggle_patch', 'delete_patch'}:
+        elif action in {'create_color', 'toggle_color', 'delete_color', 'create_ribbing', 'toggle_ribbing', 'delete_ribbing', 'create_font', 'toggle_font', 'create_patch', 'toggle_patch', 'delete_patch', 'delete_upload'}:
             if not has_capability(request.user, 'customizer.assets'):
                 return HttpResponseForbidden('غير مصرح لك بتعديل أصول المصمم.')
 
@@ -339,6 +364,13 @@ def customizer_manage_view(request):
                 p.delete()
                 messages.warning(request, 'تم حذف الباتش.')
 
+            elif action == 'delete_upload':
+                u = get_object_or_404(CustomUpload, id=request.POST.get('upload_id'))
+                uid = u.id
+                u.delete()
+                record_admin_audit(request, action='customizer.upload_delete', target_model='CustomUpload', target_id=uid, summary=f'حذف ملف تصميم مخصص #{uid}')
+                messages.warning(request, 'تم حذف الملف المرفوع.')
+
         return redirect('dashboard:customizer_manage')
 
     matrix = PricingEngine.get_pricing_matrix()
@@ -360,5 +392,7 @@ def customizer_manage_view(request):
         'fonts': JacketFont.objects.all(),
         'patches': PatchLibrary.objects.all(),
         'patch_categories': PatchLibrary.CATEGORY_CHOICES,
+        'custom_uploads': CustomUpload.objects.select_related('user').order_by('-created_at')[:30],
+        'jacket_drafts': JacketDraft.objects.select_related('user').order_by('-updated_at')[:30],
     })
     return render(request, 'dashboard/customizer/index.html', context)

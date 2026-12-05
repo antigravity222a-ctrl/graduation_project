@@ -151,6 +151,12 @@
           <span class="text-taupe">المجموع الفرعي:</span>
           <span class="font-bold">{{ cart.subtotal|floatformat:0 }} ر.س</span>
         </div>
+        {% if cart.discount_amount > 0 %}
+        <div class="flex justify-between text-emerald-700">
+          <span>الخصم ({{ cart.applied_coupon.code }}):</span>
+          <span class="font-bold">-{{ cart.discount_amount|floatformat:0 }} ر.س</span>
+        </div>
+        {% endif %}
         <div class="flex justify-between">
           <span class="text-taupe">الشحن والتوصيل:</span>
           <span class="font-bold">{% if cart.shipping > 0 %}{{ cart.shipping|floatformat:0 }} ر.س{% else %}مجاني ✦{% endif %}</span>

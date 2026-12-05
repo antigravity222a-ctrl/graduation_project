@@ -78,6 +78,7 @@
               <td style="display:flex;gap:0.4rem;flex-wrap:wrap;">
                 <a href="{% url 'store:product_detail' p.slug %}" target="_blank" class="db-btn" style="padding:0.3rem 0.65rem;font-size:0.74rem;">عرض</a>
                 {% if 'catalog.manage' in staff_caps %}
+                  <a href="{% url 'dashboard:product_images' p.id %}" class="db-btn" style="padding:0.3rem 0.65rem;font-size:0.74rem;">الصور</a>
                   <form method="POST" style="margin:0;">
                     {% csrf_token %}
                     <input type="hidden" name="action" value="toggle_product">

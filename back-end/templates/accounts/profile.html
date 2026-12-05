@@ -3,92 +3,457 @@
 
 {% block title %}الملف الشخصي — YARA{% endblock %}
 
-{% block content %}
-<div class="mx-auto max-w-[1440px] px-5 py-10 lg:px-[clamp(1.5rem,5vw,4.5rem)]">
+{% block extra_css %}
+<style>
+  .yara-profile-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2.5rem clamp(1.25rem, 4vw, 3rem) 4.5rem;
+    color: var(--plum, #1c0d29);
+  }
 
-  <div class="mb-8 border-b border-gray-200 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+  /* Header */
+  .yara-profile-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--line, #dfd0ee);
+  }
+
+  .yara-profile-title {
+    margin: 0;
+    font-size: clamp(1.65rem, 2.5vw, 2.1rem);
+    font-weight: 800;
+    color: var(--plum, #1c0d29);
+    line-height: 1.25;
+  }
+
+  .yara-profile-subtitle {
+    margin: 0.35rem 0 0;
+    font-size: 0.88rem;
+    color: var(--taupe, #5f4e70);
+  }
+
+  .yara-profile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .yara-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.6rem 1.15rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--wine-deep, #5E377B);
+    background: #ffffff;
+    color: var(--wine-deep, #5E377B);
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  }
+
+  .yara-btn-outline:hover {
+    background: var(--blush, #f7ebfb);
+    transform: translateY(-1px);
+  }
+
+  .yara-btn-logout {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1.15rem;
+    border-radius: 0.75rem;
+    border: 1px solid #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.2s ease, transform 0.15s ease;
+  }
+
+  .yara-btn-logout:hover {
+    background: #fee2e2;
+    transform: translateY(-1px);
+  }
+
+  /* Main 2-column Grid */
+  .yara-profile-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    align-items: start;
+  }
+
+  @media (min-width: 960px) {
+    .yara-profile-grid {
+      grid-template-columns: 1.05fr 0.95fr;
+    }
+  }
+
+  /* Cards */
+  .yara-profile-card {
+    background: #ffffff;
+    border: 1px solid var(--line, #dfd0ee);
+    border-radius: 1.25rem;
+    padding: 1.75rem;
+    box-shadow: 0 12px 32px -16px rgba(77, 29, 114, 0.16);
+  }
+
+  .yara-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.35rem;
+    border-bottom: 1px solid var(--line, #dfd0ee);
+  }
+
+  .yara-card-title {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--plum, #1c0d29);
+  }
+
+  /* Form Layout & Inputs */
+  .yara-form-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+
+  .yara-form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 520px) {
+    .yara-form-row-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .yara-field-label {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--plum, #1c0d29);
+    margin-bottom: 0.45rem;
+  }
+
+  .yara-field-input {
+    width: 100%;
+    height: 46px;
+    padding: 0.6rem 0.95rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--line, #dfd0ee);
+    background: #ffffff;
+    color: var(--plum, #1c0d29);
+    font-size: 0.92rem;
+    font-family: inherit;
+    box-sizing: border-box;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .yara-field-input:focus {
+    border-color: var(--wine-deep, #5E377B);
+    box-shadow: 0 0 0 3px rgba(190, 149, 195, 0.28);
+  }
+
+  .yara-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.78rem 1.75rem;
+    border: none;
+    border-radius: 0.8rem;
+    background: var(--wine-deep, #5E377B);
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  }
+
+  .yara-btn-primary:hover {
+    background: #482760;
+    box-shadow: 0 8px 20px -8px rgba(94, 55, 123, 0.55);
+  }
+
+  .yara-btn-primary:active {
+    transform: scale(0.99);
+  }
+
+  .yara-btn-full {
+    width: 100%;
+  }
+
+  /* Addresses */
+  .yara-add-addr-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 9999px;
+    border: 1px solid var(--petal, #e8cdf2);
+    background: var(--blush, #f7ebfb);
+    color: var(--wine-deep, #5E377B);
+    font-size: 0.8rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .yara-add-addr-btn:hover {
+    background: var(--petal, #e8cdf2);
+    border-color: var(--wine, #BE95C3);
+  }
+
+  .yara-addr-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .yara-addr-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.15rem;
+    border-radius: 0.95rem;
+    border: 1px solid var(--line, #dfd0ee);
+    background: var(--paper, #fdf9ff);
+  }
+
+  .yara-addr-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.84rem;
+    color: var(--taupe, #5f4e70);
+    line-height: 1.55;
+  }
+
+  .yara-addr-name {
+    font-weight: 800;
+    color: var(--plum, #1c0d29);
+    font-size: 0.92rem;
+  }
+
+  .yara-addr-phone {
+    font-size: 0.8rem;
+    color: var(--taupe, #5f4e70);
+    text-align: right;
+  }
+
+  .yara-addr-short {
+    display: inline-block;
+    align-self: flex-start;
+    margin-top: 0.2rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 0.45rem;
+    background: var(--blush, #f7ebfb);
+    color: var(--wine-deep, #5E377B);
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+
+  .yara-addr-delete {
+    border: none;
+    background: transparent;
+    color: #dc2626;
+    font-size: 0.8rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    padding: 0.3rem 0.55rem;
+    border-radius: 0.5rem;
+    transition: background-color 0.15s ease;
+  }
+
+  .yara-addr-delete:hover {
+    background: #fee2e2;
+  }
+
+  .yara-empty-box {
+    text-align: center;
+    padding: 2.25rem 1.25rem;
+    border-radius: 1rem;
+    border: 1.5px dashed var(--petal, #e8cdf2);
+    background: var(--paper, #fdf9ff);
+    color: var(--taupe, #5f4e70);
+    font-size: 0.88rem;
+  }
+
+  .yara-empty-icon {
+    font-size: 1.75rem;
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  /* Modal */
+  .yara-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(28, 13, 41, 0.55);
+    backdrop-filter: blur(4px);
+  }
+
+  .yara-modal.hidden {
+    display: none;
+  }
+
+  .yara-modal-dialog {
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #ffffff;
+    border-radius: 1.25rem;
+    border: 1px solid var(--line, #dfd0ee);
+    padding: 1.65rem;
+    box-shadow: 0 25px 50px -12px rgba(28, 13, 41, 0.35);
+  }
+
+  .yara-modal-close {
+    border: none;
+    background: var(--blush, #f7ebfb);
+    color: var(--plum, #1c0d29);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 1.35rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease;
+  }
+
+  .yara-modal-close:hover {
+    background: var(--petal, #e8cdf2);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="yara-profile-page">
+
+  <!-- Page Header -->
+  <div class="yara-profile-header">
     <div>
-      <h1 class="text-3xl font-bold text-[#1c1418]">حسابي الشخصي</h1>
-      <p class="text-xs text-gray-500 mt-1">إدارة معلومات الحساب، العناوين الوطنية المحفوظة، وسجل الطلبات.</p>
+      <h1 class="yara-profile-title">حسابي الشخصي</h1>
+      <p class="yara-profile-subtitle">إدارة معلومات الحساب، العناوين الوطنية المحفوظة، وسجل الطلبات.</p>
     </div>
-    <div class="flex items-center gap-3">
-      <a href="{% url 'orders:my_orders' %}" class="rounded-xl border border-[#5a1530] px-4 py-2 text-xs font-bold text-[#5a1530] hover:bg-gray-50">
-        📦 قائمة طلباتي
+    <div class="yara-profile-actions">
+      <a href="{% url 'orders:my_orders' %}" class="yara-btn-outline">
+        <span>📦</span>
+        <span>قائمة طلباتي</span>
       </a>
-      <a href="{% url 'accounts:logout' %}" class="rounded-xl bg-red-50 px-4 py-2 text-xs font-bold text-red-700 hover:bg-red-100">
+      <a href="{% url 'accounts:logout' %}" class="yara-btn-logout">
         تسجيل الخروج
       </a>
     </div>
   </div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+  <!-- Main Content Grid -->
+  <div class="yara-profile-grid">
 
-    <!-- Profile Form Column (6 cols) -->
-    <div class="lg:col-span-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm space-y-5">
-      <h3 class="font-bold text-[#1c1418] text-base border-b pb-3">البيانات الشخصية</h3>
+    <!-- Profile Form Column -->
+    <div class="yara-profile-card">
+      <div class="yara-card-head">
+        <h3 class="yara-card-title">البيانات الشخصية</h3>
+      </div>
 
-      <form method="POST" enctype="multipart/form-data" class="space-y-4">
+      <form method="POST" enctype="multipart/form-data" class="yara-form-stack">
         {% csrf_token %}
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="yara-form-row-2">
           <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">الاسم الأول</label>
-            <input type="text" name="first_name" value="{{ profile_form.initial.first_name }}" class="w-full rounded-xl border border-gray-300 px-4 py-2 text-sm outline-none focus:border-[#5a1530]">
+            <label class="yara-field-label" for="id_first_name">الاسم الأول</label>
+            <input id="id_first_name" type="text" name="first_name" value="{{ profile_form.initial.first_name }}" class="yara-field-input">
           </div>
           <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">اسم العائلة</label>
-            <input type="text" name="last_name" value="{{ profile_form.initial.last_name }}" class="w-full rounded-xl border border-gray-300 px-4 py-2 text-sm outline-none focus:border-[#5a1530]">
+            <label class="yara-field-label" for="id_last_name">اسم العائلة</label>
+            <input id="id_last_name" type="text" name="last_name" value="{{ profile_form.initial.last_name }}" class="yara-field-input">
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">البريد الإلكتروني</label>
-          <input type="email" name="email" value="{{ profile_form.initial.email }}" dir="ltr" class="w-full rounded-xl border border-gray-300 px-4 py-2 text-sm outline-none focus:border-[#5a1530]">
+          <label class="yara-field-label" for="id_email">البريد الإلكتروني</label>
+          <input id="id_email" type="email" name="email" value="{{ profile_form.initial.email }}" dir="ltr" class="yara-field-input">
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">رقم الجوال</label>
-          <input type="tel" name="phone" value="{{ profile_form.phone.value|default:'' }}" dir="ltr" class="w-full rounded-xl border border-gray-300 px-4 py-2 text-sm outline-none focus:border-[#5a1530]">
+          <label class="yara-field-label" for="id_phone">رقم الجوال</label>
+          <input id="id_phone" type="tel" name="phone" value="{{ profile_form.phone.value|default:'' }}" dir="ltr" placeholder="05xxxxxxxx" class="yara-field-input">
         </div>
 
-        <button type="submit" class="rounded-xl bg-[#5a1530] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#40101f] transition">
-          حفظ التعديلات
-        </button>
+        <div style="padding-top: 0.35rem;">
+          <button type="submit" class="yara-btn-primary">
+            حفظ التعديلات
+          </button>
+        </div>
       </form>
     </div>
 
-    <!-- National Addresses Column (6 cols) -->
-    <div class="lg:col-span-6 space-y-6">
-
-      <!-- Addresses List -->
-      <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm space-y-4">
-        <div class="flex items-center justify-between border-b pb-3">
-          <h3 class="font-bold text-[#1c1418] text-base">العناوين الوطنية المحفوظة</h3>
-          <button type="button" onclick="document.getElementById('new-address-modal').classList.remove('hidden')" class="text-xs font-bold text-[#5a1530] hover:underline">+ إضافة عنوان جديد</button>
-        </div>
-
-        <div class="space-y-3">
-          {% for addr in addresses %}
-            <div class="p-4 rounded-xl border border-gray-200 bg-gray-50/50 flex items-start justify-between">
-              <div class="text-xs text-gray-700 space-y-1">
-                <div class="font-bold text-[#1c1418]">{{ addr.full_name }} — {{ addr.city }} - {{ addr.district }}</div>
-                <div>{{ addr.street }}{% if addr.details %}، {{ addr.details }}{% endif %}</div>
-                <div class="text-[11px] text-gray-500" dir="ltr">{{ addr.phone }}</div>
-                {% if addr.national_address %}
-                  <div class="font-mono text-gray-400 text-[10px]">العنوان المختصر: {{ addr.national_address }}</div>
-                {% endif %}
-              </div>
-              <form action="{% url 'accounts:address_delete' addr.id %}" method="POST" onsubmit="return confirm('حذف هذا العنوان؟')">
-                {% csrf_token %}
-                <button type="submit" class="text-xs text-red-500 hover:text-red-700">حذف</button>
-              </form>
-            </div>
-          {% empty %}
-            <p class="text-xs text-gray-500 py-3">لم تقومي بحفظ أي عنوان وطني بعد.</p>
-          {% endfor %}
-        </div>
+    <!-- National Addresses Column -->
+    <div class="yara-profile-card">
+      <div class="yara-card-head">
+        <h3 class="yara-card-title">العناوين الوطنية المحفوظة</h3>
+        <button type="button" onclick="document.getElementById('new-address-modal').classList.remove('hidden')" class="yara-add-addr-btn">
+          + إضافة عنوان جديد
+        </button>
       </div>
 
+      <div class="yara-addr-list">
+        {% for addr in addresses %}
+          <div class="yara-addr-item">
+            <div class="yara-addr-info">
+              <div class="yara-addr-name">{{ addr.full_name }} — {{ addr.city }} - {{ addr.district }}</div>
+              <div>{{ addr.street }}{% if addr.details %}، {{ addr.details }}{% endif %}</div>
+              <div class="yara-addr-phone" dir="ltr">{{ addr.phone }}</div>
+              {% if addr.national_address %}
+                <div class="yara-addr-short">العنوان المختصر: {{ addr.national_address }}</div>
+              {% endif %}
+            </div>
+            <form action="{% url 'accounts:address_delete' addr.id %}" method="POST" onsubmit="return confirm('حذف هذا العنوان؟')">
+              {% csrf_token %}
+              <button type="submit" class="yara-addr-delete">حذف</button>
+            </form>
+          </div>
+        {% empty %}
+          <div class="yara-empty-box">
+            <span class="yara-empty-icon">📍</span>
+            <p style="margin: 0 0 0.9rem;">لم تقومي بحفظ أي عنوان وطني بعد.</p>
+            <button type="button" onclick="document.getElementById('new-address-modal').classList.remove('hidden')" class="yara-add-addr-btn">
+              + أضيفي عنوانك الأول
+            </button>
+          </div>
+        {% endfor %}
+      </div>
     </div>
 
   </div>
@@ -96,53 +461,53 @@
 </div>
 
 <!-- New Address Modal -->
-<div id="new-address-modal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
-  <div class="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-    <div class="flex items-center justify-between border-b pb-3 mb-4">
-      <h3 class="font-bold text-base text-[#1c1418]">إضافة عنوان وطني جديد</h3>
-      <button type="button" onclick="document.getElementById('new-address-modal').classList.add('hidden')" class="text-gray-400 hover:text-black text-2xl font-bold">&times;</button>
+<div id="new-address-modal" class="yara-modal hidden" onclick="if(event.target === this) this.classList.add('hidden')">
+  <div class="yara-modal-dialog">
+    <div class="yara-card-head" style="margin-bottom: 1.1rem;">
+      <h3 class="yara-card-title">إضافة عنوان وطني جديد</h3>
+      <button type="button" onclick="document.getElementById('new-address-modal').classList.add('hidden')" class="yara-modal-close" aria-label="إغلاق">&times;</button>
     </div>
 
-    <form action="{% url 'accounts:address_add' %}" method="POST" class="space-y-3">
+    <form action="{% url 'accounts:address_add' %}" method="POST" class="yara-form-stack">
       {% csrf_token %}
-      <div class="grid grid-cols-2 gap-3">
+      <div class="yara-form-row-2">
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">الاسم الكامل للمستلم *</label>
-          <input type="text" name="full_name" required value="{{ request.user.get_full_name|default:'' }}" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-[#5a1530]">
+          <label class="yara-field-label" for="id_addr_full_name">الاسم الكامل للمستلم *</label>
+          <input id="id_addr_full_name" type="text" name="full_name" required value="{{ request.user.get_full_name|default:'' }}" class="yara-field-input">
         </div>
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">رقم الجوال *</label>
-          <input type="tel" name="phone" required value="{{ request.user.profile.phone|default:'' }}" dir="ltr" placeholder="05xxxxxxxx" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-[#5a1530]">
+          <label class="yara-field-label" for="id_addr_phone">رقم الجوال *</label>
+          <input id="id_addr_phone" type="tel" name="phone" required value="{{ request.user.profile.phone|default:'' }}" dir="ltr" placeholder="05xxxxxxxx" class="yara-field-input">
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-3">
+      <div class="yara-form-row-2">
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">المدينة *</label>
-          <input type="text" name="city" required class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-[#5a1530]">
+          <label class="yara-field-label" for="id_addr_city">المدينة *</label>
+          <input id="id_addr_city" type="text" name="city" required class="yara-field-input">
         </div>
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">الحي *</label>
-          <input type="text" name="district" required class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-[#5a1530]">
+          <label class="yara-field-label" for="id_addr_district">الحي *</label>
+          <input id="id_addr_district" type="text" name="district" required class="yara-field-input">
         </div>
       </div>
 
       <div>
-        <label class="block text-xs font-bold text-gray-700 mb-1">الشارع *</label>
-        <input type="text" name="street" required class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-[#5a1530]">
+        <label class="yara-field-label" for="id_addr_street">الشارع *</label>
+        <input id="id_addr_street" type="text" name="street" required class="yara-field-input">
       </div>
 
       <div>
-        <label class="block text-xs font-bold text-gray-700 mb-1">العنوان المختصر (Short Address)</label>
-        <input type="text" name="national_address" placeholder="مثال: RRRD2345" dir="ltr" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-[#5a1530]">
+        <label class="yara-field-label" for="id_addr_national">العنوان المختصر (Short Address)</label>
+        <input id="id_addr_national" type="text" name="national_address" placeholder="مثال: RRRD2345" dir="ltr" class="yara-field-input">
       </div>
 
       <div>
-        <label class="block text-xs font-bold text-gray-700 mb-1">تفاصيل إضافية (اختياري)</label>
-        <input type="text" name="details" placeholder="رقم المبنى، الشقة، أو معلم قريب" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs outline-none focus:border-[#5a1530]">
+        <label class="yara-field-label" for="id_addr_details">تفاصيل إضافية (اختياري)</label>
+        <input id="id_addr_details" type="text" name="details" placeholder="رقم المبنى، الشقة، أو معلم قريب" class="yara-field-input">
       </div>
 
-      <button type="submit" class="w-full rounded-xl bg-[#5a1530] py-2.5 text-xs font-bold text-white hover:bg-[#40101f] transition mt-2">
+      <button type="submit" class="yara-btn-primary yara-btn-full" style="margin-top: 0.35rem;">
         حفظ العنوان
       </button>
     </form>

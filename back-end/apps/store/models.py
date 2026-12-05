@@ -126,3 +126,19 @@ class CustomerSuggestion(models.Model):
     def __str__(self):
         return f"{self.name or 'زائرة'} ({self.topic})"
 
+
+class GalleryItem(models.Model):
+    title = models.CharField(max_length=150, verbose_name='عنوان التصميم')
+    image = models.ImageField(upload_to='gallery/', verbose_name='الصورة')
+    sort_order = models.PositiveIntegerField(default=0, verbose_name='ترتيب العرض')
+    is_active = models.BooleanField(default=True, verbose_name='مفعل')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإضافة')
+
+    class Meta:
+        verbose_name = 'صورة معرض'
+        verbose_name_plural = 'معرض الأعمال (Gallery)'
+        ordering = ['sort_order', '-created_at']
+
+    def __str__(self):
+        return self.title
+

@@ -8,10 +8,24 @@ from django.views.decorators.http import require_http_methods
 from django.http import JsonResponse, FileResponse, HttpResponseForbidden, Http404
 from django.conf import settings
 
-from .models import Order, OrderItem, Cart, CartItem
+from .models import Order, OrderItem, Cart, CartItem, Coupon
 from .services import OrderService
-from apps.store.models import Product
+from apps.store.models import Product, SiteSetting
 from apps.accounts.models import NationalAddress
+
+
+def get_bank_transfer_info() -> dict:
+    base = dict(getattr(settings, 'BANK_TRANSFER_INFO', {}))
+    key_map = {
+        'bank_name': 'bank_name',
+        'bank_account_name': 'account_name',
+        'bank_iban': 'iban',
+        'bank_account_number': 'account_number',
+    }
+    for row in SiteSetting.objects.filter(key__in=key_map.keys()):
+        if row.value.strip():
+            base[key_map[row.key]] = row.value.strip()
+    return base
 
 ALLOWED_RECEIPT_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.webp', '.pdf'}
 MAX_RECEIPT_SIZE_BYTES = 10 * 1024 * 1024  # 10 MB
@@ -99,6 +113,37 @@ def add_custom_jacket_to_cart_view(request):
 
 
 @require_http_methods(["POST"])
+def apply_coupon_view(request):
+    """تطبيق أو إزالة كود خصم على سلة المشتريات"""
+    cart = OrderService.get_or_create_cart(request)
+    if request.POST.get('remove') == '1':
+        cart.applied_coupon = None
+        cart.save(update_fields=['applied_coupon'])
+        messages.info(request, 'تمت إزالة كود الخصم.')
+        return redirect('orders:cart')
+
+    code = request.POST.get('coupon_code', '').strip().upper()
+    if not code:
+        messages.error(request, 'يرجى إدخال كود الخصم.')
+        return redirect('orders:cart')
+
+    coupon = Coupon.objects.filter(code=code).first()
+    if not coupon:
+        messages.error(request, 'كود الخصم غير موجود.')
+        return redirect('orders:cart')
+
+    ok, err_msg = coupon.is_valid_for_subtotal(cart.subtotal)
+    if not ok:
+        messages.error(request, err_msg)
+        return redirect('orders:cart')
+
+    cart.applied_coupon = coupon
+    cart.save(update_fields=['applied_coupon'])
+    messages.success(request, f'تم تطبيق كود الخصم "{coupon.code}" بنجاح!')
+    return redirect('orders:cart')
+
+
+@require_http_methods(["POST"])
 def remove_cart_item_view(request, item_id):
     """حذف عنصر من السلة"""
     cart = OrderService.get_or_create_cart(request)
@@ -168,7 +213,7 @@ def checkout_view(request):
     return render(request, 'orders/checkout.html', {
         'cart': cart,
         'addresses': addresses,
-        'bank_info': settings.BANK_TRANSFER_INFO,
+        'bank_info': get_bank_transfer_info(),
     })
 
 
@@ -199,7 +244,7 @@ def payment_receipt_view(request, order_number):
 
     return render(request, 'orders/payment_receipt.html', {
         'order': order,
-        'bank_info': settings.BANK_TRANSFER_INFO,
+        'bank_info': get_bank_transfer_info(),
     })
 
 
@@ -215,7 +260,7 @@ def order_detail_view(request, order_number):
         'order': order,
         'history': history,
         'items': order.items.all(),
-        'bank_info': settings.BANK_TRANSFER_INFO,
+        'bank_info': get_bank_transfer_info(),
     })
 
 

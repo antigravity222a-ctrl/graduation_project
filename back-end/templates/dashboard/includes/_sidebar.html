@@ -59,12 +59,12 @@
     </div>
     {% endif %}
 
-    {% if 'catalog.view' in staff_caps or 'reviews.view' in staff_caps or 'customizer.view' in staff_caps %}
+    {% if 'catalog.view' in staff_caps or 'reviews.view' in staff_caps or 'customizer.view' in staff_caps or 'cms.view' in staff_caps or 'coupons.manage' in staff_caps or 'shipping.manage' in staff_caps %}
     <div>
       <div class="db-sidebar-group-title">الكتالوج والتخصيص</div>
       <div class="db-nav-list">
         {% if 'catalog.view' in staff_caps or 'reviews.view' in staff_caps %}
-        <a href="{% url 'dashboard:catalog' %}" class="db-nav-link {% if request.resolver_match.url_name == 'catalog' %}is-active{% endif %}">
+        <a href="{% url 'dashboard:catalog' %}" class="db-nav-link {% if request.resolver_match.url_name == 'catalog' or request.resolver_match.url_name == 'product_images' %}is-active{% endif %}">
           <svg class="db-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
           </svg>
@@ -79,11 +79,27 @@
           <span class="db-sidebar-label">المصمم والتسعير</span>
         </a>
         {% endif %}
+        {% if 'cms.view' in staff_caps %}
+        <a href="{% url 'dashboard:cms' %}" class="db-nav-link {% if request.resolver_match.url_name == 'cms' %}is-active{% endif %}">
+          <svg class="db-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+          </svg>
+          <span class="db-sidebar-label">المحتوى والـ SEO</span>
+        </a>
+        {% endif %}
+        {% if 'coupons.manage' in staff_caps or 'shipping.manage' in staff_caps %}
+        <a href="{% url 'dashboard:promotions' %}" class="db-nav-link {% if request.resolver_match.url_name == 'promotions' %}is-active{% endif %}">
+          <svg class="db-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>
+          </svg>
+          <span class="db-sidebar-label">الكوبونات والشحن</span>
+        </a>
+        {% endif %}
       </div>
     </div>
     {% endif %}
 
-    {% if 'activity.view' in staff_caps or 'users.view' in staff_caps or 'settings.view' in staff_caps or 'suggestions.view' in staff_caps %}
+    {% if 'activity.view' in staff_caps or 'users.view' in staff_caps or 'settings.view' in staff_caps or 'suggestions.view' in staff_caps or 'reports.view' in staff_caps %}
     <div>
       <div class="db-sidebar-group-title">الإدارة والنظام</div>
       <div class="db-nav-list">
@@ -109,6 +125,14 @@
             <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>
           </svg>
           <span class="db-sidebar-label">الإعدادات والاقتراحات</span>
+        </a>
+        {% endif %}
+        {% if 'reports.view' in staff_caps %}
+        <a href="{% url 'dashboard:reports' %}" class="db-nav-link {% if request.resolver_match.url_name == 'reports' %}is-active{% endif %}">
+          <svg class="db-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          <span class="db-sidebar-label">التقارير المالية</span>
         </a>
         {% endif %}
       </div>

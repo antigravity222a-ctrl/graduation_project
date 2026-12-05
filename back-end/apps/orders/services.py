@@ -1,4 +1,5 @@
 from decimal import Decimal
+from django.db.models import F
 from django.utils import timezone
 from django.core.exceptions import ValidationError
 from .models import Order, OrderItem, Cart, CartItem, OrderStatusHistory
@@ -93,8 +94,10 @@ class OrderService:
             raise ValidationError("سلة المشتريات فارغة.")
 
         subtotal = cart.subtotal
+        discount_amount = cart.discount_amount
         shipping_cost = cart.shipping
         grand_total = cart.grand_total
+        applied_coupon = cart.applied_coupon
 
         # تحديد نوع الطلب العام
         types = set(items.values_list('item_type', flat=True))
@@ -113,10 +116,15 @@ class OrderService:
             status='awaiting_payment',
             subtotal=subtotal,
             shipping_cost=shipping_cost,
+            discount_amount=discount_amount,
             total_price=grand_total,
             shipping_address=shipping_address,
             customer_notes=customer_notes
         )
+        if applied_coupon and discount_amount > 0:
+            applied_coupon.__class__.objects.filter(id=applied_coupon.id).update(used_count=F('used_count') + 1)
+            cart.applied_coupon = None
+            cart.save(update_fields=['applied_coupon'])
 
         # نقل كافة عناصر السلة إلى OrderItem
         for ci in items:

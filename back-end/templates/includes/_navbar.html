@@ -12,6 +12,137 @@
   #account-menu-panel a:hover svg {
     color: #4a2367 !important;
   }
+  #mobile-drawer.hidden,
+  #search-modal.hidden {
+    display: none !important;
+  }
+  #mobile-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+  }
+  #mobile-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(28, 13, 41, 0.5);
+    backdrop-filter: blur(4px);
+  }
+  #mobile-drawer-panel {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: min(21rem, 88vw);
+    height: 100dvh;
+    background: linear-gradient(180deg, #ffffff 0%, var(--paper, #fdf9ff) 100%);
+    padding: 1.25rem;
+    box-shadow: -12px 0 40px -12px rgba(28, 13, 41, 0.28);
+    border-left: 1px solid var(--line, #dfd0ee);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow-y: auto;
+    z-index: 1000;
+  }
+  .yara-drawer-section-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--taupe, #5f4e70);
+    letter-spacing: 0.03em;
+    padding: 0 0.5rem;
+    margin: 1rem 0 0.45rem;
+  }
+  .yara-drawer-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .yara-drawer-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.68rem 0.85rem;
+    border-radius: 0.85rem;
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: var(--plum, #1c0d29);
+    text-decoration: none;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+  }
+  .yara-drawer-link svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    color: var(--taupe, #5f4e70);
+    transition: color 0.18s ease;
+  }
+  .yara-drawer-link:hover {
+    background: var(--blush, #f7ebfb);
+    color: var(--wine-deep, #5E377B);
+  }
+  .yara-drawer-link:hover svg {
+    color: var(--wine-deep, #5E377B);
+  }
+  .yara-drawer-link.is-active {
+    background: var(--blush, #f7ebfb);
+    color: var(--wine-deep, #5E377B);
+    font-weight: 800;
+    box-shadow: inset -3px 0 0 var(--wine-deep, #5E377B);
+  }
+  .yara-drawer-link.is-active svg {
+    color: var(--wine-deep, #5E377B);
+  }
+  .yara-drawer-feature {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.78rem 0.95rem;
+    border-radius: 0.95rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+  .yara-drawer-feature:hover {
+    transform: translateY(-1px);
+  }
+  .yara-drawer-feature--primary {
+    background: linear-gradient(135deg, #f7ebfb 0%, #efdaf7 100%);
+    border: 1px solid var(--petal, #e8cdf2);
+    color: var(--wine-deep, #5E377B);
+  }
+  .yara-drawer-feature--secondary {
+    background: #ffffff;
+    border: 1px solid var(--line, #dfd0ee);
+    color: var(--plum, #1c0d29);
+  }
+  .yara-drawer-account-box {
+    margin-top: 1.25rem;
+    padding: 0.95rem;
+    border-radius: 1rem;
+    background: var(--blush, #f7ebfb);
+    border: 1px solid var(--line, #dfd0ee);
+  }
+  .yara-drawer-admin-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    margin-top: 0.6rem;
+    padding: 0.68rem 0.9rem;
+    border-radius: 0.75rem;
+    background: var(--wine-deep, #5E377B);
+    color: #ffffff !important;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+  }
+  .yara-drawer-admin-btn:hover {
+    background: #482760;
+  }
 </style>
 <!-- Header / Navbar — matches yara-store.com -->
 <header id="site-header" data-scrolled="false"
@@ -141,6 +272,12 @@
             <svg class="h-4 w-4 text-wine" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
             <span>طلب دفعة جماعية</span>
           </a>
+          {% if has_dashboard_access %}
+          <a href="{% url 'dashboard:overview' %}" class="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-wine transition hover:bg-blush">
+            <svg class="h-4 w-4 text-wine" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+            <span>لوحة الإدارة</span>
+          </a>
+          {% endif %}
           <div class="border-t border-line/50 mt-1 pt-1">
             <a href="{% url 'accounts:logout' %}" class="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-rose-700 transition hover:bg-rose-50">
               <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
@@ -180,49 +317,95 @@
 
   </div>
 
+</header>
+
   <!-- Mobile Drawer Menu -->
-  <div id="mobile-drawer" class="hidden fixed inset-0 z-50 lg:hidden">
+  <div id="mobile-drawer" class="hidden lg:hidden">
     <!-- Backdrop -->
-    <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-[#1c1418]/50 backdrop-blur-sm transition-opacity"></div>
+    <div id="mobile-drawer-backdrop"></div>
     
     <!-- Drawer Content -->
-    <div class="fixed inset-y-0 right-0 w-[min(20rem,86vw)] bg-paper p-6 shadow-2xl flex flex-col justify-between overflow-y-auto">
+    <div id="mobile-drawer-panel">
       <div>
-        <div class="flex items-center justify-between border-b border-line/60 pb-4">
-          <div class="flex items-center gap-2">
-            <span class="relative block h-8 w-8 overflow-hidden rounded-full ring-2 ring-[#e8b753]">
+        <div class="flex items-center justify-between border-b border-line/60 pb-3.5">
+          <div class="flex items-center gap-2.5">
+            <span class="relative block h-9 w-9 overflow-hidden rounded-full ring-2 ring-[#e8b753] shadow-sm">
               <img src="{% static 'images/brand/yara-avatar.webp' %}" alt="YARA" class="h-full w-full object-cover object-top" />
             </span>
             <img src="{% static 'images/brand/yara-logo-purple.png' %}" alt="YARA" class="h-6 w-auto object-contain" />
           </div>
-          <button type="button" id="mobile-drawer-close" class="grid h-9 w-9 place-items-center rounded-full text-plum hover:bg-blush" aria-label="إغلاق القائمة">
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+          <button type="button" id="mobile-drawer-close" class="grid h-9 w-9 place-items-center rounded-full bg-blush text-plum transition hover:bg-petal" aria-label="إغلاق القائمة">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
 
-        <nav class="mt-6 flex flex-col gap-1 text-[16px]">
-          <a href="{% url 'store:index' %}" class="rounded-xl px-3 py-2.5 font-medium transition hover:bg-blush {% if request.resolver_match.url_name == 'index' %}text-wine font-bold bg-blush/60{% endif %}">الرئيسية</a>
-          <a href="{% url 'store:shop' %}" class="rounded-xl px-3 py-2.5 font-medium transition hover:bg-blush">جميع المنتجات</a>
-          <a href="{% url 'store:shop' %}?category=graduation-set" class="rounded-xl px-3 py-2.5 font-medium transition hover:bg-blush">طقم تخرج</a>
-          <a href="{% url 'store:shop' %}?category=jacket" class="rounded-xl px-3 py-2.5 font-medium transition hover:bg-blush">جاكيت السينيور</a>
-          <a href="{% url 'store:shop' %}?category=hoodie" class="rounded-xl px-3 py-2.5 font-medium transition hover:bg-blush">هودي السينيور</a>
-          <a href="{% url 'store:shop' %}?category=brooches" class="rounded-xl px-3 py-2.5 font-medium transition hover:bg-blush">البروشات</a>
-          <a href="{% url 'customizer:jacket_customizer' %}" class="rounded-xl px-3 py-2.5 font-medium text-wine transition hover:bg-blush">خصّصي جاكيتكِ الآن ✦</a>
-          <a href="{% url 'group_orders:join' %}" class="rounded-xl px-3 py-2.5 font-medium text-wine transition hover:bg-blush">انضمام لدفعة تخرج</a>
+        <div class="yara-drawer-section-label">أقسام المتجر</div>
+        <nav class="yara-drawer-nav" aria-label="قائمة الجوال">
+          <a href="{% url 'store:index' %}" class="yara-drawer-link {% if request.resolver_match.url_name == 'index' %}is-active{% endif %}">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2z"/></svg>
+            <span>الرئيسية</span>
+          </a>
+          <a href="{% url 'store:shop' %}" class="yara-drawer-link {% if request.resolver_match.url_name == 'shop' and not request.GET.category %}is-active{% endif %}">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+            <span>جميع المنتجات</span>
+          </a>
+          <a href="{% url 'store:shop' %}?category=graduation-set" class="yara-drawer-link {% if request.GET.category == 'graduation-set' %}is-active{% endif %}">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+            <span>طقم تخرج</span>
+          </a>
+          <a href="{% url 'store:shop' %}?category=jacket" class="yara-drawer-link {% if request.GET.category == 'jacket' %}is-active{% endif %}">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.38 3.46L16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.23l.58 3.47a1 1 0 00.99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 002-2V10h2.15a1 1 0 00.99-.84l.58-3.47a2 2 0 00-1.34-2.23z"/></svg>
+            <span>جاكيت السينيور</span>
+          </a>
+          <a href="{% url 'store:shop' %}?category=hoodie" class="yara-drawer-link {% if request.GET.category == 'hoodie' %}is-active{% endif %}">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 20h12a2 2 0 002-2V9l-3-5-2 1a4 4 0 01-6 0L7 4 4 9v9a2 2 0 002 2z"/></svg>
+            <span>هودي السينيور</span>
+          </a>
+          <a href="{% url 'store:shop' %}?category=brooches" class="yara-drawer-link {% if request.GET.category == 'brooches' %}is-active{% endif %}">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path stroke-linecap="round" stroke-linejoin="round" d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"/></svg>
+            <span>البروشات</span>
+          </a>
         </nav>
+
+        <div class="yara-drawer-section-label">خدمات مخصصة</div>
+        <div class="flex flex-col gap-2">
+          <a href="{% url 'customizer:jacket_customizer' %}" class="yara-drawer-feature yara-drawer-feature--primary">
+            <span class="flex items-center gap-2">
+              <span style="color: var(--gold, #d99b26);">✦</span>
+              <span>خصّصي جاكيتكِ الآن</span>
+            </span>
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </a>
+          <a href="{% url 'group_orders:join' %}" class="yara-drawer-feature yara-drawer-feature--secondary">
+            <span class="flex items-center gap-2">
+              <svg class="h-4 w-4" style="color: var(--wine-deep, #5E377B);" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span>انضمام لدفعة تخرج</span>
+            </span>
+            <svg class="h-4 w-4 text-taupe" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </a>
+        </div>
       </div>
 
-      <div class="border-t border-line/60 pt-4 mt-6">
+      <div class="yara-drawer-account-box">
         {% if user.is_authenticated %}
-        <div class="mb-3 text-xs text-taupe">مسجلة كـ: <span class="font-bold text-plum">{{ user.first_name|default:user.username }}</span></div>
-        <div class="grid grid-cols-2 gap-2">
-          <a href="{% url 'accounts:profile' %}" class="rounded-xl bg-blush px-3 py-2 text-center text-xs font-semibold text-plum">حسابي</a>
-          <a href="{% url 'accounts:logout' %}" class="rounded-xl border border-rose-300 px-3 py-2 text-center text-xs font-semibold text-rose-700">خروج</a>
+        <div class="mb-2.5 flex items-center justify-between text-xs text-taupe">
+          <span>مرحباً بكِ، <strong class="text-plum">{{ user.first_name|default:user.username }}</strong></span>
+          <a href="{% url 'orders:user_orders' %}" class="font-bold text-[#5E377B] hover:underline" style="color: #5E377B;">طلباتي</a>
         </div>
+        <div class="grid grid-cols-2 gap-2">
+          <a href="{% url 'accounts:profile' %}" class="rounded-xl border border-line bg-white px-3 py-2 text-center text-xs font-bold text-plum transition hover:bg-paper">حسابي</a>
+          <a href="{% url 'accounts:logout' %}" class="rounded-xl border border-rose-200 bg-white px-3 py-2 text-center text-xs font-bold text-rose-700 transition hover:bg-rose-50">خروج</a>
+        </div>
+        {% if has_dashboard_access %}
+        <a href="{% url 'dashboard:overview' %}" class="yara-drawer-admin-btn">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+          <span>لوحة الإدارة</span>
+        </a>
+        {% endif %}
         {% else %}
         <div class="grid grid-cols-2 gap-2">
-          <a href="{% url 'accounts:login' %}" class="rounded-xl bg-wine px-3 py-2.5 text-center text-xs font-bold text-paper">تسجيل الدخول</a>
-          <a href="{% url 'accounts:register' %}" class="rounded-xl border border-line px-3 py-2.5 text-center text-xs font-bold text-plum">حساب جديد</a>
+          <a href="{% url 'accounts:login' %}" class="rounded-xl px-3 py-2.5 text-center text-xs font-bold text-white" style="background: #5E377B;">تسجيل الدخول</a>
+          <a href="{% url 'accounts:register' %}" class="rounded-xl border border-line bg-white px-3 py-2.5 text-center text-xs font-bold text-plum">حساب جديد</a>
         </div>
         {% endif %}
       </div>
@@ -230,7 +413,7 @@
   </div>
 
   <!-- Search Modal -->
-  <div id="search-modal" class="hidden fixed inset-0 z-50">
+  <div id="search-modal" class="hidden fixed inset-0 z-[999]">
     <div id="search-modal-backdrop" class="fixed inset-0 bg-[#1c1418]/40 backdrop-blur-sm"></div>
     <div class="fixed inset-x-4 top-20 mx-auto max-w-xl rounded-2xl border border-line/80 bg-paper p-5 shadow-2xl">
       <form action="{% url 'store:shop' %}" method="GET" class="flex items-center gap-3">
@@ -242,8 +425,6 @@
       </form>
     </div>
   </div>
-
-</header>
 
 <script>
   // Mobile drawer toggle
@@ -257,12 +438,14 @@
       if (drawer) {
         drawer.classList.remove('hidden');
         document.body.style.overflow = 'hidden';
+        if (toggle) toggle.setAttribute('aria-expanded', 'true');
       }
     }
     function closeDrawer() {
       if (drawer) {
         drawer.classList.add('hidden');
         document.body.style.overflow = '';
+        if (toggle) toggle.setAttribute('aria-expanded', 'false');
       }
     }
 

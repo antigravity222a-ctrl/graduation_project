@@ -12,8 +12,11 @@
       <h1 style="margin:0;font-size:1.45rem;font-weight:800;">{{ group.title }}</h1>
     </div>
 
-    {% if 'group_orders.manage' in staff_caps and group.status != 'converted' and group.status != 'cancelled' %}
-      <div style="display:flex;gap:0.5rem;">
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+      {% if 'group_orders.export' in staff_caps %}
+        <a href="?export=csv" class="db-btn">تصدير جدول الإنتاج CSV</a>
+      {% endif %}
+      {% if 'group_orders.manage' in staff_caps and group.status != 'converted' and group.status != 'cancelled' %}
         <form method="POST" style="margin:0;">
           {% csrf_token %}
           <input type="hidden" name="action" value="toggle_lock">
@@ -24,8 +27,8 @@
           <input type="hidden" name="action" value="cancel_group">
           <button type="submit" class="db-btn db-btn-danger">إلغاء الدفعة</button>
         </form>
-      </div>
-    {% endif %}
+      {% endif %}
+    </div>
   </div>
 
   <div class="db-kpi-grid">

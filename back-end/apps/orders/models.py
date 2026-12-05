@@ -2,8 +2,10 @@ import random
 from decimal import Decimal
 from django.db import models
 from django.contrib.auth.models import User
-from apps.store.models import Product
+from django.utils import timezone
+from apps.store.models import Product, SiteSetting
 from apps.group_orders.models import GroupOrder
+from apps.customizer.models import PricingConfig
 
 def generate_order_number():
     return random.randint(100000, 999999)
@@ -107,9 +109,59 @@ class OrderItem(models.Model):
         return f"{self.product.name if self.product else 'منتج'} ({self.quantity})"
 
 
+class Coupon(models.Model):
+    DISCOUNT_TYPES = [
+        ('percent', 'نسبة مئوية (%)'),
+        ('fixed', 'مبلغ ثابت (ر.س)'),
+    ]
+    code = models.CharField(max_length=40, unique=True, verbose_name='كود الخصم')
+    discount_type = models.CharField(max_length=15, choices=DISCOUNT_TYPES, default='percent', verbose_name='نوع الخصم')
+    discount_value = models.DecimalField(max_digits=10, decimal_places=2, verbose_name='قيمة الخصم')
+    min_order_amount = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('0.00'), verbose_name='الحد الأدنى للطلب')
+    max_uses = models.PositiveIntegerField(default=0, verbose_name='الحد الأقصى للاستخدام (0 = غير محدود)')
+    used_count = models.PositiveIntegerField(default=0, verbose_name='عدد مرات الاستخدام')
+    expires_at = models.DateTimeField(null=True, blank=True, verbose_name='تاريخ الانتهاء')
+    is_active = models.BooleanField(default=True, verbose_name='مفعل')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'كوبون خصم'
+        verbose_name_plural = 'كوبونات الخصم والعروض'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.code} ({self.discount_value})"
+
+    def save(self, *args, **kwargs):
+        self.code = (self.code or '').strip().upper()
+        super().save(*args, **kwargs)
+
+    def is_valid_for_subtotal(self, subtotal: Decimal) -> tuple[bool, str]:
+        if not self.is_active:
+            return False, 'كود الخصم غير مفعل حالياً.'
+        if self.expires_at and timezone.now() > self.expires_at:
+            return False, 'انتهت صلاحية كود الخصم.'
+        if self.max_uses > 0 and self.used_count >= self.max_uses:
+            return False, 'تم استنفاد الحد الأقصى لاستخدام هذا الكود.'
+        if subtotal < self.min_order_amount:
+            return False, f'الحد الأدنى لتطبيق الكود هو {self.min_order_amount:g} ر.س.'
+        return True, ''
+
+    def compute_discount(self, subtotal: Decimal) -> Decimal:
+        ok, _ = self.is_valid_for_subtotal(subtotal)
+        if not ok or subtotal <= 0:
+            return Decimal('0.00')
+        if self.discount_type == 'percent':
+            disc = (subtotal * self.discount_value) / Decimal('100.00')
+        else:
+            disc = self.discount_value
+        return min(subtotal, max(Decimal('0.00'), disc.quantize(Decimal('0.01'))))
+
+
 class Cart(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True, related_name='carts')
     session_key = models.CharField(max_length=40, blank=True, null=True)
+    applied_coupon = models.ForeignKey(Coupon, on_delete=models.SET_NULL, null=True, blank=True, related_name='carts')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -119,15 +171,33 @@ class Cart(models.Model):
 
     @property
     def subtotal(self):
-        return sum(item.total_price for item in self.items.all())
+        return sum((item.total_price for item in self.items.all()), Decimal('0.00'))
+
+    @property
+    def discount_amount(self):
+        if not self.applied_coupon:
+            return Decimal('0.00')
+        return self.applied_coupon.compute_discount(self.subtotal)
 
     @property
     def shipping(self):
-        return Decimal('30.00') if self.total_count > 0 else Decimal('0.00')
+        if self.total_count <= 0:
+            return Decimal('0.00')
+        threshold_row = SiteSetting.objects.filter(key='free_shipping_threshold').first()
+        if threshold_row:
+            try:
+                threshold = Decimal(threshold_row.value)
+                if threshold > 0 and self.subtotal >= threshold:
+                    return Decimal('0.00')
+            except Exception:
+                pass
+        shipping_cfg = PricingConfig.objects.filter(key='shipping_local').first()
+        return shipping_cfg.value if shipping_cfg else Decimal('30.00')
 
     @property
     def grand_total(self):
-        return self.subtotal + self.shipping
+        net_sub = max(Decimal('0.00'), self.subtotal - self.discount_amount)
+        return net_sub + self.shipping
 
     @property
     def total(self):
