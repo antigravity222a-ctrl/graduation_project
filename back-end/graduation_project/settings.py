@@ -12,6 +12,25 @@ DEBUG = True
 
 ALLOWED_HOSTS = ['*']
 
+# Cloud / Reverse-Proxy HTTPS & CSRF support
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+CSRF_TRUSTED_ORIGINS = [
+    'https://*.onrender.com',
+    'https://*.up.railway.app',
+    'https://*.railway.app',
+    'https://*.koyeb.app',
+    'https://*.fly.dev',
+    'https://*.pythonanywhere.com',
+    'https://*.herokuapp.com',
+    'http://localhost:8000',
+    'http://127.0.0.1:8000',
+]
+_extra_csrf_origins = os.environ.get('CSRF_TRUSTED_ORIGINS', '')
+if _extra_csrf_origins:
+    CSRF_TRUSTED_ORIGINS.extend(
+        origin.strip() for origin in _extra_csrf_origins.split(',') if origin.strip()
+    )
+
 # Application definition
 INSTALLED_APPS = [
     'django.contrib.admin',
