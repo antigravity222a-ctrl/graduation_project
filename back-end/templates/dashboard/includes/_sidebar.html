@@ -4,7 +4,7 @@
     <a href="{% url 'dashboard:overview' %}" class="db-brand">
       <img src="{% static 'images/brand/yara-avatar.webp' %}" alt="YARA" class="db-brand-avatar">
       <div class="db-brand-text">
-        <span class="db-brand-name">YARA Control</span>
+        <span class="db-brand-name"><span class="db-brand-wordmark">YARA</span> Control</span>
         <span class="db-brand-sub">{{ staff_role_label|default:"لوحة الإدارة" }}</span>
       </div>
     </a>
@@ -92,7 +92,7 @@
           <svg class="db-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>
           </svg>
-          <span class="db-sidebar-label">الكوبونات والشحن</span>
+          <span class="db-sidebar-label">الكوبونات</span>
         </a>
         {% endif %}
       </div>
@@ -112,7 +112,7 @@
         </a>
         {% endif %}
         {% if 'users.view' in staff_caps %}
-        <a href="{% url 'dashboard:users_list' %}" class="db-nav-link {% if request.resolver_match.url_name == 'users_list' %}is-active{% endif %}">
+        <a href="{% url 'dashboard:users_list' %}" class="db-nav-link {% if request.resolver_match.url_name == 'users_list' or request.resolver_match.url_name == 'user_detail' %}is-active{% endif %}">
           <svg class="db-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
           </svg>

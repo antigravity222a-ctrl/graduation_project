@@ -1,37 +1,15 @@
 {% extends 'dashboard/base_dashboard.html' %}
 
-{% block title %}الكوبونات والشحن — لوحة تحكم YARA{% endblock %}
+{% block title %}الكوبونات — لوحة تحكم YARA{% endblock %}
 
 {% block content %}
 <div style="display:flex;flex-direction:column;gap:1.5rem;">
   <div>
-    <h1 style="margin:0;font-size:1.45rem;font-weight:800;">إدارة الكوبونات وأسعار الشحن</h1>
+    <h1 style="margin:0;font-size:1.45rem;font-weight:800;">إدارة الكوبونات والخصومات</h1>
     <p style="margin:0.2rem 0 0;font-size:0.84rem;color:var(--db-text-muted);">
-      ضبط تكلفة الشحن المحلي وحد الشحن المجاني، وإنشاء وإدارة أكواد الخصم الترويجية.
+      إنشاء وإدارة أكواد الخصم الترويجية.
     </p>
   </div>
-
-  <!-- Shipping Settings -->
-  {% if 'shipping.manage' in staff_caps %}
-  <form method="POST" class="db-card" style="display:flex;flex-direction:column;gap:0.85rem;">
-    {% csrf_token %}
-    <input type="hidden" name="action" value="save_shipping">
-    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
-      <h2 style="margin:0;font-size:1rem;font-weight:800;">إعدادات الشحن الديناميكي</h2>
-      <button type="submit" class="db-btn db-btn-primary">حفظ أسعار الشحن</button>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:0.85rem;">
-      <div>
-        <label style="display:block;font-size:0.76rem;font-weight:700;margin-bottom:0.35rem;">تكلفة الشحن المحلي القياسي (ر.س)</label>
-        <input type="number" step="0.01" min="0" name="shipping_local" value="{{ shipping_local }}" class="db-input tabular-nums">
-      </div>
-      <div>
-        <label style="display:block;font-size:0.76rem;font-weight:700;margin-bottom:0.35rem;">الحد الأدنى للشحن المجاني (0 = معطل)</label>
-        <input type="number" step="0.01" min="0" name="free_shipping_threshold" value="{{ free_shipping_threshold }}" class="db-input tabular-nums">
-      </div>
-    </div>
-  </form>
-  {% endif %}
 
   <!-- Coupons Management -->
   {% if 'coupons.manage' in staff_caps %}
