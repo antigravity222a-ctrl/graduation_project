@@ -3,80 +3,112 @@
 {% block title %}نظرة عامة — لوحة تحكم YARA{% endblock %}
 
 {% block content %}
-<div style="display:flex;flex-direction:column;gap:1.5rem;">
+<div style="display:flex;flex-direction:column;gap:1.25rem;">
 
-  <!-- Header & Time Range Filter -->
-  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
-    <div>
-      <h1 style="margin:0;font-size:1.5rem;font-weight:800;">لوحة عمليات YARA</h1>
-      <p style="margin:0.25rem 0 0;font-size:0.85rem;color:var(--db-text-muted);">
-        إحصائيات حية ومباشرة من قاعدة البيانات (<span class="db-badge db-badge-primary">{{ staff_role_label }}</span>)
+  <!-- Editorial Page Header & Time Range Filter -->
+  <div class="db-page-header">
+    <div class="db-page-header-main">
+      <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+        <h1 class="db-page-title">لوحة عمليات <span class="db-brand-wordmark">YARA</span></h1>
+        <span class="db-badge db-badge-primary">{{ staff_role_label }}</span>
+      </div>
+      <p class="db-page-subtitle">
+        متابعة مباشرة للطلبات، المدفوعات، الإنتاج، والأداء المالي للمتجر.
       </p>
     </div>
 
-    <div style="display:flex;align-items:center;gap:0.4rem;">
-      <a href="?range=7d" class="db-btn {% if range_key == '7d' %}db-btn-primary{% endif %}">7 أيام</a>
-      <a href="?range=30d" class="db-btn {% if range_key == '30d' %}db-btn-primary{% endif %}">30 يوماً</a>
-      <a href="?range=all" class="db-btn {% if range_key == 'all' %}db-btn-primary{% endif %}">الكل</a>
+    <div class="db-page-header-actions">
+      <nav class="db-segmented" aria-label="نطاق الفترة الزمنية">
+        <a href="?range=7d" class="db-segmented-item {% if range_key == '7d' %}is-active{% endif %}">7 أيام</a>
+        <a href="?range=30d" class="db-segmented-item {% if range_key == '30d' %}is-active{% endif %}">30 يوماً</a>
+        <a href="?range=all" class="db-segmented-item {% if range_key == 'all' %}is-active{% endif %}">الكل</a>
+      </nav>
       {% if 'orders.view' in staff_caps %}
-        <a href="{% url 'dashboard:orders_list' %}?status=payment_review" class="db-btn">تدقيق الإيصالات</a>
+        <a href="{% url 'dashboard:orders_list' %}?status=payment_review" class="db-btn db-btn-primary">
+          <svg class="db-nav-icon" style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          تدقيق الإيصالات
+        </a>
       {% endif %}
     </div>
   </div>
 
   <!-- Live KPIs -->
   <div class="db-kpi-grid">
-    <div class="db-card">
-      <div style="font-size:0.78rem;font-weight:700;color:var(--db-text-muted);">إجمالي الإيرادات (الطلبات النشطة)</div>
-      <div class="tabular-nums" style="font-size:1.7rem;font-weight:900;margin-top:0.35rem;color:var(--db-primary);">
-        {{ stats.total_revenue|floatformat:0 }} <span style="font-size:0.85rem;">ر.س</span>
+    <div class="db-card db-kpi-card">
+      <div class="db-kpi-head">
+        <div style="font-size:0.78rem;font-weight:600;color:var(--db-text-muted);">إجمالي الإيرادات (الطلبات النشطة)</div>
+        <span class="db-kpi-icon db-kpi-icon-gold" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </span>
       </div>
-      <div style="font-size:0.74rem;color:var(--db-text-muted);margin-top:0.25rem;">
-        متوسط الطلب: <span class="tabular-nums" style="font-weight:700;">{{ stats.avg_order_value|floatformat:0 }} ر.س</span>
+      <div class="db-kpi-value" style="color:var(--db-primary);">
+        {{ stats.total_revenue|floatformat:0 }} <span style="font-size:0.82rem;font-weight:600;color:var(--db-text-muted);">ريال</span>
+      </div>
+      <div class="db-kpi-meta">
+        متوسط الطلب: <span class="tabular-nums" style="font-weight:700;color:var(--db-text);">{{ stats.avg_order_value|floatformat:0 }} ريال</span>
       </div>
     </div>
 
-    <div class="db-card">
-      <div style="font-size:0.78rem;font-weight:700;color:var(--db-text-muted);">إجمالي الطلبات (ضمن الفترة)</div>
-      <div class="tabular-nums" style="font-size:1.7rem;font-weight:900;margin-top:0.35rem;">{{ stats.total_orders }}</div>
-      <div style="font-size:0.74rem;color:var(--db-text-muted);margin-top:0.25rem;">جميع الحالات التشغيلية</div>
+    <div class="db-card db-kpi-card">
+      <div class="db-kpi-head">
+        <div style="font-size:0.78rem;font-weight:600;color:var(--db-text-muted);">إجمالي الطلبات (ضمن الفترة)</div>
+        <span class="db-kpi-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        </span>
+      </div>
+      <div class="db-kpi-value">{{ stats.total_orders }}</div>
+      <div class="db-kpi-meta">جميع الحالات التشغيلية</div>
     </div>
 
-    <div class="db-card">
-      <div style="font-size:0.78rem;font-weight:700;color:var(--db-text-muted);">إيصالات بانتظار التدقيق</div>
-      <div class="tabular-nums" style="font-size:1.7rem;font-weight:900;margin-top:0.35rem;color:var(--db-warning);">
+    <div class="db-card db-kpi-card">
+      <div class="db-kpi-head">
+        <div style="font-size:0.78rem;font-weight:600;color:var(--db-text-muted);">إيصالات بانتظار التدقيق</div>
+        <span class="db-kpi-icon db-kpi-icon-warning" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </span>
+      </div>
+      <div class="db-kpi-value" style="color:var(--db-warning);">
         {{ stats.pending_payment_review }}
       </div>
-      <div style="font-size:0.74rem;margin-top:0.25rem;">
+      <div class="db-kpi-meta">
         {% if 'orders.view' in staff_caps %}
           <a href="{% url 'dashboard:orders_list' %}?status=payment_review" style="color:var(--db-primary);text-decoration:none;font-weight:700;">عرض قائمة المراجعة &larr;</a>
         {% endif %}
       </div>
     </div>
 
-    <div class="db-card">
-      <div style="font-size:0.78rem;font-weight:700;color:var(--db-text-muted);">الدفعات الجماعية النشطة</div>
-      <div class="tabular-nums" style="font-size:1.7rem;font-weight:900;margin-top:0.35rem;">{{ stats.active_groups }}</div>
-      <div style="font-size:0.74rem;color:var(--db-text-muted);margin-top:0.25rem;">المنتجات المنشورة: {{ stats.published_products }}</div>
+    <div class="db-card db-kpi-card">
+      <div class="db-kpi-head">
+        <div style="font-size:0.78rem;font-weight:600;color:var(--db-text-muted);">الدفعات الجماعية النشطة</div>
+        <span class="db-kpi-icon db-kpi-icon-success" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+      </div>
+      <div class="db-kpi-value">{{ stats.active_groups }}</div>
+      <div class="db-kpi-meta">المنتجات المنشورة: <span class="tabular-nums" style="font-weight:700;color:var(--db-text);">{{ stats.published_products }}</span></div>
     </div>
   </div>
 
   <!-- Charts Row -->
-  <div class="db-grid-2">
+  <div class="db-grid-3-1">
     <div class="db-card">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
-        <h2 style="margin:0;font-size:1rem;font-weight:800;">الإيرادات اليومية (ر.س)</h2>
+      <div class="db-card-header">
+        <h2 class="db-card-title">الإيرادات اليومية (ريال)</h2>
+        <span class="db-badge db-badge-primary">اتجاه الإيراد</span>
       </div>
-      <div style="position:relative;height:260px;">
+      <div style="position:relative;height:270px;">
         <canvas id="revenueChart"></canvas>
       </div>
     </div>
 
     <div class="db-card">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
-        <h2 style="margin:0;font-size:1rem;font-weight:800;">توزيع حالات الطلبات</h2>
+      <div class="db-card-header">
+        <h2 class="db-card-title">توزيع حالات الطلبات</h2>
+        <span class="db-badge db-badge-primary">ملخص الحالات</span>
       </div>
-      <div style="position:relative;height:260px;">
+      <div style="position:relative;height:270px;">
         <canvas id="statusChart"></canvas>
       </div>
     </div>
@@ -85,18 +117,26 @@
   <!-- Recent Activity -->
   <div class="db-grid-2">
     <div class="db-card">
-      <h2 style="margin:0 0 1rem;font-size:1rem;font-weight:800;">أحدث انتقالات الطلبات</h2>
+      <div class="db-card-header">
+        <h2 class="db-card-title">أحدث انتقالات الطلبات</h2>
+        {% if 'orders.view' in staff_caps %}
+          <a href="{% url 'dashboard:orders_list' %}" style="font-size:0.76rem;color:var(--db-primary);text-decoration:none;font-weight:700;">كل الطلبات &larr;</a>
+        {% endif %}
+      </div>
       {% if recent_status_logs %}
-        <div style="display:flex;flex-direction:column;gap:0.75rem;">
+        <div class="db-timeline">
           {% for log in recent_status_logs %}
-            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:0.75rem;padding-bottom:0.65rem;border-bottom:1px solid var(--db-border);">
+            <div class="db-timeline-item">
               <div>
-                <a href="{% url 'dashboard:order_detail' log.order.order_number %}" style="font-size:0.84rem;font-weight:800;color:var(--db-primary);text-decoration:none;">
-                  طلب #{{ log.order.order_number }}
-                </a>
-                <span style="font-size:0.8rem;color:var(--db-text-muted);"> &rarr; {{ log.to_status }}</span>
+                <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+                  <a href="{% url 'dashboard:order_detail' log.order.order_number %}" class="tabular-nums" style="font-size:0.84rem;font-weight:700;color:var(--db-primary);text-decoration:none;">
+                    طلب #{{ log.order.order_number }}
+                  </a>
+                  <span style="font-size:0.78rem;color:var(--db-text-muted);">&larr;</span>
+                  <span class="db-badge db-badge-primary" style="font-size:0.72rem;padding:0.12rem 0.5rem;">{{ log.to_status }}</span>
+                </div>
                 {% if log.notes %}
-                  <div style="font-size:0.76rem;color:var(--db-text-muted);margin-top:0.15rem;">{{ log.notes }}</div>
+                  <div style="font-size:0.76rem;color:var(--db-text-muted);margin-top:0.2rem;">{{ log.notes }}</div>
                 {% endif %}
               </div>
               <span class="tabular-nums" style="font-size:0.72rem;color:var(--db-text-muted);white-space:nowrap;">{{ log.created_at|date:"m/d H:i" }}</span>
@@ -104,20 +144,30 @@
           {% endfor %}
         </div>
       {% else %}
-        <p style="margin:0;font-size:0.82rem;color:var(--db-text-muted);">لا توجد تحركات مسجلة للطلبات بعد.</p>
+        <div class="db-empty-state">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2"/>
+          </svg>
+          <span style="font-size:0.82rem;">لا توجد تحركات مسجلة للطلبات بعد.</span>
+        </div>
       {% endif %}
     </div>
 
     <div class="db-card">
-      <h2 style="margin:0 0 1rem;font-size:1rem;font-weight:800;">سجل التدقيق الإداري</h2>
+      <div class="db-card-header">
+        <h2 class="db-card-title">سجل التدقيق الإداري</h2>
+        {% if 'activity.view' in staff_caps %}
+          <a href="{% url 'dashboard:activity' %}" style="font-size:0.76rem;color:var(--db-primary);text-decoration:none;font-weight:700;">السجل الكامل &larr;</a>
+        {% endif %}
+      </div>
       {% if recent_audit_logs %}
-        <div style="display:flex;flex-direction:column;gap:0.75rem;">
+        <div class="db-timeline">
           {% for alog in recent_audit_logs %}
-            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:0.75rem;padding-bottom:0.65rem;border-bottom:1px solid var(--db-border);">
+            <div class="db-timeline-item">
               <div>
-                <div style="font-size:0.82rem;font-weight:700;">{{ alog.summary }}</div>
-                <div style="font-size:0.72rem;color:var(--db-text-muted);margin-top:0.15rem;">
-                  {{ alog.actor.username|default:"النظام" }} · {{ alog.action }}
+                <div style="font-size:0.83rem;font-weight:600;color:var(--db-text);">{{ alog.summary }}</div>
+                <div style="font-size:0.73rem;color:var(--db-text-muted);margin-top:0.18rem;">
+                  {{ alog.actor.username|default:"النظام" }} · <span style="font-weight:600;">{{ alog.action }}</span>
                 </div>
               </div>
               <span class="tabular-nums" style="font-size:0.72rem;color:var(--db-text-muted);white-space:nowrap;">{{ alog.created_at|date:"m/d H:i" }}</span>
@@ -125,7 +175,12 @@
           {% endfor %}
         </div>
       {% else %}
-        <p style="margin:0;font-size:0.82rem;color:var(--db-text-muted);">لا توجد عمليات إدارية مسجلة بعد.</p>
+        <div class="db-empty-state">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+          <span style="font-size:0.82rem;">لا توجد عمليات إدارية مسجلة بعد.</span>
+        </div>
       {% endif %}
     </div>
   </div>
@@ -145,55 +200,101 @@
     let data = {};
     try { data = JSON.parse(raw.textContent); } catch (e) { return; }
 
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    const textColor = isDark ? '#b4a5c7' : '#5f4e70';
-    const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(28,13,41,0.08)';
+    Chart.defaults.font.family = '"IBM Plex Sans Arabic", "Tajawal", system-ui, sans-serif';
+    Chart.defaults.font.size = 12;
 
-    const revCtx = document.getElementById('revenueChart');
-    if (revCtx) {
-      new Chart(revCtx, {
-        type: 'line',
-        data: {
-          labels: data.daily_labels && data.daily_labels.length ? data.daily_labels : ['لا توجد بيانات'],
-          datasets: [{
-            label: 'الإيرادات (ر.س)',
-            data: data.daily_revenue && data.daily_revenue.length ? data.daily_revenue : [0],
-            borderColor: isDark ? '#BE95C3' : '#5E377B',
-            backgroundColor: isDark ? 'rgba(190,149,195,0.18)' : 'rgba(94,55,123,0.12)',
-            fill: true,
-            tension: 0.35,
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: textColor } } },
-          scales: {
-            x: { ticks: { color: textColor }, grid: { color: gridColor } },
-            y: { ticks: { color: textColor }, grid: { color: gridColor } }
+    let revChart = null;
+    let stChart = null;
+
+    function getChartPalette() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      return {
+        isDark,
+        textColor: isDark ? '#aca0bd' : '#5d516b',
+        gridColor: isDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(24, 16, 34, 0.06)',
+        lineColor: isDark ? '#c49bc9' : '#5E377B',
+        fillColor: isDark ? 'rgba(196, 155, 201, 0.16)' : 'rgba(94, 55, 123, 0.1)',
+        surfaceColor: isDark ? '#17121e' : '#ffffff',
+      };
+    }
+
+    function renderCharts() {
+      const p = getChartPalette();
+      if (revChart) revChart.destroy();
+      if (stChart) stChart.destroy();
+
+      const revCtx = document.getElementById('revenueChart');
+      if (revCtx) {
+        revChart = new Chart(revCtx, {
+          type: 'line',
+          data: {
+            labels: data.daily_labels && data.daily_labels.length ? data.daily_labels : ['لا توجد بيانات'],
+            datasets: [{
+              label: 'الإيرادات (ريال)',
+              data: data.daily_revenue && data.daily_revenue.length ? data.daily_revenue : [0],
+              borderColor: p.lineColor,
+              backgroundColor: p.fillColor,
+              borderWidth: 2.25,
+              pointRadius: 3,
+              pointHoverRadius: 5,
+              pointBackgroundColor: p.lineColor,
+              fill: true,
+              tension: 0.32,
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { display: false },
+              tooltip: { rtl: true, textDirection: 'rtl', padding: 10, cornerRadius: 8 }
+            },
+            scales: {
+              x: { ticks: { color: p.textColor }, grid: { display: false } },
+              y: { ticks: { color: p.textColor }, grid: { color: p.gridColor }, border: { dash: [4, 4], display: false } }
+            }
           }
-        }
-      });
+        });
+      }
+
+      const stCtx = document.getElementById('statusChart');
+      if (stCtx) {
+        stChart = new Chart(stCtx, {
+          type: 'doughnut',
+          data: {
+            labels: data.status_labels && data.status_labels.length ? data.status_labels : ['لا توجد طلبات'],
+            datasets: [{
+              data: data.status_counts && data.status_counts.length ? data.status_counts : [1],
+              backgroundColor: ['#5E377B', '#c49bc9', '#c68a1d', '#047857', '#0369a1', '#b45309', '#b91c1c'],
+              borderColor: p.surfaceColor,
+              borderWidth: 2,
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '66%',
+            plugins: {
+              legend: { position: 'bottom', rtl: true, labels: { color: p.textColor, boxWidth: 10, padding: 14 } },
+              tooltip: { rtl: true, textDirection: 'rtl', padding: 10, cornerRadius: 8 }
+            }
+          }
+        });
+      }
     }
 
-    const stCtx = document.getElementById('statusChart');
-    if (stCtx) {
-      new Chart(stCtx, {
-        type: 'doughnut',
-        data: {
-          labels: data.status_labels && data.status_labels.length ? data.status_labels : ['لا توجد طلبات'],
-          datasets: [{
-            data: data.status_counts && data.status_counts.length ? data.status_counts : [1],
-            backgroundColor: ['#5E377B', '#BE95C3', '#d99b26', '#047857', '#0284c7', '#b45309', '#b91c1c'],
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { position: 'bottom', labels: { color: textColor } } }
+    renderCharts();
+
+    const observer = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        if (m.attributeName === 'data-theme') {
+          renderCharts();
+          break;
         }
-      });
-    }
+      }
+    });
+    observer.observe(document.documentElement, { attributes: true });
   })();
 </script>
 {% endblock %}

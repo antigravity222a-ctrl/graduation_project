@@ -1,0 +1,408 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ورقة مواصفات التصميم #{{ item_index }} — طلب #{{ order.order_number }} — YARA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Playfair+Display:wght@700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    @page {
+      size: A4;
+      margin: 12mm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+      color: #181022;
+      background: #f4eff7;
+      line-height: 1.5;
+    }
+    .toolbar {
+      max-width: 840px;
+      margin: 0 auto 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid #5E377B;
+      background: #5E377B;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-outline {
+      background: #ffffff;
+      color: #181022;
+      border-color: #d5c9e0;
+    }
+    .sheet {
+      max-width: 840px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e7e0ee;
+      border-radius: 12px;
+      padding: 24px 28px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid #5E377B;
+    }
+    .brand {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: #5E377B;
+      line-height: 1.1;
+    }
+    .doc-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-top: 4px;
+      color: #181022;
+    }
+    .doc-sub {
+      font-size: 12px;
+      color: #5d516b;
+      margin-top: 4px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      background: #f4eff7;
+      color: #5E377B;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid #e7e0ee;
+    }
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .summary-cell {
+      background: #faf8fb;
+      border: 1px solid #e7e0ee;
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+    .summary-label {
+      font-size: 11px;
+      color: #5d516b;
+      font-weight: 600;
+    }
+    .summary-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: #181022;
+      margin-top: 2px;
+    }
+    .section {
+      margin-top: 16px;
+      border: 1px solid #e7e0ee;
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: #ffffff;
+      break-inside: avoid;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #5E377B;
+      margin: 0 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e7e0ee;
+    }
+    .jacket-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .jacket-stage {
+      height: 145px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .jacket-label {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #5d516b;
+      margin-top: 6px;
+    }
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .spec-card {
+      background: #faf8fb;
+      border: 1px solid #e7e0ee;
+      border-radius: 7px;
+      padding: 7px 10px;
+    }
+    .spec-label {
+      font-size: 10.5px;
+      color: #5d516b;
+    }
+    .spec-val {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #181022;
+      margin-top: 2px;
+      overflow-wrap: anywhere;
+    }
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      border: 1px solid #c9bdd6;
+      flex-shrink: 0;
+    }
+    .images-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+      gap: 10px;
+    }
+    .image-card {
+      border: 1px solid #e7e0ee;
+      border-radius: 8px;
+      padding: 6px;
+      background: #faf8fb;
+      text-align: center;
+    }
+    .image-card img {
+      width: 100%;
+      height: 92px;
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: 4px;
+      display: block;
+    }
+    .image-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #181022;
+      margin-top: 5px;
+    }
+    .footer {
+      margin-top: 16px;
+      padding-top: 10px;
+      border-top: 1px dashed #d5c9e0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #5d516b;
+    }
+    @media (max-width: 640px) {
+      body { padding: 12px; }
+      .sheet { padding: 16px; }
+      .summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .jacket-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .specs-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .toolbar { display: none; }
+      .sheet { border: none; border-radius: 0; padding: 0; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <a href="{% url 'dashboard:order_detail' order.order_number %}" class="btn btn-outline">العودة لتفاصيل الطلب</a>
+    <button type="button" onclick="window.print()" class="btn">حفظ / طباعة التصميم PDF</button>
+  </div>
+
+  <div class="sheet">
+    <div class="header">
+      <div>
+        <div class="brand">YARA</div>
+        <div class="doc-title">
+          ورقة مواصفات وتنفيذ التصميم
+          {% if total_items > 1 %}
+            <span class="badge">تصميم {{ item_index }} من {{ total_items }}</span>
+          {% endif %}
+        </div>
+        <div class="doc-sub">
+          طلب رقم <strong dir="ltr">#{{ order.order_number }}</strong> ·
+          {{ order.get_order_type_display }} ·
+          {{ item.get_item_type_display }} ·
+          تاريخ الطلب: {{ order.created_at|date:"Y-m-d H:i" }}
+        </div>
+      </div>
+      <div style="text-align:center;flex-shrink:0;">
+        {{ barcode_svg }}
+      </div>
+    </div>
+
+    <div class="summary-strip">
+      <div class="summary-cell">
+        <div class="summary-label">اسم العنصر / المنتج</div>
+        <div class="summary-val">
+          {% if item.product %}{{ item.product.name }}{% elif item.group_order %}{{ item.group_order.title }}{% else %}جاكيت سينيور مخصص{% endif %}
+        </div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-label">المقاس</div>
+        <div class="summary-val">{{ item.size|default:"—" }}</div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-label">الكمية</div>
+        <div class="summary-val">{{ item.quantity }}</div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-label">اسم المستلم / العميل</div>
+        <div class="summary-val">{{ order.recipient_name }}</div>
+      </div>
+    </div>
+
+    {% if item.config_json %}
+      <div class="section">
+        <h2 class="section-title">شكل الجاكيت المخصص (جميع الجهات)</h2>
+        <div class="jacket-visual-box jacket-grid" data-config="{{ item.config_json|escape }}">
+          <div>
+            <div class="jacket-svg-front jacket-stage"></div>
+            <div class="jacket-label">الأمام</div>
+          </div>
+          <div>
+            <div class="jacket-svg-back-wrap jacket-stage">
+              <div class="jacket-svg-back" style="height:100%;display:flex;align-items:center;justify-content:center;"></div>
+              <div class="jacket-back-name-overlay" style="position:absolute;top:28%;left:50%;transform:translateX(-50%);font-weight:700;white-space:nowrap;pointer-events:none;text-align:center;"></div>
+            </div>
+            <div class="jacket-label">الخلف</div>
+          </div>
+          <div>
+            <div class="jacket-svg-right jacket-stage"></div>
+            <div class="jacket-label">الجنب الأيمن</div>
+          </div>
+          <div>
+            <div class="jacket-svg-left jacket-stage"></div>
+            <div class="jacket-label">الجنب الأيسر</div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if item.formatted_specs %}
+      <div class="section">
+        <h2 class="section-title">مواصفات التخصيص الكاملة</h2>
+        <div class="specs-grid">
+          {% for spec in item.formatted_specs %}
+            <div class="spec-card">
+              <div class="spec-label">{{ spec.label }}</div>
+              <div class="spec-val">
+                {% if spec.swatch %}
+                  <span class="swatch" data-swatch="{{ spec.swatch }}" aria-hidden="true"></span>
+                {% endif %}
+                <span>{{ spec.value }}</span>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% if item.uploaded_images %}
+      <div class="section">
+        <h2 class="section-title">الصور والشعارات المرفقة للتصميم ({{ item.uploaded_images|length }})</h2>
+        <div class="images-grid">
+          {% for img in item.uploaded_images %}
+            <div class="image-card">
+              <img src="{{ img.url }}" alt="{{ img.label }}">
+              <div class="image-label">{{ img.label }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% if order.customer_notes %}
+      <div class="section">
+        <h2 class="section-title">ملاحظات العميل للتنفيذ</h2>
+        <div style="font-size:12.5px;">{{ order.customer_notes }}</div>
+      </div>
+    {% endif %}
+
+    <div class="footer">
+      <span>YARA Senior — ورقة تنفيذ التصميم</span>
+      <span>رقم الطلب #{{ order.order_number }}{% if item.group_order %} · رمز الدفعة: {{ item.group_order.invite_code }}{% endif %}</span>
+    </div>
+  </div>
+
+  <script src="{% static 'js/jacket-svgs.js' %}"></script>
+  <script>
+    (function () {
+      document.querySelectorAll('.swatch[data-swatch]').forEach((el) => {
+        el.style.backgroundColor = el.dataset.swatch;
+      });
+      function applyColor(svgRoot, selector, color) {
+        if (!svgRoot || !color) return;
+        const g = svgRoot.querySelector(selector);
+        if (!g) return;
+        g.querySelectorAll('path, polygon, rect, circle, ellipse').forEach((el) => { el.style.fill = color; });
+      }
+      function renderJacketSvg(el, rawSvg, colors) {
+        if (!el || !rawSvg) return;
+        el.innerHTML = rawSvg;
+        const svg = el.querySelector('svg');
+        if (!svg) return;
+        svg.style.height = '100%'; svg.style.width = 'auto'; svg.style.maxWidth = '100%'; svg.style.display = 'block';
+        applyColor(svg, '#body', colors.body || '#1a1a1a');
+        applyColor(svg, '#sleeves', colors.sleeves || '#10223e');
+        applyColor(svg, '#ribbing', colors.collar || '#10223e');
+        applyColor(svg, '#rib_lines', colors.cuffs || '#f5f5f5');
+      }
+      if (typeof JACKET_SVG_BACK !== 'undefined' && typeof JACKET_SVG_FRONT !== 'undefined') {
+        document.querySelectorAll('.jacket-visual-box').forEach((box) => {
+          let cfg = {};
+          try { cfg = JSON.parse(box.dataset.config || '{}'); } catch (e) { return; }
+          const colors = cfg.colors || {};
+          renderJacketSvg(box.querySelector('.jacket-svg-front'), JACKET_SVG_BACK, colors);
+          renderJacketSvg(box.querySelector('.jacket-svg-back'), JACKET_SVG_FRONT, colors);
+          if (typeof JACKET_SVG_RIGHT !== 'undefined') renderJacketSvg(box.querySelector('.jacket-svg-right'), JACKET_SVG_RIGHT, colors);
+          if (typeof JACKET_SVG_LEFT !== 'undefined') renderJacketSvg(box.querySelector('.jacket-svg-left'), JACKET_SVG_LEFT, colors);
+          const nameOverlay = box.querySelector('.jacket-back-name-overlay');
+          const backName = cfg.back && cfg.back.name ? cfg.back.name : null;
+          if (nameOverlay && backName && backName.text) {
+            nameOverlay.textContent = backName.text;
+            nameOverlay.style.color = backName.color || '#ffffff';
+            nameOverlay.style.fontFamily = backName.font || 'Tajawal, sans-serif';
+            nameOverlay.style.fontSize = '12px';
+          }
+        });
+      }
+      if (new URLSearchParams(window.location.search).get('print') === '1') {
+        window.addEventListener('load', () => setTimeout(() => window.print(), 300));
+      }
+    })();
+  </script>
+</body>
+</html>

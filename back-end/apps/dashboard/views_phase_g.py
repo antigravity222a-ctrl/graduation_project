@@ -19,6 +19,7 @@ from .permissions import (
     record_admin_audit,
 )
 from .views import _base_context
+from .image_utils import compress_product_image
 
 ALLOWED_IMG_EXTS = {'.jpg', '.jpeg', '.png', '.webp'}
 MAX_IMG_SIZE = 5 * 1024 * 1024  # 5 MB
@@ -59,7 +60,11 @@ def product_images_view(request, product_id):
                 else:
                     if is_main:
                         product.images.update(is_main=False)
-                    pi = ProductImage.objects.create(product=product, image=img, alt_text=alt_text, is_main=is_main)
+                    try:
+                        compressed = compress_product_image(img)
+                    except Exception:
+                        compressed = img
+                    pi = ProductImage.objects.create(product=product, image=compressed, alt_text=alt_text, is_main=is_main)
                     record_admin_audit(request, action='product.image_add', target_model='ProductImage', target_id=pi.id, summary=f'إضافة صورة للمنتج {product.name}')
                     messages.success(request, 'تمت إضافة الصورة بنجاح.')
 

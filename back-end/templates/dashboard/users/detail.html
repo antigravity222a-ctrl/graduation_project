@@ -1,0 +1,148 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}{{ target_user.get_full_name|default:target_user.username }} — إدارة المستخدم{% endblock %}
+
+{% block content %}
+<div style="display:flex;flex-direction:column;gap:1.25rem;">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
+    <div>
+      <a href="{% url 'dashboard:users_list' %}" style="font-size:0.8rem;color:var(--db-primary);text-decoration:none;font-weight:700;">&rarr; العودة لقائمة المستخدمين</a>
+      <h1 style="margin:0.25rem 0 0;font-size:1.45rem;font-weight:800;">{{ target_user.get_full_name|default:target_user.username }}</h1>
+      <div style="font-size:0.82rem;color:var(--db-text-muted);margin-top:0.2rem;">
+        @{{ target_user.username }} · تاريخ الانضمام: {{ target_user.date_joined|date:"Y-m-d H:i" }}
+      </div>
+    </div>
+    <div style="display:flex;gap:0.4rem;align-items:center;">
+      {% if target_user.is_active %}<span class="db-badge db-badge-success">نشط</span>{% else %}<span class="db-badge db-badge-danger">معطل</span>{% endif %}
+      {% if target_user.is_superuser %}<span class="db-badge db-badge-primary">Superuser</span>{% endif %}
+    </div>
+  </div>
+
+  <div class="db-grid-2">
+    <!-- Profile Edit -->
+    <div class="db-card">
+      <h2 style="margin:0 0 1rem;font-size:1.05rem;font-weight:800;">البيانات الشخصية وحالة الحساب</h2>
+      <form method="POST" style="display:flex;flex-direction:column;gap:0.75rem;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="update_profile">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <div>
+            <label style="display:block;font-size:0.75rem;font-weight:700;margin-bottom:0.3rem;">الاسم الأول</label>
+            <input type="text" name="first_name" value="{{ target_user.first_name }}" class="db-input" {% if 'users.manage' not in staff_caps %}disabled{% endif %}>
+          </div>
+          <div>
+            <label style="display:block;font-size:0.75rem;font-weight:700;margin-bottom:0.3rem;">الاسم الأخير</label>
+            <input type="text" name="last_name" value="{{ target_user.last_name }}" class="db-input" {% if 'users.manage' not in staff_caps %}disabled{% endif %}>
+          </div>
+        </div>
+        <div>
+          <label style="display:block;font-size:0.75rem;font-weight:700;margin-bottom:0.3rem;">البريد الإلكتروني</label>
+          <input type="email" name="email" value="{{ target_user.email }}" class="db-input" {% if 'users.manage' not in staff_caps %}disabled{% endif %}>
+        </div>
+        <div>
+          <label style="display:block;font-size:0.75rem;font-weight:700;margin-bottom:0.3rem;">رقم الجوال</label>
+          <input type="text" name="phone" value="{{ target_user.profile.phone|default:'' }}" class="db-input" {% if 'users.manage' not in staff_caps %}disabled{% endif %}>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:1rem;font-size:0.82rem;">
+          <label><input type="checkbox" name="is_active" {% if target_user.is_active %}checked{% endif %} {% if 'users.manage' not in staff_caps or target_user == request.user %}disabled{% endif %}> الحساب مفعل</label>
+          {% if request.user.is_superuser and target_user != request.user %}
+            <label><input type="checkbox" name="is_staff" {% if target_user.is_staff %}checked{% endif %}> دخول Django Admin</label>
+            <label><input type="checkbox" name="is_superuser" {% if target_user.is_superuser %}checked{% endif %}> مدير أعلى (Superuser)</label>
+          {% endif %}
+        </div>
+        {% if 'users.manage' in staff_caps %}
+          <button type="submit" class="db-btn db-btn-primary">حفظ التعديلات</button>
+        {% endif %}
+      </form>
+    </div>
+
+    <!-- Role & Security -->
+    <div style="display:flex;flex-direction:column;gap:1.25rem;">
+      {% if 'staff.manage' in staff_caps and not target_user.is_superuser %}
+        <div class="db-card">
+          <h2 style="margin:0 0 0.75rem;font-size:1.05rem;font-weight:800;">الصلاحية والدور الوظيفي (RBAC)</h2>
+          <form method="POST" style="display:flex;flex-direction:column;gap:0.75rem;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="set_staff_role">
+            <select name="role" class="db-select">
+              <option value="none">عميل (بدون صلاحية)</option>
+              {% for rcode, rlabel in role_choices %}
+                <option value="{{ rcode }}" {% if target_user.staff_account and target_user.staff_account.role == rcode and target_user.staff_account.active %}selected{% endif %}>{{ rlabel }}</option>
+              {% endfor %}
+            </select>
+            <label style="font-size:0.82rem;"><input type="checkbox" name="staff_active" {% if not target_user.staff_account or target_user.staff_account.active %}checked{% endif %}> تفعيل صلاحية الموظف</label>
+            <button type="submit" class="db-btn db-btn-primary">تحديث الدور الوظيفي</button>
+          </form>
+        </div>
+      {% endif %}
+
+      {% if 'users.manage' in staff_caps %}
+        <div class="db-card">
+          <h2 style="margin:0 0 0.75rem;font-size:1.05rem;font-weight:800;">إعادة تعيين كلمة المرور</h2>
+          <form method="POST" style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="reset_password">
+            <input type="password" name="new_password" required minlength="6" class="db-input" style="flex:1;" placeholder="كلمة المرور الجديدة (6+ أحرف)">
+            <button type="submit" class="db-btn db-btn-primary">تعيين</button>
+          </form>
+        </div>
+
+        {% if target_user != request.user %}
+          <div class="db-card" style="border-color:var(--db-danger);">
+            <h2 style="margin:0 0 0.5rem;font-size:1rem;font-weight:800;color:var(--db-danger);">منطقة الخطر</h2>
+            <p style="margin:0 0 0.75rem;font-size:0.8rem;color:var(--db-text-muted);">حذف الحساب نهائياً لا يمكن التراجع عنه.</p>
+            <form method="POST" onsubmit="return confirm('هل أنت متأكد من حذف هذا الحساب نهائياً؟')">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="delete_user">
+              <button type="submit" class="db-btn db-btn-danger">حذف الحساب نهائياً</button>
+            </form>
+          </div>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Orders & Addresses -->
+  <div class="db-grid-2">
+    <div class="db-card">
+      <h2 style="margin:0 0 0.75rem;font-size:1.05rem;font-weight:800;">آخر الطلبات ({{ orders|length }})</h2>
+      {% if orders %}
+        <div class="db-table-wrap">
+          <table class="db-table">
+            <thead><tr><th>الطلب</th><th>الحالة</th><th>الإجمالي</th><th>التاريخ</th></tr></thead>
+            <tbody>
+              {% for o in orders %}
+                <tr>
+                  <td><a href="{% url 'dashboard:order_detail' o.order_number %}" style="font-weight:800;color:var(--db-primary);">#{{ o.order_number }}</a></td>
+                  <td>{{ o.get_status_display }}</td>
+                  <td class="tabular-nums">{{ o.total_price|floatformat:0 }} ر.س</td>
+                  <td style="font-size:0.76rem;color:var(--db-text-muted);">{{ o.created_at|date:"Y-m-d" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="font-size:0.84rem;color:var(--db-text-muted);margin:0;">لا توجد طلبات لهذا الحساب.</p>
+      {% endif %}
+    </div>
+
+    <div class="db-card">
+      <h2 style="margin:0 0 0.75rem;font-size:1.05rem;font-weight:800;">العناوين الوطنية ({{ addresses|length }})</h2>
+      {% if addresses %}
+        <div style="display:flex;flex-direction:column;gap:0.6rem;">
+          {% for addr in addresses %}
+            <div style="padding:0.65rem;border:1px solid var(--db-border);border-radius:8px;font-size:0.82rem;">
+              <div style="font-weight:800;">{{ addr.full_name }} {% if addr.is_default %}<span class="db-badge db-badge-primary">افتراضي</span>{% endif %}</div>
+              <div style="color:var(--db-text-muted);margin-top:0.2rem;">{{ addr.city }} - {{ addr.district }} - {{ addr.street }}</div>
+              <div style="color:var(--db-text-muted);font-size:0.76rem;">جوال: {{ addr.phone }}{% if addr.national_address %} · العنوان المختصر: {{ addr.national_address }}{% endif %}</div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="font-size:0.84rem;color:var(--db-text-muted);margin:0;">لا توجد عناوين مسجلة.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

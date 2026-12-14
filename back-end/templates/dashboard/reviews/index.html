@@ -1,0 +1,87 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}تقييمات العملاء — لوحة تحكم YARA{% endblock %}
+
+{% block content %}
+<div style="display:flex;flex-direction:column;gap:1.25rem;">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
+    <div>
+      <h1 style="margin:0;font-size:1.45rem;font-weight:800;">تقييمات العملاء</h1>
+      <p style="margin:0.2rem 0 0;font-size:0.84rem;color:var(--db-text-muted);">مراجعة واعتماد وإدارة تقييمات وآراء العميلات على المنتجات.</p>
+    </div>
+    <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+      <a href="?status=all{% if q %}&q={{ q|urlencode }}{% endif %}" class="db-btn {% if status_filter == 'all' %}db-btn-primary{% endif %}">الكل ({{ total_count }})</a>
+      <a href="?status=pending{% if q %}&q={{ q|urlencode }}{% endif %}" class="db-btn {% if status_filter == 'pending' %}db-btn-primary{% endif %}">معلقة ({{ pending_count }})</a>
+      <a href="?status=approved{% if q %}&q={{ q|urlencode }}{% endif %}" class="db-btn {% if status_filter == 'approved' %}db-btn-primary{% endif %}">معتمدة ({{ approved_count }})</a>
+    </div>
+  </div>
+
+  <form method="GET" class="db-card" style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;padding:0.9rem 1.15rem;">
+    <input type="hidden" name="status" value="{{ status_filter }}">
+    <input type="text" name="q" value="{{ q }}" class="db-input" style="flex:1 1 240px;" placeholder="ابحث باسم العميلة أو المنتج أو نص التقييم...">
+    <button type="submit" class="db-btn db-btn-primary">بحث</button>
+    {% if q or status_filter != 'all' %}
+      <a href="{% url 'dashboard:reviews' %}" class="db-btn">إعادة ضبط</a>
+    {% endif %}
+  </form>
+
+  <div class="db-table-wrap">
+    <table class="db-table">
+      <thead>
+        <tr>
+          <th>العميلة</th>
+          <th>المنتج</th>
+          <th>التقييم</th>
+          <th>التعليق</th>
+          <th>التاريخ</th>
+          <th>الحالة</th>
+          <th>إجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reviews %}
+          <tr>
+            <td style="font-weight:700;">{{ r.author_name }}</td>
+            <td>
+              <a href="{% url 'store:product_detail' r.product.slug %}" target="_blank" style="color:var(--db-primary);font-weight:600;text-decoration:none;">
+                {{ r.product.name }}
+              </a>
+            </td>
+            <td class="tabular-nums" style="white-space:nowrap;">{{ r.rating }}/5 ★</td>
+            <td style="max-width:340px;font-size:0.82rem;line-height:1.5;">{{ r.comment|default:"—" }}</td>
+            <td class="tabular-nums" style="font-size:0.78rem;color:var(--db-text-muted);white-space:nowrap;">{{ r.created_at|date:"Y-m-d H:i" }}</td>
+            <td>
+              {% if r.is_approved %}
+                <span class="db-badge db-badge-success">معتمد</span>
+              {% else %}
+                <span class="db-badge db-badge-warning">معلق</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if 'reviews.moderate' in staff_caps %}
+                <form method="POST" style="margin:0;display:flex;gap:0.4rem;flex-wrap:wrap;">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="moderate_review">
+                  <input type="hidden" name="review_id" value="{{ r.id }}">
+                  {% if r.is_approved %}
+                    <button type="submit" name="decision" value="unapprove" class="db-btn" style="padding:0.3rem 0.65rem;font-size:0.74rem;">إخفاء</button>
+                  {% else %}
+                    <button type="submit" name="decision" value="approve" class="db-btn db-btn-success" style="padding:0.3rem 0.65rem;font-size:0.74rem;">اعتماد</button>
+                  {% endif %}
+                  <button type="submit" name="decision" value="delete" class="db-btn db-btn-danger" style="padding:0.3rem 0.65rem;font-size:0.74rem;" onclick="return confirm('هل أنت متأكد من حذف هذا التقييم؟')">حذف</button>
+                </form>
+              {% else %}
+                <span style="font-size:0.76rem;color:var(--db-text-muted);">للعرض فقط</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" style="text-align:center;padding:2.25rem;color:var(--db-text-muted);">لا توجد تقييمات مطابقة.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

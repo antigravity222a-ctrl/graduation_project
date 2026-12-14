@@ -492,3 +492,106 @@ class DashboardPhaseGTest(TestCase):
         prod_csv = self.client.get(group_url + '?export=csv')
         self.assertEqual(prod_csv.status_code, 200)
         self.assertIn('ENG2026', prod_csv['Content-Disposition'])
+
+
+class DashboardUserManagementAndCatalogTest(TestCase):
+    def setUp(self):
+        self.client = Client()
+        self.admin_user = User.objects.create_user(username='admin_u', password='pass123456')
+        StaffAccount.objects.create(user=self.admin_user, role='admin', active=True)
+        self.reviewer_user = User.objects.create_user(username='rev_u', password='pass123456')
+        StaffAccount.objects.create(user=self.reviewer_user, role='reviewer', active=True)
+
+    def test_create_edit_reset_password_and_delete_user(self):
+        users_url = reverse('dashboard:users_list')
+
+        # Non-admin (reviewer) cannot access users list
+        self.client.force_login(self.reviewer_user)
+        self.assertEqual(self.client.get(users_url).status_code, 403)
+
+        # Admin can view users list and RBAC roles tab
+        self.client.force_login(self.admin_user)
+        self.assertEqual(self.client.get(users_url).status_code, 200)
+        roles_resp = self.client.get(users_url + '?tab=roles')
+        self.assertEqual(roles_resp.status_code, 200)
+        self.assertContains(roles_resp, 'مدقق المدفوعات والطلبات')
+
+        # Admin creates a new staff user
+        resp = self.client.post(users_url, {
+            'action': 'create_user',
+            'username': 'new_designer',
+            'first_name': 'سارة',
+            'last_name': 'علي',
+            'email': 'sara@example.com',
+            'phone': '0501234567',
+            'password': 'secret123',
+            'role': 'designer',
+        })
+        self.assertEqual(resp.status_code, 302)
+        new_user = User.objects.get(username='new_designer')
+        self.assertEqual(new_user.profile.phone, '0501234567')
+        self.assertEqual(new_user.staff_account.role, 'designer')
+
+        # Admin updates profile and resets password via user_detail
+        detail_url = reverse('dashboard:user_detail', args=[new_user.id])
+        self.assertEqual(self.client.get(detail_url).status_code, 200)
+
+        self.client.post(detail_url, {
+            'action': 'update_profile',
+            'first_name': 'نورة',
+            'last_name': 'خالد',
+            'email': 'noura@example.com',
+            'phone': '0559998888',
+            'is_active': 'on',
+        })
+        new_user.refresh_from_db()
+        self.assertEqual(new_user.first_name, 'نورة')
+        self.assertEqual(new_user.profile.phone, '0559998888')
+
+        self.client.post(detail_url, {
+            'action': 'reset_password',
+            'new_password': 'newpass999',
+        })
+        new_user.refresh_from_db()
+        self.assertTrue(new_user.check_password('newpass999'))
+
+        # Admin cannot delete self, but can delete new_user
+        self.client.post(reverse('dashboard:user_detail', args=[self.admin_user.id]), {'action': 'delete_user'})
+        self.assertTrue(User.objects.filter(id=self.admin_user.id).exists())
+
+        self.client.post(detail_url, {'action': 'delete_user'})
+        self.assertFalse(User.objects.filter(id=new_user.id).exists())
+
+    def test_catalog_update_category_and_product(self):
+        from apps.store.models import Category, Product
+        cat = Category.objects.create(name='أوشحة', slug='sashes')
+        prod = Product.objects.create(category=cat, name='وشاح تخرج', slug='grad-sash', base_price=Decimal('90.00'))
+
+        self.client.force_login(self.admin_user)
+        catalog_url = reverse('dashboard:catalog')
+
+        self.client.post(catalog_url, {
+            'action': 'update_category',
+            'category_id': cat.id,
+            'name': 'أوشحة مطرزة',
+            'description': 'وصف محدث',
+            'is_active': 'on',
+        })
+        cat.refresh_from_db()
+        self.assertEqual(cat.name, 'أوشحة مطرزة')
+
+        self.client.post(catalog_url, {
+            'action': 'update_product',
+            'product_id': prod.id,
+            'name': 'وشاح ملكي',
+            'category_id': cat.id,
+            'base_price': '120.00',
+            'description': 'تطريز ذهبي',
+            'is_published': 'on',
+            'is_featured': 'on',
+            'is_customizable': 'on',
+        })
+        prod.refresh_from_db()
+        self.assertEqual(prod.name, 'وشاح ملكي')
+        self.assertEqual(prod.base_price, Decimal('120.00'))
+        self.assertTrue(prod.is_featured)

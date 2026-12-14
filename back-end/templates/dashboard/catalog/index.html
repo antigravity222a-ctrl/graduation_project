@@ -1,97 +1,337 @@
 {% extends 'dashboard/base_dashboard.html' %}
 
-{% block title %}الكتالوج والتقييمات — لوحة تحكم YARA{% endblock %}
+{% block title %}إدارة المنتجات — لوحة تحكم YARA{% endblock %}
+
+{% block extra_css %}
+<style>
+  .cat-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    background: rgba(15, 10, 24, 0.58);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    overflow-y: auto;
+  }
+
+  .cat-modal-backdrop[hidden] {
+    display: none;
+  }
+
+  .cat-modal {
+    width: 100%;
+    max-width: 720px;
+    max-height: calc(100vh - 2rem);
+    background: var(--db-surface);
+    border: 1px solid var(--db-border);
+    border-radius: var(--db-radius);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .cat-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--db-border);
+    background: var(--db-surface-muted);
+  }
+
+  .cat-modal-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--db-text);
+  }
+
+  .cat-modal-body {
+    padding: 1.2rem 1.25rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .cat-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding: 0.9rem 1.25rem;
+    border-top: 1px solid var(--db-border);
+    background: var(--db-surface-muted);
+  }
+
+  .cat-form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+
+  @media (min-width: 600px) {
+    .cat-form-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .cat-field-full {
+    grid-column: 1 / -1;
+  }
+
+  .cat-label {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--db-text-muted);
+    margin-bottom: 0.35rem;
+  }
+
+  .cat-existing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 0.6rem;
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 0.65rem;
+    border: 1px solid var(--db-border);
+    border-radius: var(--db-radius-sm);
+    background: var(--db-surface-muted);
+  }
+
+  .cat-existing-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.35rem;
+    border: 2px solid var(--db-border);
+    border-radius: 0.55rem;
+    background: var(--db-surface);
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .cat-existing-item.is-selected {
+    border-color: var(--db-primary);
+    box-shadow: 0 0 0 2px rgba(94, 55, 123, 0.18);
+  }
+
+  .cat-existing-item img {
+    width: 100%;
+    height: 70px;
+    object-fit: cover;
+    border-radius: 0.35rem;
+    display: block;
+  }
+
+  .cat-existing-item input[type="checkbox"] {
+    position: absolute;
+    top: 0.45rem;
+    right: 0.45rem;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--db-primary);
+  }
+
+  .cat-detail-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 0.6rem;
+  }
+
+  .cat-detail-gallery img {
+    width: 100%;
+    height: 88px;
+    object-fit: cover;
+    border-radius: 0.5rem;
+    border: 1px solid var(--db-border);
+    display: block;
+  }
+
+  .cat-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.9rem 1.1rem;
+  }
+
+  .cat-prod-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 220px;
+  }
+
+  .cat-prod-thumb {
+    width: 46px;
+    height: 46px;
+    border-radius: 0.55rem;
+    object-fit: cover;
+    border: 1px solid var(--db-border);
+    background: var(--db-surface-muted);
+    flex-shrink: 0;
+    display: block;
+  }
+
+  .cat-prod-placeholder {
+    width: 46px;
+    height: 46px;
+    border-radius: 0.55rem;
+    border: 1px dashed var(--db-border-strong);
+    background: var(--db-surface-muted);
+    color: var(--db-text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .cat-actions-row {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: nowrap;
+  }
+
+  .cat-act-btn {
+    padding: 0.32rem 0.65rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .cat-nowrap {
+    white-space: nowrap;
+  }
+
+  .cat-status-stack {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex-wrap: wrap;
+  }
+</style>
+{% endblock %}
 
 {% block content %}
-<div style="display:flex;flex-direction:column;gap:1.25rem;">
-  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
-    <div>
-      <h1 style="margin:0;font-size:1.45rem;font-weight:800;">إدارة الكتالوج والتقييمات</h1>
-      <p style="margin:0.2rem 0 0;font-size:0.84rem;color:var(--db-text-muted);">إدارة المنتجات والفئات ومراجعة تقييمات العميلات.</p>
+<div style="display:flex;flex-direction:column;gap:1.15rem;">
+  <div class="db-page-header">
+    <div class="db-page-header-main">
+      <h1 class="db-page-title">إدارة المنتجات</h1>
+      <p style="margin:0.2rem 0 0;font-size:0.84rem;color:var(--db-text-muted);">إدارة المنتجات والفئات الخاصة بالمتجر بشكل منظم ومباشر.</p>
     </div>
-    <div style="display:flex;gap:0.4rem;">
+    <div class="db-page-header-actions">
       {% if can_catalog %}
         <a href="?tab=products" class="db-btn {% if active_tab == 'products' %}db-btn-primary{% endif %}">المنتجات ({{ products|length }})</a>
         <a href="?tab=categories" class="db-btn {% if active_tab == 'categories' %}db-btn-primary{% endif %}">الفئات ({{ categories|length }})</a>
-      {% endif %}
-      {% if can_reviews %}
-        <a href="?tab=reviews" class="db-btn {% if active_tab == 'reviews' %}db-btn-primary{% endif %}">التقييمات ({{ reviews|length }})</a>
+        {% if active_tab == 'products' and 'catalog.manage' in staff_caps %}
+          <button type="button" id="open-add-product-btn" class="db-btn db-btn-primary">+ إضافة منتج</button>
+        {% endif %}
       {% endif %}
     </div>
   </div>
 
   {% if active_tab == 'products' and can_catalog %}
-    {% if 'catalog.manage' in staff_caps %}
-      <form method="POST" class="db-card" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:0.75rem;align-items:end;">
-        {% csrf_token %}
-        <input type="hidden" name="action" value="create_product">
-        <div>
-          <label style="display:block;font-size:0.74rem;font-weight:700;margin-bottom:0.3rem;">اسم المنتج *</label>
-          <input type="text" name="name" required class="db-input" placeholder="مثال: طقم تخرج فاخر">
-        </div>
-        <div>
-          <label style="display:block;font-size:0.74rem;font-weight:700;margin-bottom:0.3rem;">Slug (إنجليزي/عربي)</label>
-          <input type="text" name="slug" class="db-input" placeholder="auto-generated">
-        </div>
-        <div>
-          <label style="display:block;font-size:0.74rem;font-weight:700;margin-bottom:0.3rem;">الفئة *</label>
-          <select name="category_id" required class="db-select">
-            {% for cat in categories %}
-              <option value="{{ cat.id }}">{{ cat.name }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div>
-          <label style="display:block;font-size:0.74rem;font-weight:700;margin-bottom:0.3rem;">السعر الأساسي (ر.س)</label>
-          <input type="number" step="0.01" name="base_price" value="0" class="db-input">
-        </div>
-        <div>
-          <label style="display:block;font-size:0.74rem;font-weight:700;margin-bottom:0.3rem;">الوصف</label>
-          <input type="text" name="description" class="db-input" placeholder="وصف مختصر...">
-        </div>
-        <div style="display:flex;gap:0.75rem;align-items:center;font-size:0.78rem;">
-          <label><input type="checkbox" name="is_customizable"> مخصص</label>
-          <label><input type="checkbox" name="is_featured"> مميز</label>
-        </div>
-        <button type="submit" class="db-btn db-btn-primary">+ إضافة منتج</button>
-      </form>
-    {% endif %}
+    <div class="db-card cat-toolbar">
+      <input type="search" id="cat-search-input" class="db-input" style="flex:1 1 220px;" placeholder="ابحث باسم المنتج أو Slug...">
+      <select id="cat-filter-category" class="db-select" style="width:auto;min-width:160px;">
+        <option value="">كل الفئات</option>
+        {% for cat in categories %}
+          <option value="{{ cat.id }}">{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+      <select id="cat-filter-status" class="db-select" style="width:auto;min-width:140px;">
+        <option value="">كل الحالات</option>
+        <option value="published">منشور</option>
+        <option value="hidden">مخفي</option>
+        <option value="featured">مميز</option>
+      </select>
+      <span id="cat-visible-count" class="db-badge db-badge-primary tabular-nums">{{ products|length }} منتج</span>
+    </div>
 
     <div class="db-table-wrap">
       <table class="db-table">
         <thead>
-          <tr><th>المنتج</th><th>الفئة</th><th>السعر</th><th>الحالة</th><th>إجراءات</th></tr>
+          <tr>
+            <th>المنتج</th>
+            <th>الفئة</th>
+            <th>السعر</th>
+            <th>الحالة</th>
+            <th>إجراءات</th>
+          </tr>
         </thead>
-        <tbody>
+        <tbody id="cat-products-tbody">
           {% for p in products %}
-            <tr>
+            <tr class="js-product-row"
+                data-name="{{ p.name|lower }} {{ p.slug|lower }}"
+                data-cat="{{ p.category_id }}"
+                data-published="{% if p.is_published %}1{% else %}0{% endif %}"
+                data-featured="{% if p.is_featured %}1{% else %}0{% endif %}">
               <td>
-                <div style="font-weight:800;">{{ p.name }}</div>
-                <div style="font-size:0.72rem;color:var(--db-text-muted);">{{ p.slug }}</div>
+                <div class="cat-prod-cell">
+                  {% if p.main_image %}
+                    <img src="{{ p.main_image.url }}" alt="{{ p.name }}" class="cat-prod-thumb" loading="lazy">
+                  {% else %}
+                    <div class="cat-prod-placeholder" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+                      </svg>
+                    </div>
+                  {% endif %}
+                  <div style="min-width:0;">
+                    <div style="font-weight:800;color:var(--db-text);">{{ p.name }}</div>
+                    <div style="font-size:0.72rem;color:var(--db-text-muted);overflow:hidden;text-overflow:ellipsis;">{{ p.slug }}</div>
+                  </div>
+                </div>
               </td>
-              <td>{{ p.category.name }}</td>
-              <td class="tabular-nums">{{ p.base_price|floatformat:0 }} ر.س</td>
+              <td class="cat-nowrap">
+                <span class="db-badge" style="background:var(--db-surface-muted);color:var(--db-text);border:1px solid var(--db-border);">{{ p.category.name }}</span>
+              </td>
+              <td class="tabular-nums cat-nowrap" style="font-weight:700;">{{ p.base_price|floatformat:0 }} ر.س</td>
               <td>
-                {% if p.is_published %}<span class="db-badge db-badge-success">منشور</span>{% else %}<span class="db-badge db-badge-danger">مخفي</span>{% endif %}
-                {% if p.is_featured %}<span class="db-badge db-badge-primary">مميز</span>{% endif %}
+                <div class="cat-status-stack">
+                  {% if p.is_published %}<span class="db-badge db-badge-success">منشور</span>{% else %}<span class="db-badge db-badge-danger">مخفي</span>{% endif %}
+                  {% if p.is_featured %}<span class="db-badge db-badge-primary">مميز</span>{% endif %}
+                  {% if p.is_customizable %}<span class="db-badge" style="background:var(--db-surface-muted);color:var(--db-primary);border:1px solid var(--db-border);">مخصص</span>{% endif %}
+                </div>
               </td>
-              <td style="display:flex;gap:0.4rem;flex-wrap:wrap;">
-                <a href="{% url 'store:product_detail' p.slug %}" target="_blank" class="db-btn" style="padding:0.3rem 0.65rem;font-size:0.74rem;">عرض</a>
-                {% if 'catalog.manage' in staff_caps %}
-                  <a href="{% url 'dashboard:product_images' p.id %}" class="db-btn" style="padding:0.3rem 0.65rem;font-size:0.74rem;">الصور</a>
-                  <form method="POST" style="margin:0;">
-                    {% csrf_token %}
-                    <input type="hidden" name="action" value="toggle_product">
-                    <input type="hidden" name="product_id" value="{{ p.id }}">
-                    <button type="submit" class="db-btn" style="padding:0.3rem 0.65rem;font-size:0.74rem;">{% if p.is_published %}إخفاء{% else %}نشر{% endif %}</button>
-                  </form>
-                  <form method="POST" style="margin:0;" onsubmit="return confirm('حذف هذا المنتج؟')">
-                    {% csrf_token %}
-                    <input type="hidden" name="action" value="delete_product">
-                    <input type="hidden" name="product_id" value="{{ p.id }}">
-                    <button type="submit" class="db-btn db-btn-danger" style="padding:0.3rem 0.65rem;font-size:0.74rem;">حذف</button>
-                  </form>
-                {% endif %}
+              <td>
+                <div class="cat-actions-row">
+                  <a href="{% url 'store:product_detail' p.slug %}" target="_blank" class="db-btn cat-act-btn">عرض</a>
+                  {% if 'catalog.manage' in staff_caps %}
+                    <a href="{% url 'dashboard:product_images' p.id %}" class="db-btn cat-act-btn">الصور</a>
+                    <button type="button"
+                            class="db-btn cat-act-btn js-open-edit-product"
+                            data-id="{{ p.id }}"
+                            data-name="{{ p.name }}"
+                            data-cat="{{ p.category_id }}"
+                            data-price="{{ p.base_price }}"
+                            data-desc="{{ p.description }}"
+                            data-published="{% if p.is_published %}1{% else %}0{% endif %}"
+                            data-featured="{% if p.is_featured %}1{% else %}0{% endif %}"
+                            data-customizable="{% if p.is_customizable %}1{% else %}0{% endif %}">تعديل</button>
+                    <form method="POST" style="margin:0;">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="toggle_product">
+                      <input type="hidden" name="product_id" value="{{ p.id }}">
+                      <button type="submit" class="db-btn cat-act-btn">{% if p.is_published %}إخفاء{% else %}نشر{% endif %}</button>
+                    </form>
+                    <form method="POST" style="margin:0;" onsubmit="return confirm('حذف هذا المنتج؟')">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="delete_product">
+                      <input type="hidden" name="product_id" value="{{ p.id }}">
+                      <button type="submit" class="db-btn db-btn-danger cat-act-btn">حذف</button>
+                    </form>
+                  {% endif %}
+                </div>
               </td>
             </tr>
           {% empty %}
@@ -132,57 +372,434 @@
               <td><code>{{ c.slug }}</code></td>
               <td class="tabular-nums">{{ c.product_count }}</td>
               <td>{% if c.is_active %}<span class="db-badge db-badge-success">مفعلة</span>{% else %}<span class="db-badge db-badge-danger">معطلة</span>{% endif %}</td>
-              <td style="display:flex;gap:0.4rem;">
-                {% if 'catalog.manage' in staff_caps %}
-                  <form method="POST" style="margin:0;">
-                    {% csrf_token %}
-                    <input type="hidden" name="action" value="toggle_category">
-                    <input type="hidden" name="category_id" value="{{ c.id }}">
-                    <button type="submit" class="db-btn" style="padding:0.3rem 0.65rem;font-size:0.74rem;">تبديل</button>
-                  </form>
-                {% endif %}
+              <td>
+                <div class="cat-actions-row">
+                  {% if 'catalog.manage' in staff_caps %}
+                    <button type="button"
+                            class="db-btn cat-act-btn js-open-edit-category"
+                            data-id="{{ c.id }}"
+                            data-name="{{ c.name }}"
+                            data-desc="{{ c.description }}"
+                            data-active="{% if c.is_active %}1{% else %}0{% endif %}">تعديل</button>
+                    <form method="POST" style="margin:0;">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="toggle_category">
+                      <input type="hidden" name="category_id" value="{{ c.id }}">
+                      <button type="submit" class="db-btn cat-act-btn">تبديل</button>
+                    </form>
+                    <form method="POST" style="margin:0;" onsubmit="return confirm('حذف هذه الفئة؟')">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="delete_category">
+                      <input type="hidden" name="category_id" value="{{ c.id }}">
+                      <button type="submit" class="db-btn db-btn-danger cat-act-btn">حذف</button>
+                    </form>
+                  {% endif %}
+                </div>
               </td>
             </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  {% endif %}
-
-  {% if active_tab == 'reviews' and can_reviews %}
-    <div class="db-table-wrap">
-      <table class="db-table">
-        <thead><tr><th>العميلة</th><th>المنتج</th><th>التقييم</th><th>التعليق</th><th>الحالة</th><th>إجراءات</th></tr></thead>
-        <tbody>
-          {% for r in reviews %}
-            <tr>
-              <td style="font-weight:700;">{{ r.author_name }}</td>
-              <td>{{ r.product.name }}</td>
-              <td class="tabular-nums">{{ r.rating }}/5 ★</td>
-              <td style="max-width:320px;font-size:0.8rem;">{{ r.comment }}</td>
-              <td>{% if r.is_approved %}<span class="db-badge db-badge-success">معتمد</span>{% else %}<span class="db-badge db-badge-warning">معلق</span>{% endif %}</td>
-              <td style="display:flex;gap:0.4rem;flex-wrap:wrap;">
-                {% if 'reviews.moderate' in staff_caps %}
-                  <form method="POST" style="margin:0;">
-                    {% csrf_token %}
-                    <input type="hidden" name="action" value="moderate_review">
-                    <input type="hidden" name="review_id" value="{{ r.id }}">
-                    {% if r.is_approved %}
-                      <button type="submit" name="decision" value="unapprove" class="db-btn" style="padding:0.3rem 0.65rem;font-size:0.74rem;">إخفاء</button>
-                    {% else %}
-                      <button type="submit" name="decision" value="approve" class="db-btn db-btn-success" style="padding:0.3rem 0.65rem;font-size:0.74rem;">اعتماد</button>
-                    {% endif %}
-                    <button type="submit" name="decision" value="delete" class="db-btn db-btn-danger" style="padding:0.3rem 0.65rem;font-size:0.74rem;">حذف</button>
-                  </form>
-                {% endif %}
-              </td>
-            </tr>
-          {% empty %}
-            <tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--db-text-muted);">لا توجد تقييمات.</td></tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
   {% endif %}
 </div>
+
+{% if active_tab == 'products' and can_catalog and 'catalog.manage' in staff_caps %}
+  <!-- Add Product Modal -->
+  <div id="add-product-modal" class="cat-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="add-product-modal-title">
+    <div class="cat-modal">
+      <div class="cat-modal-header">
+        <h2 id="add-product-modal-title" class="cat-modal-title">إضافة منتج جديد</h2>
+        <button type="button" id="close-add-product-btn" class="db-btn" style="padding:0.3rem 0.7rem;font-size:0.78rem;">إغلاق</button>
+      </div>
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create_product">
+        <div class="cat-modal-body">
+          <div class="cat-form-grid">
+            <div>
+              <label class="cat-label" for="add-prod-name">اسم المنتج *</label>
+              <input id="add-prod-name" type="text" name="name" required class="db-input" placeholder="مثال: جاكيت سينيور كلاسيك">
+            </div>
+            <div>
+              <label class="cat-label" for="add-prod-category">الفئة *</label>
+              <select id="add-prod-category" name="category_id" required class="db-select">
+                {% for cat in categories %}
+                  <option value="{{ cat.id }}">{{ cat.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label class="cat-label" for="add-prod-price">السعر الأساسي (ر.س) *</label>
+              <input id="add-prod-price" type="number" step="0.01" min="0" name="base_price" value="0" required class="db-input tabular-nums">
+            </div>
+            <div style="display:flex;align-items:end;gap:1rem;padding-bottom:0.45rem;font-size:0.82rem;">
+              <label style="display:inline-flex;align-items:center;gap:0.35rem;cursor:pointer;"><input type="checkbox" name="is_customizable"> مخصص</label>
+              <label style="display:inline-flex;align-items:center;gap:0.35rem;cursor:pointer;"><input type="checkbox" name="is_featured"> مميز</label>
+            </div>
+            <div class="cat-field-full">
+              <label class="cat-label" for="add-prod-desc">الوصف</label>
+              <textarea id="add-prod-desc" name="description" rows="2" class="db-textarea" placeholder="اكتب وصف المنتج ومميزاته..."></textarea>
+            </div>
+
+            <div>
+              <label class="cat-label" for="add-prod-main-img">صورة المنتج الرئيسية</label>
+              <input id="add-prod-main-img" type="file" name="main_image" accept="image/png,image/jpeg,image/webp" class="db-input" style="padding:0.4rem;">
+              <div style="font-size:0.72rem;color:var(--db-text-muted);margin-top:0.25rem;">يتم ضغط الصورة تلقائياً (WebP) لتكون خفيفة على الموقع.</div>
+              <div id="add-prod-main-preview" style="margin-top:0.45rem;" hidden>
+                <img src="" alt="معاينة الصورة الرئيسية" style="width:90px;height:90px;object-fit:cover;border-radius:0.5rem;border:1px solid var(--db-border);">
+              </div>
+            </div>
+
+            <div>
+              <label class="cat-label" for="add-prod-gallery-imgs">رفع صور إضافية تابعة للمنتج</label>
+              <input id="add-prod-gallery-imgs" type="file" name="gallery_images" multiple accept="image/png,image/jpeg,image/webp" class="db-input" style="padding:0.4rem;">
+              <div style="font-size:0.72rem;color:var(--db-text-muted);margin-top:0.25rem;">يمكنك اختيار أكثر من صورة وسيتم ضغطها تلقائياً.</div>
+            </div>
+
+            <div class="cat-field-full">
+              <label class="cat-label">الصور التابعة للمنتج من المنتجات السابقة (نفس الفئة)</label>
+              <div id="cat-existing-images-wrap" class="cat-existing-grid">
+                {% for img in existing_category_images %}
+                  <label class="cat-existing-item" data-cat-id="{{ img.product.category_id }}">
+                    <input type="checkbox" name="existing_image_ids" value="{{ img.id }}">
+                    <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:img.product.name }}" loading="lazy">
+                    <span style="font-size:0.68rem;font-weight:600;color:var(--db-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ img.product.name }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+              <div id="cat-no-existing-msg" style="font-size:0.78rem;color:var(--db-text-muted);padding:0.75rem;border:1px dashed var(--db-border);border-radius:var(--db-radius-sm);text-align:center;" hidden>
+                لا توجد صور سابقة لمنتجات في هذه الفئة حالياً.
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="cat-modal-footer">
+          <button type="button" id="cancel-add-product-btn" class="db-btn">إلغاء</button>
+          <button type="submit" class="db-btn db-btn-primary">حفظ وإضافة المنتج</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endif %}
+
+{% if created_product_obj %}
+  <!-- Created Product Summary Modal -->
+  <div id="created-product-modal" class="cat-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="created-product-title">
+    <div class="cat-modal" style="max-width:640px;">
+      <div class="cat-modal-header">
+        <h2 id="created-product-title" class="cat-modal-title">تمت إضافة المنتج بنجاح — بيانات المنتج</h2>
+        <button type="button" class="db-btn js-close-created-modal" style="padding:0.3rem 0.7rem;font-size:0.78rem;">إغلاق</button>
+      </div>
+      <div class="cat-modal-body">
+        <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start;">
+          {% if created_product_obj.main_image %}
+            <img src="{{ created_product_obj.main_image.url }}" alt="{{ created_product_obj.name }}"
+                 style="width:120px;height:120px;object-fit:cover;border-radius:0.75rem;border:1px solid var(--db-border);flex-shrink:0;">
+          {% endif %}
+          <div style="flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:0.45rem;">
+            <div style="font-size:1.1rem;font-weight:800;color:var(--db-text);">{{ created_product_obj.name }}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;">
+              <span class="db-badge db-badge-primary">{{ created_product_obj.category.name }}</span>
+              <span class="db-badge db-badge-success">منشور</span>
+              {% if created_product_obj.is_featured %}<span class="db-badge db-badge-primary">مميز</span>{% endif %}
+              {% if created_product_obj.is_customizable %}<span class="db-badge db-badge-primary">مخصص</span>{% endif %}
+            </div>
+            <div class="tabular-nums" style="font-size:1rem;font-weight:800;color:var(--db-primary);">
+              السعر الأساسي: {{ created_product_obj.base_price|floatformat:0 }} ر.س
+            </div>
+            <div style="font-size:0.75rem;color:var(--db-text-muted);">Slug: <code>{{ created_product_obj.slug }}</code></div>
+          </div>
+        </div>
+
+        <div style="padding:0.75rem 0.9rem;border-radius:var(--db-radius-sm);background:var(--db-surface-muted);border:1px solid var(--db-border);font-size:0.84rem;">
+          <div style="font-size:0.73rem;font-weight:700;color:var(--db-text-muted);margin-bottom:0.2rem;">الوصف</div>
+          <div>{{ created_product_obj.description }}</div>
+        </div>
+
+        {% if created_product_obj.images.all %}
+          <div>
+            <div class="cat-label">صور المنتج ({{ created_product_obj.images.count }})</div>
+            <div class="cat-detail-gallery">
+              {% for img in created_product_obj.images.all %}
+                <div style="position:relative;">
+                  <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:created_product_obj.name }}">
+                  {% if img.is_main %}
+                    <span class="db-badge db-badge-primary" style="position:absolute;top:4px;right:4px;font-size:0.62rem;padding:1px 6px;">رئيسية</span>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+      <div class="cat-modal-footer">
+        <a href="{% url 'store:product_detail' created_product_obj.slug %}" target="_blank" class="db-btn">عرض في المتجر</a>
+        <a href="{% url 'dashboard:product_images' created_product_obj.id %}" class="db-btn">إدارة الصور</a>
+        <button type="button" class="db-btn db-btn-primary js-close-created-modal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+{% if can_catalog and 'catalog.manage' in staff_caps %}
+  <!-- Edit Product Modal -->
+  <div id="edit-product-modal" class="cat-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="edit-prod-modal-title">
+    <div class="cat-modal" style="max-width:600px;">
+      <div class="cat-modal-header">
+        <h2 id="edit-prod-modal-title" class="cat-modal-title">تعديل بيانات المنتج</h2>
+        <button type="button" class="db-btn js-close-edit-prod" style="padding:0.3rem 0.7rem;font-size:0.78rem;">إغلاق</button>
+      </div>
+      <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="update_product">
+        <input type="hidden" name="product_id" id="edit-prod-id">
+        <div class="cat-modal-body">
+          <div class="cat-form-grid">
+            <div>
+              <label class="cat-label" for="edit-prod-name">اسم المنتج *</label>
+              <input id="edit-prod-name" type="text" name="name" required class="db-input">
+            </div>
+            <div>
+              <label class="cat-label" for="edit-prod-cat">الفئة *</label>
+              <select id="edit-prod-cat" name="category_id" required class="db-select">
+                {% for cat in categories %}
+                  <option value="{{ cat.id }}">{{ cat.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label class="cat-label" for="edit-prod-price">السعر الأساسي (ر.س)</label>
+              <input id="edit-prod-price" type="number" step="0.01" min="0" name="base_price" class="db-input tabular-nums">
+            </div>
+            <div style="display:flex;align-items:end;gap:0.85rem;padding-bottom:0.45rem;font-size:0.82rem;flex-wrap:wrap;">
+              <label style="display:inline-flex;align-items:center;gap:0.3rem;cursor:pointer;"><input type="checkbox" id="edit-prod-pub" name="is_published"> منشور</label>
+              <label style="display:inline-flex;align-items:center;gap:0.3rem;cursor:pointer;"><input type="checkbox" id="edit-prod-feat" name="is_featured"> مميز</label>
+              <label style="display:inline-flex;align-items:center;gap:0.3rem;cursor:pointer;"><input type="checkbox" id="edit-prod-cust" name="is_customizable"> مخصص</label>
+            </div>
+            <div class="cat-field-full">
+              <label class="cat-label" for="edit-prod-desc">الوصف</label>
+              <textarea id="edit-prod-desc" name="description" rows="3" class="db-textarea"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="cat-modal-footer">
+          <button type="button" class="db-btn js-close-edit-prod">إلغاء</button>
+          <button type="submit" class="db-btn db-btn-primary">حفظ التعديلات</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Category Modal -->
+  <div id="edit-category-modal" class="cat-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="edit-cat-modal-title">
+    <div class="cat-modal" style="max-width:480px;">
+      <div class="cat-modal-header">
+        <h2 id="edit-cat-modal-title" class="cat-modal-title">تعديل الفئة</h2>
+        <button type="button" class="db-btn js-close-edit-cat" style="padding:0.3rem 0.7rem;font-size:0.78rem;">إغلاق</button>
+      </div>
+      <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="update_category">
+        <input type="hidden" name="category_id" id="edit-cat-id">
+        <div class="cat-modal-body">
+          <div>
+            <label class="cat-label" for="edit-cat-name">اسم الفئة *</label>
+            <input id="edit-cat-name" type="text" name="name" required class="db-input">
+          </div>
+          <div>
+            <label class="cat-label" for="edit-cat-desc">الوصف</label>
+            <textarea id="edit-cat-desc" name="description" rows="2" class="db-textarea"></textarea>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:0.4rem;font-size:0.84rem;cursor:pointer;">
+            <input type="checkbox" id="edit-cat-active" name="is_active"> مفعلة
+          </label>
+        </div>
+        <div class="cat-modal-footer">
+          <button type="button" class="db-btn js-close-edit-cat">إلغاء</button>
+          <button type="submit" class="db-btn db-btn-primary">حفظ التعديلات</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endif %}
+
+<script>
+  (function () {
+    const addModal = document.getElementById('add-product-modal');
+    const openBtn = document.getElementById('open-add-product-btn');
+    const closeBtn = document.getElementById('close-add-product-btn');
+    const cancelBtn = document.getElementById('cancel-add-product-btn');
+    const catSelect = document.getElementById('add-prod-category');
+    const existingWrap = document.getElementById('cat-existing-images-wrap');
+    const noExistingMsg = document.getElementById('cat-no-existing-msg');
+    const mainInput = document.getElementById('add-prod-main-img');
+    const mainPreview = document.getElementById('add-prod-main-preview');
+
+    function filterCategoryImages() {
+      if (!catSelect || !existingWrap) return;
+      const selectedCat = catSelect.value;
+      let visibleCount = 0;
+      existingWrap.querySelectorAll('.cat-existing-item').forEach((card) => {
+        const match = card.dataset.catId === selectedCat;
+        card.style.display = match ? 'flex' : 'none';
+        const cb = card.querySelector('input[type="checkbox"]');
+        if (!match && cb && cb.checked) {
+          cb.checked = false;
+          card.classList.remove('is-selected');
+        }
+        if (match) visibleCount++;
+      });
+      existingWrap.hidden = visibleCount === 0;
+      if (noExistingMsg) noExistingMsg.hidden = visibleCount > 0;
+    }
+
+    if (existingWrap) {
+      existingWrap.addEventListener('change', (e) => {
+        const cb = e.target.closest('input[type="checkbox"]');
+        if (!cb) return;
+        const card = cb.closest('.cat-existing-item');
+        if (card) card.classList.toggle('is-selected', cb.checked);
+      });
+    }
+
+    if (catSelect) {
+      catSelect.addEventListener('change', filterCategoryImages);
+      filterCategoryImages();
+    }
+
+    if (mainInput && mainPreview) {
+      mainInput.addEventListener('change', () => {
+        const file = mainInput.files && mainInput.files[0];
+        if (!file) {
+          mainPreview.hidden = true;
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = mainPreview.querySelector('img');
+          if (img) img.src = ev.target.result;
+          mainPreview.hidden = false;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openAddModal() {
+      if (!addModal) return;
+      addModal.hidden = false;
+      filterCategoryImages();
+    }
+    function closeAddModal() {
+      if (addModal) addModal.hidden = true;
+    }
+
+    if (openBtn) openBtn.addEventListener('click', openAddModal);
+    if (closeBtn) closeBtn.addEventListener('click', closeAddModal);
+    if (cancelBtn) cancelBtn.addEventListener('click', closeAddModal);
+    if (addModal) {
+      addModal.addEventListener('click', (e) => {
+        if (e.target === addModal) closeAddModal();
+      });
+    }
+
+    const createdModal = document.getElementById('created-product-modal');
+    function closeCreatedModal() {
+      if (!createdModal) return;
+      createdModal.hidden = true;
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('created_product')) {
+        url.searchParams.delete('created_product');
+        window.history.replaceState({}, '', url.toString());
+      }
+    }
+    document.querySelectorAll('.js-close-created-modal').forEach((btn) => {
+      btn.addEventListener('click', closeCreatedModal);
+    });
+    if (createdModal) {
+      createdModal.addEventListener('click', (e) => {
+        if (e.target === createdModal) closeCreatedModal();
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAddModal();
+        closeCreatedModal();
+        closeEditProdModal();
+        closeEditCatModal();
+      }
+    });
+
+    // Live Search & Filter on Products Table
+    const searchInput = document.getElementById('cat-search-input');
+    const filterCat = document.getElementById('cat-filter-category');
+    const filterStatus = document.getElementById('cat-filter-status');
+    const visibleCountEl = document.getElementById('cat-visible-count');
+    const productRows = document.querySelectorAll('.js-product-row');
+
+    function applyProductFilters() {
+      if (!productRows.length) return;
+      const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+      const cat = filterCat ? filterCat.value : '';
+      const st = filterStatus ? filterStatus.value : '';
+      let shown = 0;
+      productRows.forEach((row) => {
+        const matchQ = !q || (row.dataset.name || '').includes(q);
+        const matchCat = !cat || row.dataset.cat === cat;
+        let matchSt = true;
+        if (st === 'published') matchSt = row.dataset.published === '1';
+        else if (st === 'hidden') matchSt = row.dataset.published === '0';
+        else if (st === 'featured') matchSt = row.dataset.featured === '1';
+        const show = matchQ && matchCat && matchSt;
+        row.style.display = show ? '' : 'none';
+        if (show) shown++;
+      });
+      if (visibleCountEl) visibleCountEl.textContent = shown + ' منتج';
+    }
+    if (searchInput) searchInput.addEventListener('input', applyProductFilters);
+    if (filterCat) filterCat.addEventListener('change', applyProductFilters);
+    if (filterStatus) filterStatus.addEventListener('change', applyProductFilters);
+
+    // Edit Product Modal
+    const editProdModal = document.getElementById('edit-product-modal');
+    function closeEditProdModal() {
+      if (editProdModal) editProdModal.hidden = true;
+    }
+    document.querySelectorAll('.js-open-edit-product').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!editProdModal) return;
+        document.getElementById('edit-prod-id').value = btn.dataset.id;
+        document.getElementById('edit-prod-name').value = btn.dataset.name || '';
+        document.getElementById('edit-prod-cat').value = btn.dataset.cat || '';
+        document.getElementById('edit-prod-price').value = btn.dataset.price || '0';
+        document.getElementById('edit-prod-desc').value = btn.dataset.desc || '';
+        document.getElementById('edit-prod-pub').checked = btn.dataset.published === '1';
+        document.getElementById('edit-prod-feat').checked = btn.dataset.featured === '1';
+        document.getElementById('edit-prod-cust').checked = btn.dataset.customizable === '1';
+        editProdModal.hidden = false;
+      });
+    });
+    document.querySelectorAll('.js-close-edit-prod').forEach((btn) => btn.addEventListener('click', closeEditProdModal));
+    if (editProdModal) editProdModal.addEventListener('click', (e) => { if (e.target === editProdModal) closeEditProdModal(); });
+
+    // Edit Category Modal
+    const editCatModal = document.getElementById('edit-category-modal');
+    function closeEditCatModal() {
+      if (editCatModal) editCatModal.hidden = true;
+    }
+    document.querySelectorAll('.js-open-edit-category').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!editCatModal) return;
+        document.getElementById('edit-cat-id').value = btn.dataset.id;
+        document.getElementById('edit-cat-name').value = btn.dataset.name || '';
+        document.getElementById('edit-cat-desc').value = btn.dataset.desc || '';
+        document.getElementById('edit-cat-active').checked = btn.dataset.active === '1';
+        editCatModal.hidden = false;
+      });
+    });
+    document.querySelectorAll('.js-close-edit-cat').forEach((btn) => btn.addEventListener('click', closeEditCatModal));
+    if (editCatModal) editCatModal.addEventListener('click', (e) => { if (e.target === editCatModal) closeEditCatModal(); });
+  })();
+</script>
 {% endblock %}

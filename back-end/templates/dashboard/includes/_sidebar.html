@@ -47,28 +47,28 @@
             <span class="db-badge db-badge-warning db-sidebar-label">{{ pending_payment_count }}</span>
           {% endif %}
         </a>
-        {% if 'group_orders.view' in staff_caps %}
-        <a href="{% url 'dashboard:group_orders_list' %}" class="db-nav-link {% if request.resolver_match.url_name == 'group_orders_list' or request.resolver_match.url_name == 'group_order_detail' %}is-active{% endif %}">
-          <svg class="db-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-          </svg>
-          <span class="db-sidebar-label">الدفعات الجماعية</span>
-        </a>
-        {% endif %}
       </div>
     </div>
     {% endif %}
 
     {% if 'catalog.view' in staff_caps or 'reviews.view' in staff_caps or 'customizer.view' in staff_caps or 'cms.view' in staff_caps or 'coupons.manage' in staff_caps or 'shipping.manage' in staff_caps %}
     <div>
-      <div class="db-sidebar-group-title">الكتالوج والتخصيص</div>
+      <div class="db-sidebar-group-title">المنتجات والتخصيص</div>
       <div class="db-nav-list">
-        {% if 'catalog.view' in staff_caps or 'reviews.view' in staff_caps %}
+        {% if 'catalog.view' in staff_caps %}
         <a href="{% url 'dashboard:catalog' %}" class="db-nav-link {% if request.resolver_match.url_name == 'catalog' or request.resolver_match.url_name == 'product_images' %}is-active{% endif %}">
           <svg class="db-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
           </svg>
-          <span class="db-sidebar-label">الكتالوج والتقييمات</span>
+          <span class="db-sidebar-label">إدارة المنتجات</span>
+        </a>
+        {% endif %}
+        {% if 'reviews.view' in staff_caps %}
+        <a href="{% url 'dashboard:reviews' %}" class="db-nav-link {% if request.resolver_match.url_name == 'reviews' %}is-active{% endif %}">
+          <svg class="db-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+          <span class="db-sidebar-label">تقييمات العملاء</span>
         </a>
         {% endif %}
         {% if 'customizer.view' in staff_caps %}

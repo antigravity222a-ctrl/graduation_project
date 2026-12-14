@@ -6,19 +6,24 @@
 <div style="display:flex;flex-direction:column;gap:1.25rem;">
 
   <!-- Header -->
-  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
-    <div>
-      <h1 style="margin:0;font-size:1.45rem;font-weight:800;">إدارة الطلبات والمدفوعات</h1>
-      <p style="margin:0.2rem 0 0;font-size:0.84rem;color:var(--db-text-muted);">
-        متابعة جميع الطلبات (15 حالة تشغيلية)، تدقيق الإيصالات البنكية، وإصدار أرقام التتبع.
+  <div class="db-page-header">
+    <div class="db-page-header-main">
+      <h1 class="db-page-title">إدارة الطلبات والمدفوعات</h1>
+      <p class="db-page-subtitle">
+        متابعة جميع الطلبات (الفردية، الجماعية، والجاهزة)، تدقيق الإيصالات البنكية، والباركود.
       </p>
     </div>
 
-    {% if 'orders.export' in staff_caps %}
-      <a href="?q={{ query|urlencode }}&status={{ status_filter|urlencode }}&order_type={{ type_filter|urlencode }}&export=csv" class="db-btn">
-        تصدير CSV
-      </a>
-    {% endif %}
+    <div class="db-page-header-actions">
+      {% if 'orders.export' in staff_caps %}
+        <a href="?q={{ query|urlencode }}&status={{ status_filter|urlencode }}&order_type={{ type_filter|urlencode }}&export=csv" class="db-btn">
+          <svg class="db-nav-icon" style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+          </svg>
+          تصدير CSV
+        </a>
+      {% endif %}
+    </div>
   </div>
 
   <!-- Filters Bar -->
@@ -60,6 +65,7 @@
       <thead>
         <tr>
           <th>رقم الطلب</th>
+          <th>الباركود</th>
           <th>العميل / المستلم</th>
           <th>النوع</th>
           <th>الحالة</th>
@@ -77,6 +83,9 @@
                 #{{ order.order_number }}
               </a>
             </td>
+            <td style="width:68px;text-align:center;">
+              {{ order.barcode_svg }}
+            </td>
             <td>
               <div style="font-weight:700;">{{ order.recipient_name }}</div>
               {% if order.bank_sender_name %}
@@ -86,17 +95,23 @@
             <td style="font-size:0.78rem;color:var(--db-text-muted);">{{ order.get_order_type_display }}</td>
             <td>
               <span class="db-badge {% if order.status == 'completed' %}db-badge-success{% elif order.status in 'cancelled,returned' %}db-badge-danger{% elif order.status in 'awaiting_payment,payment_review' %}db-badge-warning{% else %}db-badge-primary{% endif %}">
+                <span class="db-badge-dot" aria-hidden="true"></span>
                 {{ order.get_status_display }}
               </span>
             </td>
             <td>
               {% if order.payment_receipt %}
-                <a href="{% url 'orders:order_receipt_file' order.order_number %}" target="_blank" class="db-badge db-badge-success" style="text-decoration:none;">مرفق ↗</a>
+                <a href="{% url 'orders:order_receipt_file' order.order_number %}" target="_blank" rel="noopener" class="db-badge db-badge-success" style="text-decoration:none;">
+                  مرفق
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/>
+                  </svg>
+                </a>
               {% else %}
                 <span style="font-size:0.75rem;color:var(--db-text-muted);">لا يوجد</span>
               {% endif %}
             </td>
-            <td class="tabular-nums" style="font-weight:800;">{{ order.total_price|floatformat:0 }} ر.س</td>
+            <td class="tabular-nums" style="font-weight:700;">{{ order.total_price|floatformat:0 }} ريال</td>
             <td class="tabular-nums" style="font-size:0.76rem;color:var(--db-text-muted);">{{ order.created_at|date:"Y-m-d H:i" }}</td>
             <td>
               <a href="{% url 'dashboard:order_detail' order.order_number %}" class="db-btn" style="padding:0.35rem 0.75rem;font-size:0.76rem;">
@@ -106,8 +121,13 @@
           </tr>
         {% empty %}
           <tr>
-            <td colspan="8" style="text-align:center;padding:2.5rem;color:var(--db-text-muted);">
-              لا توجد طلبات مطابقة لمعايير البحث الحالية.
+            <td colspan="9">
+              <div class="db-empty-state">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+                <span style="font-size:0.84rem;">لا توجد طلبات مطابقة لمعايير البحث الحالية.</span>
+              </div>
             </td>
           </tr>
         {% endfor %}
@@ -117,14 +137,18 @@
 
   <!-- Pagination -->
   {% if page_obj.paginator.num_pages > 1 %}
-    <div style="display:flex;align-items:center;justify-content:center;gap:0.5rem;">
-      {% if page_obj.has_previous %}
-        <a href="?page={{ page_obj.previous_page_number }}&q={{ query|urlencode }}&status={{ status_filter|urlencode }}&order_type={{ type_filter|urlencode }}" class="db-btn">السابق</a>
-      {% endif %}
-      <span style="font-size:0.82rem;color:var(--db-text-muted);">صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}</span>
-      {% if page_obj.has_next %}
-        <a href="?page={{ page_obj.next_page_number }}&q={{ query|urlencode }}&status={{ status_filter|urlencode }}&order_type={{ type_filter|urlencode }}" class="db-btn">التالي</a>
-      {% endif %}
+    <div class="db-pagination">
+      <span class="tabular-nums" style="font-size:0.8rem;color:var(--db-text-muted);">
+        صفحة <strong>{{ page_obj.number }}</strong> من <strong>{{ page_obj.paginator.num_pages }}</strong>
+      </span>
+      <div style="display:flex;align-items:center;gap:0.5rem;">
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}&q={{ query|urlencode }}&status={{ status_filter|urlencode }}&order_type={{ type_filter|urlencode }}" class="db-btn">السابق</a>
+        {% endif %}
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}&q={{ query|urlencode }}&status={{ status_filter|urlencode }}&order_type={{ type_filter|urlencode }}" class="db-btn">التالي</a>
+        {% endif %}
+      </div>
     </div>
   {% endif %}
 

@@ -3,177 +3,450 @@
 
 {% block title %}إتمام الطلب — YARA{% endblock %}
 
-{% block content %}
-<div class="mx-auto w-full max-w-[1440px] px-5 lg:px-[clamp(1.5rem,5vw,4.5rem)] pb-16 pt-8 lg:pb-24 lg:pt-14 font-maison text-plum">
+{% block extra_css %}
+<style>
+  .yara-checkout-page {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 2.25rem clamp(1.25rem, 4vw, 3rem) 4.5rem;
+    color: var(--plum, #1c0d29);
+  }
 
-  <div class="mb-8 border-b border-line pb-5">
-    <nav class="mb-3 text-xs text-taupe">
-      <a href="{% url 'store:index' %}" class="hover:text-wine transition">الرئيسية</a>
-      <span class="mx-1.5 opacity-50">/</span>
-      <a href="{% url 'orders:cart' %}" class="hover:text-wine transition">السلة</a>
-      <span class="mx-1.5 opacity-50">/</span>
-      <span class="text-plum font-semibold">إتمام الطلب</span>
+  .yara-checkout-header {
+    padding-bottom: 1.35rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--line, #dfd0ee);
+  }
+
+  .yara-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+    color: var(--taupe, #5f4e70);
+    margin-bottom: 0.65rem;
+  }
+
+  .yara-breadcrumb a {
+    color: var(--taupe, #5f4e70);
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  .yara-breadcrumb a:hover {
+    color: var(--wine-deep, #5E377B);
+  }
+
+  .yara-checkout-title {
+    margin: 0;
+    font-size: clamp(1.75rem, 3vw, 2.35rem);
+    font-weight: 800;
+    color: var(--plum, #1c0d29);
+    line-height: 1.25;
+  }
+
+  .yara-checkout-subtitle {
+    margin: 0.4rem 0 0;
+    font-size: 0.9rem;
+    color: var(--taupe, #5f4e70);
+  }
+
+  /* Main 2-column layout */
+  .yara-checkout-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    align-items: start;
+  }
+
+  @media (min-width: 980px) {
+    .yara-checkout-grid {
+      grid-template-columns: 1.65fr 1fr;
+    }
+  }
+
+  .yara-checkout-main {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .yara-checkout-card {
+    background: #ffffff;
+    border: 1px solid var(--line, #dfd0ee);
+    border-radius: 1.25rem;
+    padding: 1.65rem;
+    box-shadow: 0 12px 32px -16px rgba(77, 29, 114, 0.14);
+  }
+
+  .yara-step-title {
+    margin: 0 0 1.25rem;
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: var(--plum, #1c0d29);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--line, #dfd0ee);
+  }
+
+  .yara-step-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--wine-deep, #5E377B);
+    flex-shrink: 0;
+  }
+
+  .yara-form-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .yara-row-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 600px) {
+    .yara-row-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .yara-field-label {
+    display: block;
+    font-size: 0.83rem;
+    font-weight: 700;
+    color: var(--plum, #1c0d29);
+    margin-bottom: 0.42rem;
+  }
+
+  .yara-field-input {
+    width: 100%;
+    height: 46px;
+    padding: 0.6rem 0.95rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--line, #dfd0ee);
+    background: #ffffff;
+    color: var(--plum, #1c0d29);
+    font-size: 0.92rem;
+    font-family: inherit;
+    box-sizing: border-box;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .yara-field-input:focus {
+    border-color: var(--wine-deep, #5E377B);
+    box-shadow: 0 0 0 3px rgba(190, 149, 195, 0.26);
+  }
+
+  /* Saved Addresses */
+  .yara-saved-addr {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+    border-radius: 0.9rem;
+    border: 1px solid var(--line, #dfd0ee);
+    background: var(--paper, #fdf9ff);
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .yara-saved-addr:hover {
+    border-color: var(--wine, #BE95C3);
+  }
+
+  .yara-saved-addr:has(input:checked) {
+    border-color: var(--wine-deep, #5E377B);
+    background: var(--blush, #f7ebfb);
+  }
+
+  .yara-saved-addr input[type="radio"] {
+    margin-top: 0.2rem;
+    accent-color: var(--wine-deep, #5E377B);
+  }
+
+  /* Payment Option */
+  .yara-payment-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    padding: 1rem 1.15rem;
+    border-radius: 0.95rem;
+    border: 2px solid var(--wine-deep, #5E377B);
+    background: var(--blush, #f7ebfb);
+    cursor: pointer;
+  }
+
+  .yara-payment-option input[type="radio"] {
+    margin-top: 0.25rem;
+    accent-color: var(--wine-deep, #5E377B);
+  }
+
+  /* Summary Card */
+  .yara-summary-card {
+    background: #ffffff;
+    border: 1px solid var(--line, #dfd0ee);
+    border-radius: 1.25rem;
+    padding: 1.65rem;
+    box-shadow: 0 12px 32px -16px rgba(77, 29, 114, 0.16);
+  }
+
+  @media (min-width: 980px) {
+    .yara-summary-card {
+      position: sticky;
+      top: 5.5rem;
+    }
+  }
+
+  .yara-summary-title {
+    margin: 0 0 1.1rem;
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: var(--plum, #1c0d29);
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--line, #dfd0ee);
+  }
+
+  .yara-summary-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    font-size: 0.92rem;
+  }
+
+  .yara-summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .yara-summary-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    margin-top: 0.35rem;
+    border-top: 1px solid var(--line, #dfd0ee);
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--wine-deep, #5E377B);
+  }
+
+  .yara-checkout-submit {
+    width: 100%;
+    margin-top: 1.35rem;
+    padding: 0.95rem 1.25rem;
+    border: none;
+    border-radius: 0.85rem;
+    background: var(--wine-deep, #5E377B);
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 10px 24px -10px rgba(94, 55, 123, 0.55);
+    transition: background-color 0.2s ease, transform 0.15s ease;
+  }
+
+  .yara-checkout-submit:hover {
+    background: #482760;
+  }
+
+  .yara-checkout-submit:active {
+    transform: scale(0.99);
+  }
+
+  .yara-checkout-terms {
+    margin: 0.95rem 0 0;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--taupe, #5f4e70);
+    line-height: 1.6;
+  }
+
+  .yara-checkout-terms a {
+    color: var(--wine-deep, #5E377B);
+    font-weight: 700;
+    text-decoration: underline;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="yara-checkout-page">
+
+  <div class="yara-checkout-header">
+    <nav class="yara-breadcrumb" aria-label="مسار التنقل">
+      <a href="{% url 'store:index' %}">الرئيسية</a>
+      <span>/</span>
+      <a href="{% url 'orders:cart' %}">السلة</a>
+      <span>/</span>
+      <span style="color: var(--plum, #1c0d29); font-weight: 700;">إتمام الطلب</span>
     </nav>
-    <h1 class="font-headline text-[2.75rem] font-semibold text-plum lg:text-[3.5rem]">بيانات التوصيل والدفع</h1>
-    <p class="text-sm text-taupe mt-1">الرجاء إدخال بيانات المستلم والعنوان الوطني بدقة لضمان وصول الشحنة دون تأخير.</p>
+    <h1 class="yara-checkout-title">بيانات التوصيل والدفع</h1>
+    <p class="yara-checkout-subtitle">الرجاء إدخال بيانات المستلم والعنوان الوطني بدقة لضمان وصول الشحنة دون تأخير.</p>
   </div>
 
-  <form method="POST" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+  <form method="POST" class="yara-checkout-grid">
     {% csrf_token %}
 
-    <!-- Customer & Address Form (8 cols) -->
-    <div class="lg:col-span-8 space-y-6">
+    <!-- Customer & Address Form -->
+    <div class="yara-checkout-main">
 
       <!-- Customer Details Card -->
-      <div class="rounded-2xl border border-line bg-paper p-6 shadow-sm space-y-4">
-        <h3 class="font-headline font-semibold text-xl text-plum flex items-center gap-2">
-          <span class="h-2.5 w-2.5 rounded-full bg-wine"></span>
-          1. بيانات المستلم الأساسية
+      <div class="yara-checkout-card">
+        <h3 class="yara-step-title">
+          <span class="yara-step-dot"></span>
+          <span>1. بيانات المستلم الأساسية</span>
         </h3>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-bold text-plum mb-1.5">اسم المستلم الثلاثي *</label>
-            <input type="text" name="full_name" required value="{{ request.user.get_full_name|default:'' }}"
-              placeholder="مثال: سارة محمد السبيعي"
-              class="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-plum outline-none focus:border-wine">
+        <div class="yara-form-stack">
+          <div class="yara-row-2">
+            <div>
+              <label class="yara-field-label" for="id_full_name">اسم المستلم الثلاثي *</label>
+              <input id="id_full_name" type="text" name="full_name" required value="{{ request.user.get_full_name|default:'' }}"
+                placeholder="مثال: سارة محمد السبيعي" class="yara-field-input">
+            </div>
+            <div>
+              <label class="yara-field-label" for="id_phone">رقم الجوال للتوصيل *</label>
+              <input id="id_phone" type="tel" name="phone" required placeholder="05xxxxxxxx" dir="ltr" class="yara-field-input">
+            </div>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-plum mb-1.5">رقم الجوال للتوصيل *</label>
-            <input type="tel" name="phone" required placeholder="05xxxxxxxx" dir="ltr"
-              class="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-plum outline-none focus:border-wine">
-          </div>
-        </div>
 
-        <div>
-          <label class="block text-xs font-bold text-plum mb-1.5">البريد الإلكتروني (لتأكيد الطلب والفاتورة) *</label>
-          <input type="email" name="email" required value="{{ request.user.email|default:'' }}"
-            placeholder="example@domain.com" dir="ltr"
-            class="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-plum outline-none focus:border-wine">
+          <div>
+            <label class="yara-field-label" for="id_email">البريد الإلكتروني (لتأكيد الطلب والفاتورة) *</label>
+            <input id="id_email" type="email" name="email" required value="{{ request.user.email|default:'' }}"
+              placeholder="example@domain.com" dir="ltr" class="yara-field-input">
+          </div>
         </div>
       </div>
 
       <!-- National Address Card -->
-      <div class="rounded-2xl border border-line bg-paper p-6 shadow-sm space-y-4">
-        <h3 class="font-headline font-semibold text-xl text-plum flex items-center gap-2">
-          <span class="h-2.5 w-2.5 rounded-full bg-wine"></span>
-          2. العنوان الوطني السعودي للشحن والتوصيل
+      <div class="yara-checkout-card">
+        <h3 class="yara-step-title">
+          <span class="yara-step-dot"></span>
+          <span>2. العنوان الوطني السعودي للشحن والتوصيل</span>
         </h3>
 
-        {% if addresses %}
-          <div class="mb-4 space-y-2">
-            <span class="text-xs font-bold text-plum block">اختاري من عناوينكِ المحفوظة:</span>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {% for addr in addresses %}
-                <label class="flex items-start gap-3 p-3.5 rounded-xl border border-line cursor-pointer hover:border-wine bg-blush/30">
-                  <input type="radio" name="address_id" value="{{ addr.id }}" class="mt-1 text-wine" {% if addr.is_default or forloop.first %}checked{% endif %}>
-                  <div class="text-xs text-plum">
-                    <span class="font-bold block">{{ addr.full_name }} — {{ addr.city }} - {{ addr.district }}</span>
-                    <span class="text-taupe">{{ addr.street }}{% if addr.details %}، {{ addr.details }}{% endif %}</span>
-                    {% if addr.national_address %}
-                      <span class="block text-[11px] text-wine font-semibold mt-0.5">العنوان الوطني: {{ addr.national_address }}</span>
-                    {% endif %}
-                  </div>
-                </label>
-              {% endfor %}
+        <div class="yara-form-stack">
+          {% if addresses %}
+            <div>
+              <span class="yara-field-label">اختاري من عناوينكِ المحفوظة:</span>
+              <div class="yara-row-2">
+                {% for addr in addresses %}
+                  <label class="yara-saved-addr">
+                    <input type="radio" name="address_id" value="{{ addr.id }}" {% if addr.is_default or forloop.first %}checked{% endif %}>
+                    <div style="font-size: 0.82rem; line-height: 1.5;">
+                      <span style="font-weight: 800; color: var(--plum, #1c0d29); display: block;">{{ addr.full_name }} — {{ addr.city }} - {{ addr.district }}</span>
+                      <span style="color: var(--taupe, #5f4e70);">{{ addr.street }}{% if addr.details %}، {{ addr.details }}{% endif %}</span>
+                      {% if addr.national_address %}
+                        <span style="display: block; font-size: 0.75rem; color: var(--wine-deep, #5E377B); font-weight: 700; margin-top: 0.2rem;">العنوان الوطني: {{ addr.national_address }}</span>
+                      {% endif %}
+                    </div>
+                  </label>
+                {% endfor %}
+              </div>
+            </div>
+            <div style="font-size: 0.82rem; color: var(--taupe, #5f4e70); font-weight: 700; padding-top: 0.25rem;">أو أدخلي عنواناً جديداً:</div>
+          {% endif %}
+
+          <div class="yara-row-2">
+            <div>
+              <label class="yara-field-label" for="id_city">المدينة *</label>
+              <input id="id_city" type="text" name="city" placeholder="الرياض / جدة / الدمام..." class="yara-field-input">
+            </div>
+            <div>
+              <label class="yara-field-label" for="id_district">الحي *</label>
+              <input id="id_district" type="text" name="district" placeholder="اسم الحي" class="yara-field-input">
             </div>
           </div>
-          <div class="text-xs text-taupe font-semibold mb-2">أو أدخلي عنواناً جديداً:</div>
-        {% endif %}
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-bold text-plum mb-1.5">المدينة *</label>
-            <input type="text" name="city" placeholder="الرياض / جدة / الدمام..."
-              class="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-plum outline-none focus:border-wine">
+          <div class="yara-row-2">
+            <div>
+              <label class="yara-field-label" for="id_street">اسم الشارع</label>
+              <input id="id_street" type="text" name="street" placeholder="الشارع الرئيسي أو الفرعي" class="yara-field-input">
+            </div>
+            <div>
+              <label class="yara-field-label" for="id_national_address">العنوان الوطني المختصر (Short Code)</label>
+              <input id="id_national_address" type="text" name="national_address" placeholder="مثال: RRRD2929" dir="ltr" class="yara-field-input">
+            </div>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-plum mb-1.5">الحي *</label>
-            <input type="text" name="district" placeholder="اسم الحي"
-              class="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-plum outline-none focus:border-wine">
-          </div>
-        </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-bold text-plum mb-1.5">اسم الشارع</label>
-            <input type="text" name="street" placeholder="الشارع الرئيسي أو الفرعي"
-              class="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-plum outline-none focus:border-wine">
+            <label class="yara-field-label" for="id_details">تفاصيل إضافية للعنوان (اختياري)</label>
+            <input id="id_details" type="text" name="details" placeholder="رقم المبنى، الشقة، أو معلم قريب" class="yara-field-input">
           </div>
-          <div>
-            <label class="block text-xs font-bold text-plum mb-1.5">العنوان الوطني المختصر (Short Code)</label>
-            <input type="text" name="national_address" placeholder="مثال: RRRD2929" dir="ltr"
-              class="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-plum outline-none focus:border-wine">
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-plum mb-1.5">تفاصيل إضافية للعنوان (اختياري)</label>
-          <input type="text" name="details" placeholder="رقم المبنى، الشقة، أو معلم قريب"
-            class="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-plum outline-none focus:border-wine">
         </div>
       </div>
 
       <!-- Payment Method Card -->
-      <div class="rounded-2xl border border-line bg-paper p-6 shadow-sm space-y-4">
-        <h3 class="font-headline font-semibold text-xl text-plum flex items-center gap-2">
-          <span class="h-2.5 w-2.5 rounded-full bg-wine"></span>
-          3. طريقة الدفع
+      <div class="yara-checkout-card">
+        <h3 class="yara-step-title">
+          <span class="yara-step-dot"></span>
+          <span>3. طريقة الدفع</span>
         </h3>
 
-        <div class="space-y-3">
-          <label class="flex items-start gap-4 p-4 rounded-xl border-2 border-wine bg-blush/40 cursor-pointer">
-            <input type="radio" name="payment_method" value="bank_transfer" checked class="mt-1 text-wine">
-            <div>
-              <span class="font-bold text-plum block">تحويل بنكي مباشر (الراجحي / الأهلي)</span>
-              <p class="text-xs text-taupe mt-1">يتم تزويدكِ ببيانات الحساب البنكي الرسمي فور تأكيد الطلب، مع إمكانية رفع إشعار التحويل البنكي مباشرة.</p>
-            </div>
-          </label>
-        </div>
+        <label class="yara-payment-option">
+          <input type="radio" name="payment_method" value="bank_transfer" checked>
+          <div>
+            <span style="font-weight: 800; color: var(--plum, #1c0d29); display: block; font-size: 0.94rem;">تحويل بنكي مباشر (الراجحي / الأهلي)</span>
+            <p style="font-size: 0.8rem; color: var(--taupe, #5f4e70); margin: 0.3rem 0 0; line-height: 1.55;">
+              يتم تزويدكِ ببيانات الحساب البنكي الرسمي فور تأكيد الطلب، مع إمكانية رفع إشعار التحويل البنكي مباشرة.
+            </p>
+          </div>
+        </label>
 
-        <div class="pt-2">
-          <img src="{% static 'assets/payment-methods.png' %}" alt="طرق الدفع المعتمدة" class="h-8 object-contain opacity-80">
+        <div style="padding-top: 1rem;">
+          <img src="{% static 'assets/payment-methods.png' %}" alt="طرق الدفع المعتمدة" style="height: 32px; object-fit: contain; opacity: 0.85;">
         </div>
       </div>
 
     </div>
 
-    <!-- Order Summary (4 cols) -->
-    <div class="lg:col-span-4 rounded-2xl border border-line bg-paper p-6 shadow-sm space-y-5">
-      <h3 class="font-headline font-semibold text-xl text-plum pb-3 border-b border-line">ملخص الفاتورة</h3>
+    <!-- Order Summary -->
+    <div class="yara-summary-card">
+      <h3 class="yara-summary-title">ملخص الفاتورة</h3>
 
-      <div class="space-y-3 text-sm text-plum">
-        <div class="flex justify-between">
-          <span class="text-taupe">عدد القطع:</span>
-          <span class="font-bold">{{ cart.items.count }} قطعة</span>
+      <div class="yara-summary-rows">
+        <div class="yara-summary-row">
+          <span style="color: var(--taupe, #5f4e70);">عدد القطع:</span>
+          <span style="font-weight: 800;">{{ cart.items.count }} قطعة</span>
         </div>
-        <div class="flex justify-between">
-          <span class="text-taupe">المجموع الفرعي:</span>
-          <span class="font-bold">{{ cart.subtotal|floatformat:0 }} ر.س</span>
+        <div class="yara-summary-row">
+          <span style="color: var(--taupe, #5f4e70);">المجموع الفرعي:</span>
+          <span style="font-weight: 800;">{{ cart.subtotal|floatformat:0 }} ر.س</span>
         </div>
         {% if cart.discount_amount > 0 %}
-        <div class="flex justify-between text-emerald-700">
+        <div class="yara-summary-row" style="color: #047857;">
           <span>الخصم ({{ cart.applied_coupon.code }}):</span>
-          <span class="font-bold">-{{ cart.discount_amount|floatformat:0 }} ر.س</span>
+          <span style="font-weight: 800;">-{{ cart.discount_amount|floatformat:0 }} ر.س</span>
         </div>
         {% endif %}
-        <div class="flex justify-between">
-          <span class="text-taupe">الشحن والتوصيل:</span>
-          <span class="font-bold">{% if cart.shipping > 0 %}{{ cart.shipping|floatformat:0 }} ر.س{% else %}مجاني ✦{% endif %}</span>
+        <div class="yara-summary-row">
+          <span style="color: var(--taupe, #5f4e70);">الشحن والتوصيل:</span>
+          <span style="font-weight: 800;">{% if cart.shipping > 0 %}{{ cart.shipping|floatformat:0 }} ر.س{% else %}مجاني ✦{% endif %}</span>
         </div>
-        <div class="flex justify-between pt-3 border-t border-line font-bold text-xl text-wine">
+        <div class="yara-summary-total">
           <span>المبلغ المستحق:</span>
           <span>{{ cart.grand_total|floatformat:0 }} ر.س</span>
         </div>
       </div>
 
-      <button type="submit"
-        class="w-full text-center rounded-[var(--sf-btn-radius)] bg-wine py-4 text-sm font-bold text-paper shadow-md transition hover:bg-wine-ink active:scale-95">
+      <button type="submit" class="yara-checkout-submit">
         تأكيد الطلب وإصدار الفاتورة
       </button>
 
-      <p class="text-center text-xs text-taupe leading-relaxed">
-        بالضغط على تأكيد الطلب، فإنكِ توافقين على <a href="{% url 'store:policies' %}" target="_blank" class="text-wine underline">سياسات وشروط متجر يارا</a>.
+      <p class="yara-checkout-terms">
+        بالضغط على تأكيد الطلب، فإنكِ توافقين على <a href="{% url 'store:policies' %}" target="_blank">سياسات وشروط متجر يارا</a>.
       </p>
     </div>
 

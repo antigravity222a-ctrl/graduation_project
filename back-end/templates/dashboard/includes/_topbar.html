@@ -34,8 +34,7 @@
         <svg class="db-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
         </svg>
-        <span id="db-notif-badge" {% if not notifications.count %}hidden{% endif %}
-              style="position:absolute;top:-4px;left:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9999px;background:var(--db-danger);color:#fff;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;">
+        <span id="db-notif-badge" class="db-notif-badge" role="status" aria-atomic="true" {% if not notifications.count %}hidden{% endif %}>
           {{ notifications.count|default:0 }}
         </span>
       </button>

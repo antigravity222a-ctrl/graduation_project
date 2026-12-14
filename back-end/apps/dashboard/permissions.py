@@ -14,7 +14,7 @@ ALL_ORDER_STATUSES = {
 ROLE_CAPABILITIES = {
     'admin': {
         'overview.view',
-        'orders.view', 'orders.verify_payment', 'orders.transition', 'orders.tracking', 'orders.export',
+        'orders.view', 'orders.verify_payment', 'orders.transition', 'orders.tracking', 'orders.export', 'orders.edit', 'orders.delete',
         'group_orders.view', 'group_orders.manage', 'group_orders.export',
         'catalog.view', 'catalog.manage',
         'reviews.view', 'reviews.moderate',

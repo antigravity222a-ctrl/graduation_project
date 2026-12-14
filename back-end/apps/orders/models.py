@@ -8,26 +8,43 @@ from apps.group_orders.models import GroupOrder
 from apps.customizer.models import PricingConfig
 
 def generate_order_number():
-    return random.randint(100000, 999999)
+    year = timezone.now().year
+    prefix = f"YA{year}"
+    last_num = (
+        Order.objects.filter(order_number__startswith=prefix)
+        .order_by('-order_number')
+        .values_list('order_number', flat=True)
+        .first()
+    )
+    seq = 1
+    if last_num:
+        tail = str(last_num)[len(prefix):]
+        if tail.isdigit():
+            seq = int(tail) + 1
+    candidate = f"{prefix}{seq:04d}"
+    while Order.objects.filter(order_number=candidate).exists():
+        seq += 1
+        candidate = f"{prefix}{seq:04d}"
+    return candidate
 
 class Order(models.Model):
     # الحالات التشغيلية الـ 16 للنظام
     STATUS_CHOICES = [
-        ('awaiting_payment', 'في انتظار الدفع (Awaiting Payment)'),
-        ('payment_review', 'مراجعة إشعار الدفع البنكي (Payment Review)'),
-        ('reviewing', 'بانتظار المراجعة والتدقيق (Reviewing)'),
-        ('designing', 'قيد إعداد التصميم والباترون (Designing)'),
-        ('awaiting_assignment', 'بانتظار الإسناد لورشة التنفيذ (Awaiting Assignment)'),
-        ('producing', 'قيد التنفيذ والتطريز (In Production)'),
-        ('awaiting_revision', 'بانتظار التعديل من العميل (Awaiting Revision)'),
-        ('prepared', 'تم التجهيز والانتهاء من التطريز (Prepared)'),
-        ('awaiting_packaging', 'بانتظار التغليف الفاخر (Awaiting Packaging)'),
-        ('shipping_in_progress', 'قيد التجهيز للشحن (Shipping in Progress)'),
-        ('awaiting_shipping', 'تم تسليم الشحنة لشركة النقل (Awaiting Shipping)'),
-        ('shipped', 'تم الشحن مع رقم التتبع (Shipped)'),
-        ('completed', 'تم التسليم بنجاح (Completed)'),
-        ('cancelled', 'طلب ملغي (Cancelled)'),
-        ('returned', 'طلب مسترجع (Returned)'),
+        ('awaiting_payment', 'في انتظار الدفع'),
+        ('payment_review', 'مراجعة إشعار الدفع البنكي'),
+        ('reviewing', 'بانتظار المراجعة والتدقيق'),
+        ('designing', 'قيد إعداد التصميم والباترون'),
+        ('awaiting_assignment', 'بانتظار الإسناد لورشة التنفيذ'),
+        ('producing', 'قيد التنفيذ والتطريز'),
+        ('awaiting_revision', 'بانتظار التعديل من العميل'),
+        ('prepared', 'تم التجهيز والانتهاء من التطريز'),
+        ('awaiting_packaging', 'بانتظار التغليف الفاخر'),
+        ('shipping_in_progress', 'قيد التجهيز للشحن'),
+        ('awaiting_shipping', 'تم تسليم الشحنة لشركة النقل'),
+        ('shipped', 'تم الشحن'),
+        ('completed', 'تم التسليم بنجاح'),
+        ('cancelled', 'طلب ملغي'),
+        ('returned', 'طلب مسترجع'),
     ]
 
     ORDER_TYPE_CHOICES = [
@@ -37,7 +54,7 @@ class Order(models.Model):
         ('mixed', 'طلب مجمع ومتنوع'),
     ]
 
-    order_number = models.PositiveBigIntegerField(unique=True, default=generate_order_number, verbose_name='رقم الطلب')
+    order_number = models.CharField(max_length=32, unique=True, default=generate_order_number, verbose_name='رقم الطلب')
     user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='orders', verbose_name='العميل')
     order_type = models.CharField(max_length=20, choices=ORDER_TYPE_CHOICES, default='individual', verbose_name='نوع الطلب')
     status = models.CharField(max_length=30, choices=STATUS_CHOICES, default='awaiting_payment', verbose_name='حالة الطلب التشغيلية')
@@ -68,7 +85,7 @@ class Order(models.Model):
         ordering = ['-created_at']
 
     def __str__(self):
-        return f"طلب #{self.order_number} ({self.get_status_display()}) - {self.total_price:g} ر.س"
+        return f"طلب #{self.order_number} ({self.get_status_display()}) - {self.total_price:g} ريال"
 
     @property
     def recipient_name(self):

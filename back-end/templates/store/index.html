@@ -82,8 +82,11 @@
       border-radius: 0 !important;
       box-shadow: none !important;
       background: transparent !important;
-      -webkit-mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.8) 8%, #000 18%, #000 100%);
-      mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.8) 8%, #000 18%, #000 100%);
+      -webkit-mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.45) 7%, rgba(0, 0, 0, 0.9) 16%, #000 26%, #000 100%);
+      mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.45) 7%, rgba(0, 0, 0, 0.9) 16%, #000 26%, #000 100%);
+    }
+    #yara-carousel-viewport .yara-carousel-slide img {
+      object-position: center 22%;
     }
     .yara-carousel-overlay {
       opacity: 0;
@@ -106,56 +109,75 @@
       height: 1.65rem;
     }
     .yara-carousel-chip {
-      left: 3rem !important;
+      left: 2rem !important;
       right: auto !important;
-      bottom: 5rem !important;
+      bottom: 4.5rem !important;
       min-width: auto !important;
       width: auto !important;
-      max-width: 260px !important;
-      padding: 0.5rem 0.85rem !important;
-      gap: 0.75rem !important;
-      border-radius: 0.85rem !important;
-      background: rgba(255, 255, 255, 0.84) !important;
+      max-width: 240px !important;
+      padding: 0.38rem 0.7rem !important;
+      gap: 0.6rem !important;
+      border-radius: 0.75rem !important;
+      background: rgba(255, 255, 255, 0.86) !important;
       box-shadow: 0 8px 20px -6px rgba(28, 13, 41, 0.2) !important;
     }
     .yara-carousel-chip p {
       display: none;
     }
     .yara-carousel-chip h3 {
-      font-size: 0.82rem !important;
+      font-size: 0.76rem !important;
       white-space: nowrap;
     }
     .yara-carousel-chip a {
-      padding: 0.35rem 0.7rem !important;
-      font-size: 0.72rem !important;
-      border-radius: 0.6rem !important;
+      padding: 0.28rem 0.62rem !important;
+      font-size: 0.7rem !important;
+      border-radius: 0.55rem !important;
     }
   }
 
-  /* Compact chip on mobile as well */
+  /* Compact chip & natural 16:9 framing on mobile */
   @media (max-width: 1023px) {
+    #yara-carousel-viewport {
+      height: clamp(240px, 58vw, 410px) !important;
+    }
+    #yara-carousel-viewport .yara-carousel-slide img {
+      object-position: center 20%;
+    }
     .yara-carousel-chip {
-      bottom: 0.85rem !important;
-      left: 0.85rem !important;
-      right: 0.85rem !important;
-      padding: 0.55rem 0.85rem !important;
-      border-radius: 0.75rem !important;
+      bottom: 0.65rem !important;
+      left: 0.75rem !important;
+      right: auto !important;
+      width: auto !important;
+      max-width: calc(100% - 1.5rem) !important;
+      padding: 0.35rem 0.65rem !important;
+      gap: 0.55rem !important;
+      border-radius: 0.65rem !important;
+      background: rgba(255, 255, 255, 0.88) !important;
+    }
+    .yara-carousel-chip h3 {
+      font-size: 0.76rem !important;
+      white-space: nowrap;
+    }
+    .yara-carousel-chip a {
+      padding: 0.28rem 0.6rem !important;
+      font-size: 0.7rem !important;
+      border-radius: 0.5rem !important;
     }
     .yara-carousel-chip p {
       display: none;
     }
   }
 
-  /* Category bar straddling the hero/lower-section divider (50% top, 50% bottom) */
+  /* Category bar positioned cleanly below the hero divider wave */
   #yara-category-bar {
     position: relative;
     z-index: 30;
-    margin-top: -4.75rem;
+    margin-top: -1rem;
   }
 
   @media (min-width: 1024px) {
     #yara-category-bar {
-      margin-top: -5.75rem;
+      margin-top: -1.5rem;
     }
   }
 
@@ -592,7 +614,7 @@
               
               <!-- Slide 0: طقم التخرج الملكي -->
               <div class="yara-carousel-slide is-active" data-index="0">
-                <img src="{% static 'images/brand/slide-graduation-set-lilac.webp' %}"
+                <img src="{% static 'images/brand/slide-graduation-set-lilac.webp' %}?v=20261215"
                   alt="طقم التخرج الملكي" fetchpriority="high" />
                 <div class="yara-carousel-overlay"></div>
 
@@ -612,7 +634,7 @@
 
               <!-- Slide 1: جاكيت السينيور التفاعلي -->
               <div class="yara-carousel-slide" data-index="1">
-                <img src="{% static 'images/brand/slide-senior-jacket-lilac.webp' %}"
+                <img src="{% static 'images/brand/slide-senior-jacket-lilac.webp' %}?v=20261215"
                   alt="جاكيت السينيور التفاعلي" loading="lazy" />
                 <div class="yara-carousel-overlay"></div>
 
@@ -632,7 +654,7 @@
 
               <!-- Slide 2: هودي السينيور الفاخر -->
               <div class="yara-carousel-slide" data-index="2">
-                <img src="{% static 'images/brand/slide-senior-hoodie-lilac.webp' %}"
+                <img src="{% static 'images/brand/slide-senior-hoodie-lilac.webp' %}?v=20261215"
                   alt="هودي السينيور الأنيق" loading="lazy" />
                 <div class="yara-carousel-overlay"></div>
 

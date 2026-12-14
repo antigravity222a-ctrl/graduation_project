@@ -25,9 +25,11 @@ class DashboardService:
 
         # 1. Orders (all staff roles with orders.view)
         if has_capability(user, 'orders.view'):
-            order_filter = Q(bank_sender_name__icontains=q) | Q(tracking_number__icontains=q)
-            if q.isdigit():
-                order_filter |= Q(order_number=int(q))
+            order_filter = (
+                Q(order_number__icontains=q)
+                | Q(bank_sender_name__icontains=q)
+                | Q(tracking_number__icontains=q)
+            )
             for o in Order.objects.filter(order_filter).order_by('-created_at')[:limit]:
                 results.append({
                     'type': 'order',
@@ -199,14 +201,13 @@ class DashboardService:
         q = (query or '').strip()
         if q:
             q_filter = (
-                Q(bank_sender_name__icontains=q)
+                Q(order_number__icontains=q)
+                | Q(bank_sender_name__icontains=q)
                 | Q(tracking_number__icontains=q)
                 | Q(user__username__icontains=q)
                 | Q(user__email__icontains=q)
                 | Q(user__first_name__icontains=q)
             )
-            if q.isdigit():
-                q_filter |= Q(order_number=int(q))
             qs = qs.filter(q_filter)
         if status:
             qs = qs.filter(status=status)

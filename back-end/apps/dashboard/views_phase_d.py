@@ -1,4 +1,6 @@
 import csv
+import os
+import uuid
 from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from django.core.paginator import Paginator
@@ -10,9 +12,10 @@ from django.views.decorators.http import require_http_methods
 
 from apps.group_orders.models import GroupOrder
 from apps.group_orders.services import GroupOrderService
-from apps.store.models import Category, Product, ProductReview
+from apps.store.models import Category, Product, ProductImage, ProductReview
 from apps.customizer.models import PricingConfig, JacketColor, RibbingPattern, JacketFont, PatchLibrary, CustomUpload, JacketDraft
 from apps.customizer.services import PricingEngine
+from .image_utils import compress_product_image
 from .permissions import (
     staff_required,
     capability_required,
@@ -129,7 +132,7 @@ def catalog_view(request):
         action = request.POST.get('action', '')
 
         # Catalog mutations (admin only)
-        if action in {'create_category', 'toggle_category', 'delete_category', 'create_product', 'update_product', 'toggle_product', 'delete_product'}:
+        if action in {'create_category', 'update_category', 'toggle_category', 'delete_category', 'create_product', 'update_product', 'toggle_product', 'delete_product'}:
             if not has_capability(request.user, 'catalog.manage'):
                 return HttpResponseForbidden('غير مصرح لك بتعديل المنتجات أو الفئات.')
 
@@ -141,6 +144,17 @@ def catalog_view(request):
                     cat = Category.objects.create(name=name, slug=slug_val, description=desc, is_active=True)
                     record_admin_audit(request, action='category.create', target_model='Category', target_id=cat.id, summary=f'إضافة فئة: {cat.name}')
                     messages.success(request, f'تمت إضافة الفئة "{cat.name}".')
+                return redirect('/dashboard/catalog/?tab=categories')
+
+            elif action == 'update_category':
+                cat = get_object_or_404(Category, id=request.POST.get('category_id'))
+                cat.name = request.POST.get('name', cat.name).strip() or cat.name
+                cat.description = request.POST.get('description', cat.description).strip()
+                cat.is_active = request.POST.get('is_active') == 'on'
+                cat.save()
+                record_admin_audit(request, action='category.update', target_model='Category', target_id=cat.id, summary=f'تحديث فئة: {cat.name}')
+                messages.success(request, f'تم تحديث الفئة "{cat.name}".')
+                return redirect('/dashboard/catalog/?tab=categories')
 
             elif action == 'toggle_category':
                 cat = get_object_or_404(Category, id=request.POST.get('category_id'))
@@ -148,6 +162,7 @@ def catalog_view(request):
                 cat.save(update_fields=['is_active'])
                 record_admin_audit(request, action='category.toggle', target_model='Category', target_id=cat.id, summary=f'تبديل تفعيل الفئة {cat.name} إلى {cat.is_active}')
                 messages.success(request, 'تم تحديث حالة الفئة.')
+                return redirect('/dashboard/catalog/?tab=categories')
 
             elif action == 'delete_category':
                 cat = get_object_or_404(Category, id=request.POST.get('category_id'))
@@ -155,10 +170,16 @@ def catalog_view(request):
                 cat.delete()
                 record_admin_audit(request, action='category.delete', target_model='Category', target_id=request.POST.get('category_id'), summary=f'حذف فئة: {cat_name}')
                 messages.warning(request, f'تم حذف الفئة "{cat_name}".')
+                return redirect('/dashboard/catalog/?tab=categories')
 
             elif action == 'create_product':
                 name = request.POST.get('name', '').strip()
-                slug_val = request.POST.get('slug', '').strip() or slugify(name, allow_unicode=True)
+                raw_slug = request.POST.get('slug', '').strip() or slugify(name, allow_unicode=True) or f'product-{uuid.uuid4().hex[:6]}'
+                slug_val = raw_slug
+                suffix = 2
+                while Product.objects.filter(slug=slug_val).exists():
+                    slug_val = f'{raw_slug}-{suffix}'
+                    suffix += 1
                 cat = get_object_or_404(Category, id=request.POST.get('category_id'))
                 desc = request.POST.get('description', '').strip()
                 try:
@@ -176,18 +197,81 @@ def catalog_view(request):
                         is_featured=request.POST.get('is_featured') == 'on',
                         is_published=True,
                     )
+
+                    allowed_exts = {'.png', '.jpg', '.jpeg', '.webp'}
+                    has_main = False
+
+                    main_file = request.FILES.get('main_image')
+                    if main_file:
+                        ext = os.path.splitext(main_file.name or '')[1].lower()
+                        if ext in allowed_exts and main_file.size <= 10 * 1024 * 1024:
+                            try:
+                                compressed = compress_product_image(main_file)
+                                ProductImage.objects.create(
+                                    product=prod,
+                                    image=compressed,
+                                    alt_text=prod.name,
+                                    is_main=True,
+                                    sort_order=0,
+                                )
+                                has_main = True
+                            except Exception:
+                                pass
+
+                    sort_idx = 1
+                    for g_file in request.FILES.getlist('gallery_images'):
+                        ext = os.path.splitext(g_file.name or '')[1].lower()
+                        if ext in allowed_exts and g_file.size <= 10 * 1024 * 1024:
+                            try:
+                                compressed = compress_product_image(g_file)
+                                ProductImage.objects.create(
+                                    product=prod,
+                                    image=compressed,
+                                    alt_text=prod.name,
+                                    is_main=not has_main,
+                                    sort_order=sort_idx,
+                                )
+                                has_main = True
+                                sort_idx += 1
+                            except Exception:
+                                pass
+
+                    existing_ids = request.POST.getlist('existing_image_ids')
+                    if existing_ids:
+                        existing_imgs = ProductImage.objects.filter(
+                            id__in=existing_ids,
+                            product__category=cat,
+                        ).order_by('sort_order', 'id')
+                        for src_img in existing_imgs:
+                            ProductImage.objects.create(
+                                product=prod,
+                                image=src_img.image,
+                                alt_text=src_img.alt_text or prod.name,
+                                is_main=not has_main,
+                                sort_order=sort_idx,
+                            )
+                            has_main = True
+                            sort_idx += 1
+
                     record_admin_audit(request, action='product.create', target_model='Product', target_id=prod.id, summary=f'إضافة منتج: {prod.name}')
                     messages.success(request, f'تمت إضافة المنتج "{prod.name}".')
+                    return redirect(f'/dashboard/catalog/?tab=products&created_product={prod.id}')
 
             elif action == 'update_product':
                 prod = get_object_or_404(Product, id=request.POST.get('product_id'))
                 prod.name = request.POST.get('name', prod.name).strip() or prod.name
+                cat_id = request.POST.get('category_id')
+                if cat_id:
+                    prod.category = get_object_or_404(Category, id=cat_id)
+                if 'description' in request.POST:
+                    prod.description = request.POST.get('description', '').strip() or prod.description
                 try:
                     prod.base_price = max(Decimal('0.00'), Decimal(request.POST.get('base_price', str(prod.base_price))))
                 except InvalidOperation:
                     pass
                 prod.is_published = request.POST.get('is_published') == 'on'
                 prod.is_featured = request.POST.get('is_featured') == 'on'
+                prod.is_customizable = request.POST.get('is_customizable') == 'on'
                 prod.save()
                 record_admin_audit(request, action='product.update', target_model='Product', target_id=prod.id, summary=f'تحديث المنتج: {prod.name}')
                 messages.success(request, f'تم تحديث "{prod.name}".')
@@ -230,17 +314,93 @@ def catalog_view(request):
 
         return redirect('dashboard:catalog')
 
-    tab = request.GET.get('tab', 'products' if can_catalog else 'reviews')
+    tab = request.GET.get('tab', 'products')
+    if tab == 'reviews':
+        return redirect('dashboard:reviews')
+    created_product_obj = None
+    existing_category_images = []
+    if can_catalog:
+        created_id = request.GET.get('created_product', '').strip()
+        if created_id.isdigit():
+            created_product_obj = Product.objects.select_related('category').prefetch_related('images').filter(id=int(created_id)).first()
+        seen_cat_imgs = set()
+        for p_img in ProductImage.objects.select_related('product', 'product__category').order_by('product__category_id', '-is_main', 'sort_order', 'id'):
+            if not p_img.image:
+                continue
+            key = (p_img.product.category_id, p_img.image.name)
+            if key not in seen_cat_imgs:
+                seen_cat_imgs.add(key)
+                existing_category_images.append(p_img)
+
     context = _base_context(request)
     context.update({
         'active_tab': tab,
         'can_catalog': can_catalog,
-        'can_reviews': can_reviews,
         'categories': Category.objects.annotate(product_count=Count('products')).order_by('sort_order', 'id') if can_catalog else [],
-        'products': Product.objects.select_related('category').order_by('sort_order', '-created_at') if can_catalog else [],
-        'reviews': ProductReview.objects.select_related('product').order_by('-created_at') if can_reviews else [],
+        'products': Product.objects.select_related('category').prefetch_related('images').order_by('sort_order', '-created_at') if can_catalog else [],
+        'existing_category_images': existing_category_images,
+        'created_product_obj': created_product_obj,
     })
     return render(request, 'dashboard/catalog/index.html', context)
+
+
+@capability_required('reviews.view')
+@require_http_methods(["GET", "POST"])
+def reviews_view(request):
+    if request.method == 'POST':
+        action = request.POST.get('action', '')
+        if action == 'moderate_review':
+            if not has_capability(request.user, 'reviews.moderate'):
+                return HttpResponseForbidden('غير مصرح لك بإدارة التقييمات.')
+            review = get_object_or_404(ProductReview, id=request.POST.get('review_id'))
+            decision = request.POST.get('decision', '')
+            if decision == 'approve':
+                review.is_approved = True
+                review.save(update_fields=['is_approved'])
+                record_admin_audit(request, action='review.approve', target_model='ProductReview', target_id=review.id, summary=f'اعتماد تقييم #{review.id}')
+                messages.success(request, 'تم اعتماد التقييم.')
+            elif decision == 'unapprove':
+                review.is_approved = False
+                review.save(update_fields=['is_approved'])
+                record_admin_audit(request, action='review.unapprove', target_model='ProductReview', target_id=review.id, summary=f'إخفاء تقييم #{review.id}')
+                messages.info(request, 'تم إخفاء التقييم.')
+            elif decision == 'delete':
+                rid = review.id
+                review.delete()
+                record_admin_audit(request, action='review.delete', target_model='ProductReview', target_id=rid, summary=f'حذف تقييم #{rid}')
+                messages.warning(request, 'تم حذف التقييم.')
+        return redirect('dashboard:reviews')
+
+    status_filter = request.GET.get('status', 'all').strip()
+    q = request.GET.get('q', '').strip()
+
+    reviews_qs = ProductReview.objects.select_related('product').order_by('-created_at')
+    total_count = reviews_qs.count()
+    approved_count = reviews_qs.filter(is_approved=True).count()
+    pending_count = total_count - approved_count
+
+    if status_filter == 'approved':
+        reviews_qs = reviews_qs.filter(is_approved=True)
+    elif status_filter == 'pending':
+        reviews_qs = reviews_qs.filter(is_approved=False)
+
+    if q:
+        reviews_qs = reviews_qs.filter(
+            Q(author_name__icontains=q)
+            | Q(comment__icontains=q)
+            | Q(product__name__icontains=q)
+        )
+
+    context = _base_context(request)
+    context.update({
+        'reviews': reviews_qs,
+        'status_filter': status_filter,
+        'q': q,
+        'total_count': total_count,
+        'approved_count': approved_count,
+        'pending_count': pending_count,
+    })
+    return render(request, 'dashboard/reviews/index.html', context)
 
 
 # ==============================================================================
