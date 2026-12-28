@@ -1,118 +1,74 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}معرض الأعمال — YARA{% endblock %}
+{% block title %}معرض الإطلالات — YARA Runway{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/runway-gallery.css' %}">
+{% endblock %}
 
 {% block content %}
-<div class="mx-auto w-full max-w-[1440px] px-5 lg:px-[clamp(1.5rem,5vw,4.5rem)] pb-10 pt-8 lg:pb-14 lg:pt-14 font-maison text-plum">
-  <h1 class="font-headline text-[3.1rem] font-semibold leading-[1.1] lg:text-[clamp(3.5rem,5.4vw,5.25rem)]">معرض الأعمال</h1>
-  <p class="mt-2 max-w-[34em] text-taupe text-[15px]">نماذج من تصاميم نفّذناها لدفعات سابقة.</p>
+<!-- Gallery Editorial Header -->
+<section class="yara-gallery-hero" dir="rtl">
+  <div class="yara-gallery-hero__inner">
+    <p class="yara-gallery-hero__eyebrow">
+      <span class="yara-gallery-hero__rule" aria-hidden="true"></span>
+      <span><span class="yara-gallery-hero__brand">YARA</span> &bull; معرض الأعمال</span>
+      <span class="yara-gallery-hero__rule" aria-hidden="true"></span>
+    </p>
+
+    <h1 class="yara-gallery-hero__title">معرض إطلالات يارا</h1>
+
+    <p class="yara-gallery-hero__desc">
+      مساحة تجمع أبرز التصاميم والتنسيقات المنفّذة لدفعات التخرج — من جاكيتات السينيور الفاخرة وتفاصيل التطريز البارز
+      إلى الإطلالات الكاملة التي تعكس هوية كل دفعة وتخلّد لحظاتها.
+    </p>
+
+    <div class="yara-gallery-hero__meta" aria-label="مميزات المعرض">
+      <span>16 إطلالة مختارة</span>
+      <span class="yara-gallery-hero__dot" aria-hidden="true"></span>
+      <span>تخصيص كامل للألوان والتطريز</span>
+      <span class="yara-gallery-hero__dot" aria-hidden="true"></span>
+      <span>تصاميم فردية وجماعية</span>
+    </div>
+  </div>
+</section>
+
+<!-- Runway Interactive Carousel -->
+<div class="runway-embed" dir="ltr" lang="en">
+  <runway-section id="Runway-template--28035983671601__the_runway_wdM8BG"
+    class="rw rw--add-icon rw--popup rw--list has-dividers has-border" data-feel="balanced" data-blur="true"
+    data-mblur="true" data-style="ring" data-mstyle="classic" data-fit="true" data-height-mode="original"
+    data-height-vh="100" data-mheight-mode="custom" data-mheight-vh="100" data-reflect="false" data-autoplay="true"
+    data-speed="5000" data-after-add="stay" data-bundle-code="" data-msg-choose="Pick a size for: [items]"
+    data-msg-error="Couldn’t add to bag. Please try again." data-msg-soldout="Sold out"
+    style="--rw-c-stage:#ffffff;--rw-c-panel:#ffffff;--rw-c-text:#151413;--rw-c-muted:#66625c;--rw-c-accent:#0e0e0e;--rw-c-on-accent:#ffffff;--rw-c-line:#c8c8c8;--rw-card:#DFDFDF;--rw-hf:var(--font-heading--family, inherit);--rw-hw:400;--rw-h-d:46px;--rw-h-m:24px;--rw-sub-d:12px;--rw-sub-m:12px;--rw-eyebrow-d:11px;--rw-eyebrow-m:10px;--rw-label-d:10px;--rw-label-m:9px;--rw-chip-d:17px;--rw-chip-m:18px;--rw-ph-d:18px;--rw-ph-m:16px;--rw-pt-size-d:13px;--rw-pt-size-m:12px;--rw-price-d:12px;--rw-price-m:12px;--rw-opt-d:11px;--rw-opt-m:11px;--rw-total-d:16px;--rw-total-m:16px;--rw-thumb-d:92px;--rw-thumb-m:62px;--rw-tag-top:18px;--rw-tag-left:0px;--rw-thumb-radius:0px;--rw-morph:900ms;--rw-bar-r:20px;--rw-panel-w:380px;--rw-panel-pad-d:32px;--rw-radius:0px;--rw-max:none;--rw-speed:5s;--rw-ax:40%;--rw-btn-radius:0px;--rw-pill-radius:30px;--rw-add-radius:20px;"></runway-section>
 </div>
 
-<!-- Carousel Showcase Section -->
-<section class="bg-blush py-14 font-maison text-plum lg:py-24">
+<!-- Styling Highlights Strip -->
+<section class="bg-blush py-12 font-maison text-plum lg:py-16">
   <div class="mx-auto w-full max-w-[1440px] px-5 lg:px-[clamp(1.5rem,5vw,4.5rem)]">
-    <h2 class="font-headline text-[2.9rem] font-semibold leading-[1.15] lg:text-[clamp(2.75rem,4.6vw,4.5rem)]">
-      تصاميم سابقة من إبداعنا
-    </h2>
-
-    <div class="mt-8 lg:mt-12">
-      <div class="relative mx-auto w-full max-w-5xl" role="region" aria-roledescription="carousel" dir="rtl">
-        
-        <!-- Scrollable Slides Container -->
-        <div class="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" id="gallery-slider">
-          <div class="flex gap-4 pb-4">
-            {% if gallery_items %}
-              {% for item in gallery_items %}
-                <div class="min-w-[78%] sm:min-w-[48%] lg:min-w-[38%] shrink-0">
-                  <div onclick="openLightbox('{{ item.image.url }}')"
-                    class="group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-paper cursor-pointer shadow-sm transition duration-300 hover:shadow-lg">
-                    <img src="{{ item.image.url }}" alt="{{ item.title }}" loading="lazy"
-                      class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
-                    <span class="absolute inset-0 bg-gradient-to-t from-plum/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-end p-4 text-paper text-sm font-semibold">
-                      {{ item.title }}
-                    </span>
-                  </div>
-                </div>
-              {% endfor %}
-            {% else %}
-            <!-- Slide 1 -->
-            <div class="min-w-[78%] sm:min-w-[48%] lg:min-w-[38%] shrink-0">
-              <div onclick="openLightbox('{% static 'assets/jacket-6.png' %}')"
-                class="group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-paper cursor-pointer shadow-sm transition duration-300 hover:shadow-lg">
-                <img src="{% static 'assets/jacket-6.png' %}" alt="نموذج جاكيت سينيور" loading="lazy"
-                  class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
-                <span class="absolute inset-0 bg-gradient-to-t from-plum/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-end p-4 text-paper text-sm font-semibold">
-                  جاكيت سينيور تطريز وردي وفضي
-                </span>
-              </div>
-            </div>
-
-            <!-- Slide 2 -->
-            <div class="min-w-[78%] sm:min-w-[48%] lg:min-w-[38%] shrink-0">
-              <div onclick="openLightbox('{% static 'assets/jacket-7.png' %}')"
-                class="group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-paper cursor-pointer shadow-sm transition duration-300 hover:shadow-lg">
-                <img src="{% static 'assets/jacket-7.png' %}" alt="نموذج جاكيت سينيور" loading="lazy"
-                  class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
-                <span class="absolute inset-0 bg-gradient-to-t from-plum/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-end p-4 text-paper text-sm font-semibold">
-                  جاكيت كحلي وأبيض ملكي
-                </span>
-              </div>
-            </div>
-
-            <!-- Slide 3 -->
-            <div class="min-w-[78%] sm:min-w-[48%] lg:min-w-[38%] shrink-0">
-              <div onclick="openLightbox('{% static 'assets/jacket-8.png' %}')"
-                class="group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-paper cursor-pointer shadow-sm transition duration-300 hover:shadow-lg">
-                <img src="{% static 'assets/jacket-8.png' %}" alt="نموذج جاكيت سينيور" loading="lazy"
-                  class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
-                <span class="absolute inset-0 bg-gradient-to-t from-plum/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-end p-4 text-paper text-sm font-semibold">
-                  جاكيت عنابي ووردي ناعم
-                </span>
-              </div>
-            </div>
-
-            <!-- Slide 4 -->
-            <div class="min-w-[78%] sm:min-w-[48%] lg:min-w-[38%] shrink-0">
-              <div onclick="openLightbox('{% static 'assets/jacket-9.png' %}')"
-                class="group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-paper cursor-pointer shadow-sm transition duration-300 hover:shadow-lg">
-                <img src="{% static 'assets/jacket-9.png' %}" alt="نموذج جاكيت سينيور" loading="lazy"
-                  class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
-                <span class="absolute inset-0 bg-gradient-to-t from-plum/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-end p-4 text-paper text-sm font-semibold">
-                  جاكيت أسود وجلد كلاسيكي
-                </span>
-              </div>
-            </div>
-
-            <!-- Slide 5 -->
-            <div class="min-w-[78%] sm:min-w-[48%] lg:min-w-[38%] shrink-0">
-              <div onclick="openLightbox('{% static 'assets/jacket-10.png' %}')"
-                class="group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-paper cursor-pointer shadow-sm transition duration-300 hover:shadow-lg">
-                <img src="{% static 'assets/jacket-10.png' %}" alt="نموذج جاكيت سينيور" loading="lazy"
-                  class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
-                <span class="absolute inset-0 bg-gradient-to-t from-plum/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-end p-4 text-paper text-sm font-semibold">
-                  جاكيت زيتوني وبيج
-                </span>
-              </div>
-            </div>
-
-            <!-- Slide 6 -->
-            <div class="min-w-[78%] sm:min-w-[48%] lg:min-w-[38%] shrink-0">
-              <div onclick="openLightbox('{% static 'assets/jacket-11.png' %}')"
-                class="group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-paper cursor-pointer shadow-sm transition duration-300 hover:shadow-lg">
-                <img src="{% static 'assets/jacket-11.png' %}" alt="نموذج جاكيت سينيور" loading="lazy"
-                  class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
-                <span class="absolute inset-0 bg-gradient-to-t from-plum/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-end p-4 text-paper text-sm font-semibold">
-                  جاكيت موف ورمادي
-                </span>
-              </div>
-            </div>
-            {% endif %}
-
-          </div>
-        </div>
-
-        <p class="mt-4 text-center text-sm text-taupe">اسحبي الصور للتنقل، واضغطي على أي صورة لعرضها بحجم كامل.</p>
+    <div class="grid gap-5 md:grid-cols-3">
+      <div class="rounded-2xl border border-line/70 bg-paper p-6">
+        <p class="text-xs font-semibold text-wine">01</p>
+        <h2 class="mt-2 font-headline text-xl font-semibold">خامات مختارة بعناية</h2>
+        <p class="mt-2 text-sm leading-relaxed text-taupe">
+          قطن مصقول وجلد صناعي فاخر مع تطريز بارز (Chenille) يحافظ على شكله وألوانه طوال الموسم.
+        </p>
+      </div>
+      <div class="rounded-2xl border border-line/70 bg-paper p-6">
+        <p class="text-xs font-semibold text-wine">02</p>
+        <h2 class="mt-2 font-headline text-xl font-semibold">تخصيص يعكس شخصيتكِ</h2>
+        <p class="mt-2 text-sm leading-relaxed text-taupe">
+          كل إطلالة في المعرض قابلة لإعادة التنسيق: غيّري الألوان، الخطوط، الاسم على الظهر، والباتشات بحرية.
+        </p>
+      </div>
+      <div class="rounded-2xl border border-line/70 bg-paper p-6">
+        <p class="text-xs font-semibold text-wine">03</p>
+        <h2 class="mt-2 font-headline text-xl font-semibold">للطلبات الفردية والجماعية</h2>
+        <p class="mt-2 text-sm leading-relaxed text-taupe">
+          صمّمي جاكيتكِ الخاص أو ابدئي رابطاً جماعياً لدفعتكِ لتوحيد التصميم وجمع المقاسات بسهولة.
+        </p>
       </div>
     </div>
   </div>
@@ -120,42 +76,34 @@
 
 <!-- Bottom CTA Section -->
 <section class="bg-plum font-maison text-blush">
-  <div class="mx-auto w-full max-w-[1440px] px-5 lg:px-[clamp(1.5rem,5vw,4.5rem)] flex flex-col items-start gap-7 py-16 lg:flex-row lg:items-end lg:justify-between lg:py-24">
+  <div
+    class="mx-auto w-full max-w-[1440px] px-5 lg:px-[clamp(1.5rem,5vw,4.5rem)] flex flex-col items-start gap-7 py-14 lg:flex-row lg:items-end lg:justify-between lg:py-20">
     <div>
-      <h2 class="font-headline text-[3.1rem] font-semibold leading-[1.12] text-petal lg:text-[clamp(3rem,5vw,5rem)]">
-        خلّدي ذكرى دفعتكِ
+      <h2
+        class="font-headline text-[2.6rem] font-semibold leading-[1.15] text-petal lg:text-[clamp(2.8rem,4.6vw,4.25rem)]">
+        أعجبتكِ إحدى الإطلالات؟
       </h2>
-      <p class="mt-3 max-w-[30em] text-blush/85 text-base">
-        ابدئي بتصميم جاكيتكِ خلال دقائق وشاركيه مع زميلاتكِ.
+      <p class="mt-3 max-w-[34em] text-blush/85 text-base">
+        ابدئي بتصميم جاكيت السينيور الخاص بكِ خلال دقائق، أو شاركي رابط التصميم مع زميلاتكِ في الدفعة.
       </p>
     </div>
-    <a class="inline-flex min-h-13 items-center justify-center gap-2 rounded-full bg-petal px-9 font-semibold text-plum transition-[color,background-color,border-color,transform] duration-200 ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:active:scale-100 hover:bg-paper shrink-0 self-stretch lg:self-auto"
-      href="{% url 'customizer:jacket_customizer' %}">
-      اطلبي جاكيتكِ الآن
-    </a>
+    <div class="flex flex-col gap-3 self-stretch sm:flex-row lg:self-auto shrink-0">
+      <a class="inline-flex min-h-13 items-center justify-center gap-2 rounded-full bg-petal px-8 font-semibold text-plum transition-[color,background-color,border-color,transform] duration-200 hover:bg-paper active:scale-[0.97]"
+        href="{% url 'customizer:jacket_customizer' %}">
+        صمّمي جاكيتكِ الآن
+      </a>
+      <a class="inline-flex min-h-13 items-center justify-center gap-2 rounded-full border border-petal/50 px-8 font-semibold text-blush transition-[color,background-color,border-color,transform] duration-200 hover:border-petal hover:bg-petal/10 active:scale-[0.97]"
+        href="{% url 'customizer:choose_type' %}">
+        طلب جماعي للدفعة
+      </a>
+    </div>
   </div>
 </section>
-
-<!-- Lightbox Modal -->
-<div id="gallery-lightbox" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-plum/80 p-4 backdrop-blur-sm" onclick="this.classList.add('hidden')">
-  <div class="relative max-h-[90vh] max-w-2xl overflow-hidden rounded-2xl bg-paper p-2" onclick="event.stopPropagation()">
-    <button type="button" onclick="document.getElementById('gallery-lightbox').classList.add('hidden')" class="absolute top-4 left-4 z-10 grid h-9 w-9 place-items-center rounded-full bg-plum text-paper shadow hover:opacity-80">
-      &times;
-    </button>
-    <img id="lightbox-img" src="" alt="" class="h-auto w-full max-h-[85vh] rounded-xl object-contain" />
-  </div>
-</div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-  function openLightbox(src) {
-    const lb = document.getElementById('gallery-lightbox');
-    const img = document.getElementById('lightbox-img');
-    if (lb && img) {
-      img.src = src;
-      lb.classList.remove('hidden');
-    }
-  }
+  window.RUNWAY_STATIC_BASE = "{% static 'images/runway/' %}";
 </script>
+<script src="{% static 'js/runway-gallery.js' %}"></script>
 {% endblock %}

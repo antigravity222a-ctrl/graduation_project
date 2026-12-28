@@ -1,6 +1,8 @@
 from django.db import models
 from django.urls import reverse
 
+from apps.dashboard.image_utils import convert_field_to_webp
+
 class Category(models.Model):
     name = models.CharField(max_length=100, verbose_name='اسم الفئة')
     slug = models.SlugField(max_length=100, unique=True, allow_unicode=True, verbose_name='الاسم اللطيف (Slug)')
@@ -19,6 +21,10 @@ class Category(models.Model):
 
     def get_absolute_url(self):
         return reverse('store:category_detail', kwargs={'slug': self.slug})
+
+    def save(self, *args, **kwargs):
+        convert_field_to_webp(self.image, max_dim=800, quality=82, default_stem='category')
+        super().save(*args, **kwargs)
 
 
 class Product(models.Model):
@@ -79,6 +85,10 @@ class ProductImage(models.Model):
 
     def __str__(self):
         return f"صورة لـ {self.product.name}"
+
+    def save(self, *args, **kwargs):
+        convert_field_to_webp(self.image, max_dim=1200, quality=82, default_stem='product')
+        super().save(*args, **kwargs)
 
 
 class ProductReview(models.Model):
@@ -141,4 +151,8 @@ class GalleryItem(models.Model):
 
     def __str__(self):
         return self.title
+
+    def save(self, *args, **kwargs):
+        convert_field_to_webp(self.image, max_dim=1400, quality=82, default_stem='gallery')
+        super().save(*args, **kwargs)
 

@@ -6,6 +6,7 @@ from django.utils import timezone
 from apps.store.models import Product, SiteSetting
 from apps.group_orders.models import GroupOrder
 from apps.customizer.models import PricingConfig
+from apps.dashboard.image_utils import convert_field_to_webp
 
 def generate_order_number():
     year = timezone.now().year
@@ -86,6 +87,10 @@ class Order(models.Model):
 
     def __str__(self):
         return f"طلب #{self.order_number} ({self.get_status_display()}) - {self.total_price:g} ريال"
+
+    def save(self, *args, **kwargs):
+        convert_field_to_webp(self.payment_receipt, max_dim=1800, quality=85, default_stem='receipt')
+        super().save(*args, **kwargs)
 
     @property
     def recipient_name(self):

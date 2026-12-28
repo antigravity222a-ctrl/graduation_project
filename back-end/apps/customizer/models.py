@@ -1,6 +1,8 @@
 from django.db import models
 from django.contrib.auth.models import User
 
+from apps.dashboard.image_utils import convert_field_to_webp
+
 class PricingConfig(models.Model):
     key = models.CharField(max_length=50, primary_key=True, verbose_name='معرّف البند')
     value = models.DecimalField(max_digits=10, decimal_places=2, verbose_name='السعر / الخصم (ر.س)')
@@ -49,6 +51,10 @@ class RibbingPattern(models.Model):
     def __str__(self):
         return self.name
 
+    def save(self, *args, **kwargs):
+        convert_field_to_webp(self.preview_image, max_dim=800, quality=82, default_stem='ribbing')
+        super().save(*args, **kwargs)
+
 
 class JacketFont(models.Model):
     name = models.CharField(max_length=50, verbose_name='اسم الخط')
@@ -83,6 +89,10 @@ class PatchLibrary(models.Model):
 
     def __str__(self):
         return f"{self.name} [{self.get_category_display()}]"
+
+    def save(self, *args, **kwargs):
+        convert_field_to_webp(self.image, max_dim=1000, quality=85, default_stem='patch')
+        super().save(*args, **kwargs)
 
 
 class JacketDraft(models.Model):
@@ -119,4 +129,8 @@ class CustomUpload(models.Model):
 
     def __str__(self):
         return f"{self.get_upload_type_display()} - {self.file.name}"
+
+    def save(self, *args, **kwargs):
+        convert_field_to_webp(self.file, max_dim=1200, quality=84, default_stem='custom-upload')
+        super().save(*args, **kwargs)
 
